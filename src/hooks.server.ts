@@ -4,7 +4,7 @@ import { dev } from '$app/env';
 import { assertConfig, config } from '#lib/server/config.js';
 import { closeDatabase, runMigrations } from '#lib/server/db/index.js';
 import { startScheduler, stopScheduler } from '#lib/server/scheduler.js';
-import { hasStagingAccess, stagingChallenge } from '#lib/server/staging.js';
+import { stagingGate } from '#lib/server/staging.js';
 import { isLocale, negotiateLocale, textDirection } from '#lib/i18n/index.js';
 
 export const init: ServerInit = async () => {
@@ -14,7 +14,15 @@ export const init: ServerInit = async () => {
 };
 
 export const handle: Handle = async ({ event, resolve }) => {
-	if (!hasStagingAccess(event.request.headers.get('authorization'), config.stagingPassword)) return stagingChallenge();
+	// Forms only work on the tunnel URL (ORIGIN), and the visitor address comes from cloudflared.
+	if (config.shareTunnel && !event.request.headers.has('cf-connecting-ip')) {
+		return new Response(null, {
+			status: 302,
+			headers: { Location: config.publicUrl + event.url.pathname + event.url.search }
+		});
+	}
+	const gate = await stagingGate(event, config.stagingPassword);
+	if (gate) return gate;
 	event.locals.user = null;
 	const token = event.cookies.get(SESSION_COOKIE);
 	if (token) {

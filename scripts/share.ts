@@ -5,7 +5,8 @@
  */
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { arch, homedir, platform } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -96,8 +97,53 @@ function startTunnel(bin: string): Promise<string> {
 	});
 }
 
+/** Newest modification time below the given files/folders (0 if none exist). */
+function newest(paths: string[]): number {
+	let latest = 0;
+	for (const path of paths) {
+		if (!existsSync(path)) continue;
+		const stat = statSync(path);
+		latest = Math.max(
+			latest,
+			stat.isDirectory() ? newest(readdirSync(path).map((name) => join(path, name))) : stat.mtimeMs
+		);
+	}
+	return latest;
+}
+
+/**
+ * Build if the sources changed, then run a private copy of the build, so a later `npm run build`
+ * (e.g. while developing) cannot pull the files out from under the running test version.
+ */
+function prepareApp(): string {
+	const sources = ['src', 'static', 'package-lock.json', 'vite.config.ts', 'drizzle'];
+	if (!existsSync('build/index.js') || newest(sources) > statSync('build/index.js').mtimeMs) {
+		console.info('Building the app …');
+		run('npm', ['run', 'build']);
+	}
+	const target = resolve('data/share-app');
+	rmSync(target, { recursive: true, force: true });
+	cpSync(resolve('build'), target, { recursive: true });
+	return target;
+}
+
+/** The embedded database allows one process only, so refuse to start a second copy. */
+function portFree(): Promise<boolean> {
+	return new Promise((done) => {
+		const probe = createServer()
+			.once('error', () => done(false))
+			.once('listening', () => probe.close(() => done(true)))
+			.listen(Number(port), '0.0.0.0');
+	});
+}
+
 async function main() {
-	if (!existsSync('build/index.js')) run('npm', ['run', 'build']);
+	if (!(await portFree())) {
+		throw new Error(
+			`Port ${port} is busy – is \`npm run share\` already running in another terminal? Stop it with Ctrl+C first.`
+		);
+	}
+	const appDir = prepareApp();
 
 	const env: NodeJS.ProcessEnv = {
 		...process.env,
@@ -107,6 +153,7 @@ async function main() {
 		PORT: port,
 		// Every request arrives from cloudflared on localhost; the real visitor is in this header.
 		ADDRESS_HEADER: 'cf-connecting-ip',
+		SHARE_TUNNEL: 'true',
 		// A full proposal → ballot → result cycle within an afternoon (override in the environment).
 		VOTING_BALLOT_DAYS: process.env.VOTING_BALLOT_DAYS || '0.05',
 		VOTING_RECOUNT_MINUTES: process.env.VOTING_RECOUNT_MINUTES || '2'
@@ -118,7 +165,7 @@ async function main() {
 	}
 
 	const url = await startTunnel(findCloudflared() ?? (await installCloudflared()));
-	const app = spawn(process.execPath, ['build'], { stdio: 'inherit', env: { ...env, ORIGIN: url } });
+	const app = spawn(process.execPath, [appDir], { stdio: 'inherit', env: { ...env, ORIGIN: url } });
 	children.push(app);
 	app.on('exit', (code) => {
 		if (!stopping) {
@@ -133,7 +180,10 @@ ${line}
   Share this with your testers:
 
   URL:       ${url}
-  Password:  ${password}   (any user name)
+  Password:  ${password}
+
+  Use this URL yourself too – localhost:${port} redirects there.
+  ${process.env.STAGING_PASSWORD ? 'The URL changes' : 'The URL and password change'} on every restart.
 
   Demo accounts (password "test"): borchert (superadmin), mira,
   lucia, priya, kenji, lars, amina, sofia, david, olga, mei …

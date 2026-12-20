@@ -144,10 +144,12 @@ npm run share
 
 This starts a free [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/) and prints a public `https://….trycloudflare.com` URL and a password. No account is needed; on Linux, `cloudflared` is downloaded to `data/bin/` the first time.
 
-- The app runs as a test version (`STAGING=true`): banner, password prompt (`STAGING_PASSWORD`, random unless set), not indexed, social media off.
+- The app runs as a test version (`STAGING=true`): banner, password page (`STAGING_PASSWORD`, random unless set; testers enter it once per browser), not indexed, social media off.
 - Demo data lives in `data/share` (accounts with the password `test`, `borchert` is superadmin). Delete that folder to start fresh.
 - Ballots last about 72 minutes. E-mails and SMS codes are printed in your terminal, unless `.env` configures SMTP and Twilio.
 - The URL changes on each start and works only while your computer is on and the command runs. Ctrl+C stops everything.
+- Use the tunnel URL yourself as well: `http://localhost:3001` redirects there, because forms only work on the URL the app was started with.
+- The script rebuilds when the sources changed and runs a copy of the build (`data/share-app`), so building again while it runs does not break it; restart it to pick up changes.
 
 ### Deployment on a server (systemd + Apache)
 
