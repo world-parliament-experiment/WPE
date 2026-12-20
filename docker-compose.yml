@@ -1,4 +1,5 @@
-# Production-like stack: `cp .env.example .env`, fill in the secrets, then `docker compose up -d --build`.
+# Production-like stack: `cp .env.example .env`, fill in the secrets (including POSTGRES_PASSWORD),
+# then `docker compose up -d --build`.
 services:
   db:
     image: postgres:17-alpine
@@ -6,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: wpe
       POSTGRES_USER: wpe
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wpe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -20,7 +21,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: postgres://wpe:${POSTGRES_PASSWORD:-wpe}@db:5432/wpe
+      DATABASE_URL: postgres://wpe:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/wpe
       ORIGIN: ${ORIGIN:-http://localhost:3000}
     ports:
       - '127.0.0.1:3000:3000'

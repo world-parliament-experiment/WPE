@@ -17,9 +17,12 @@ const scrypt = (password: string, salt: Buffer, keylen: number, options: ScryptO
 
 const SCRYPT = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 } as const;
 
+/** Unicode normalisation, so the same password typed on different keyboards gives the same hash. */
+const nfkc = (text: string) => text.normalize('NFKC');
+
 export async function hashPassword(password: string): Promise<string> {
 	const salt = randomBytes(16);
-	const key = await scrypt(password.normalize('NFKC'), salt, 32, SCRYPT);
+	const key = await scrypt(nfkc(password), salt, 32, SCRYPT);
 	return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${salt.toString('base64url')}$${key.toString('base64url')}`;
 }
 
@@ -34,7 +37,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
 	const [algo, n, r, p, saltB64, keyB64] = stored.split('$');
 	if (algo !== 'scrypt' || !saltB64 || !keyB64) return false;
 	const expected = Buffer.from(keyB64, 'base64url');
-	const actual = await scrypt(password.normalize('NFKC'), Buffer.from(saltB64, 'base64url'), expected.length, {
+	const actual = await scrypt(nfkc(password), Buffer.from(saltB64, 'base64url'), expected.length, {
 		N: Number(n),
 		r: Number(r),
 		p: Number(p),

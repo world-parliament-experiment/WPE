@@ -39,7 +39,7 @@ Usage: npm run wpe -- <command> [options]
                                             Copy users, topics, initiatives, votings, delegations and
                                             comments from the old Symfony database into this (empty) one.
                                             --fresh copies only users and topics (start from scratch).
-                                            --secret defaults to $LEGACY_USER_ENCRYPT_SECRET.
+                                            --secret defaults to the LEGACY_USER_ENCRYPT_SECRET env variable.
 `;
 
 const { positionals, values } = parseArgs({
