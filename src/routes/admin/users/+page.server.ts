@@ -61,5 +61,14 @@ export const actions: Actions = {
 		await audit(actor.id, 'user.verified', 'user', user.id);
 		setFlash(event.cookies, { type: 'success', key: 'admin.updated' });
 		return { ok: true };
+	},
+	/** Manual override, e.g. for people verified in person who cannot receive SMS. */
+	verifyPhone: async (event) => {
+		const { actor, user } = await target(event);
+		if (!user || !hasRole(actor, 'admin')) return fail(403, { error: 'admin.notAllowed' });
+		await updateUser(user.id, { phoneVerifiedAt: new Date() });
+		await audit(actor.id, 'user.phone_verified', 'user', user.id);
+		setFlash(event.cookies, { type: 'success', key: 'admin.updated' });
+		return { ok: true };
 	}
 };

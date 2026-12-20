@@ -24,7 +24,7 @@ PostgreSQL is already installed (the old app uses it). PHP can stay installed un
 
 ```bash
 cd /data/httpd/demo.tgde.org
-grep -E '^(DATABASE_URL|USER_ENCRYPT_SECRET|MAILER_DSN|SENDER_EMAIL|GEMINI_API_KEY)=' .env .env.local .env.prod.local 2>/dev/null
+grep -E '^(DATABASE_URL|USER_ENCRYPT_SECRET|MAILER_DSN|SENDER_EMAIL|SMS_[A-Z]+|GEMINI_API_KEY)=' .env .env.local .env.prod.local 2>/dev/null
 php -r 'echo date_default_timezone_get(), PHP_EOL;'   # time zone of the old timestamps, e.g. Europe/Berlin
 crontab -l                                            # note the wpe:scrape / evaluate lines
 ```
@@ -33,7 +33,8 @@ You need:
 
 - the old `DATABASE_URL`;
 - `USER_ENCRYPT_SECRET`. Without it, the e-mail addresses cannot be decrypted and the import stops;
-- the mail settings.
+- the mail settings;
+- the Twilio settings `SMS_ACCOUNTID`, `SMS_AUTHORIZATION` and `SMS_SENDER`. New members need them to verify their mobile number.
 
 ## 2. Back up
 
@@ -75,6 +76,11 @@ ENCRYPTION_KEY=<random>
 # smtp:// or smtps:// URL, e.g. built from the old MAILER_DSN
 MAIL_TRANSPORT=smtps://user:password@mail.example.org:465
 MAIL_FROM="World Parliament Experiment <noreply@world-parliament.org>"
+# SMS verification codes via Twilio (old name in brackets)
+SMS_TRANSPORT=twilio
+TWILIO_ACCOUNT_SID=<SMS_ACCOUNTID>
+TWILIO_AUTH_TOKEN=<SMS_AUTHORIZATION>
+TWILIO_FROM=<SMS_SENDER>
 # Only for step 5; remove it afterwards
 LEGACY_USER_ENCRYPT_SECRET=<old USER_ENCRYPT_SECRET>
 ```
@@ -88,7 +94,10 @@ Build the app and create the schema:
 npm ci
 npm run build
 npm run db:migrate
+npm run wpe -- test-sms +<your mobile number>   # must arrive on your phone
 ```
+
+The old `API_URL` and `SMS_MESSAGE` settings are no longer needed: the app builds the Twilio URL and writes the SMS text in the member's language.
 
 ## 5. Rehearse the import (no downtime)
 
@@ -102,7 +111,10 @@ npm run wpe -- import-legacy "postgres://<old_user>:<old_password>@localhost:543
   --fresh --tz=Europe/Berlin
 ```
 
-The import prints a summary and any warnings. For example, users with a missing, invalid or duplicate e-mail get a placeholder address that an admin must fix.
+The import prints a summary and any warnings. For example:
+
+- users with a missing, invalid or duplicate e-mail get a placeholder address that an admin must fix;
+- members who completed the old SMS check stay verified, and their mobile number is copied (encrypted). If a number is unreadable or shared by two accounts, the member stays verified but the number is not copied, and the import warns about it.
 
 The import refuses to run into a non-empty database. To repeat the rehearsal, reset the target first:
 
@@ -195,7 +207,7 @@ The workflow pulls `develop`. Until `wpe_revamp_2026` is merged into `develop`, 
 
 ## 12. Tell the users
 
-- Accounts and passwords are unchanged.
+- Accounts and passwords are unchanged. Members who verified their mobile number before do not need to do it again.
 - Earlier initiatives, votes and **delegations** were not carried over. Everyone who wants to delegate must do so again.
 - Old links to initiatives no longer work.
 

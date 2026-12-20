@@ -28,6 +28,7 @@ import {
 	type LegacyImportReport
 } from '../src/lib/server/legacy/import.js';
 import { ownBallot } from '../src/lib/server/voting/service.js';
+import { phoneHash } from '../src/lib/server/phone.js';
 
 const SECRET = 'legacy-test-secret';
 
@@ -86,6 +87,12 @@ beforeAll(async () => {
 	await user(3, 'bob', 'bob@example.org', 'a:1:{i:0;s:14:"ROLE_MODERATOR";}');
 	await user(4, 'carol', 'carol@example.org', 'a:0:{}', false);
 	await user(5, 'robot', 'robot@example.org', 'a:0:{}', true, true);
+	const mobile = (id: number, number: string) =>
+		q(`update fos_user set mobile_number = $1 where id = $2`, [phpEncryptUser(number), id]);
+	await mobile(1, '+49 170 1234567');
+	await mobile(2, '0151 23456789');
+	await mobile(3, '0049 170 1234567');
+	await mobile(4, '0160 1234567');
 
 	await legacy.exec(`
 		insert into category values (1, 'Human rights', '<p>Rights</p>', 0, null, 'human-rights'), (2, 'Germany', null, 2, 'DE', 'germany');
@@ -177,6 +184,22 @@ describe('importLegacy', () => {
 		expect(rows[3].emailVerifiedAt).toBeNull();
 		expect(rows[4].isAi).toBe(true);
 		expect(decrypt(rows[1].legalNameEnc!)).toBe('Real Name');
+	});
+
+	it('carries over verified mobile numbers', async () => {
+		const rows = await db.select().from(users).orderBy(users.id);
+		expect(decrypt(rows[0].phoneEnc!)).toBe('+491701234567');
+		expect(decrypt(rows[1].phoneEnc!)).toBe('+4915123456789');
+		expect(rows[1].phoneHash).toBe(phoneHash('+4915123456789'));
+		expect(rows[1].phoneVerifiedAt).not.toBeNull();
+		// Same number as user 1: still verified, but the number is not copied twice.
+		expect(rows[2].phoneEnc).toBeNull();
+		expect(rows[2].phoneVerifiedAt).not.toBeNull();
+		expect(report.warnings.some((w) => w.includes('#3') && w.includes('mobile'))).toBe(true);
+		// Never finished the old SMS check, and AI accounts have no phone.
+		expect(rows[3].phoneEnc).toBeNull();
+		expect(rows[3].phoneVerifiedAt).toBeNull();
+		expect(rows[4].phoneVerifiedAt).toBeNull();
 	});
 
 	it('accepts legacy passwords and upgrades the hash on login', async () => {

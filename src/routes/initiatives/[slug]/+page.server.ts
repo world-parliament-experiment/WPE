@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
-import { hasRole } from '#lib/server/auth.js';
+import { hasRole, isVerified } from '#lib/server/auth.js';
 import { addComment, deleteOwnComment, listComments, reportComment, setCommentState } from '#lib/server/comments.js';
 import { db } from '#lib/server/db/index.js';
 import { auditLog, delegations, initiatives } from '#lib/server/db/schema.js';
@@ -177,7 +177,7 @@ export const actions: Actions = {
 		const { user, data, form } = await context(event);
 		const body = str(form, 'body', 5000);
 		if (!body) return fail(400, { commentError: 'error.required', body });
-		if (user.isAi === false && !user.emailVerifiedAt) return fail(403, { commentError: 'vote.unverified', body });
+		if (user.isAi === false && !isVerified(user)) return fail(403, { commentError: 'vote.unverified', body });
 		try {
 			await addComment({ initiativeId: data.initiative.id, authorId: user.id, body, parentId: int(form, 'parentId') });
 		} catch (err) {

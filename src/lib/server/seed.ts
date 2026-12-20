@@ -268,6 +268,7 @@ export async function seed({ log = console.info } = {}) {
 				displayName: p.displayName,
 				email: `${p.username}@example.org`,
 				emailVerifiedAt: now,
+				phoneVerifiedAt: now,
 				passwordHash,
 				role: (p.role ?? 'user') as 'user' | 'moderator' | 'admin' | 'superadmin',
 				country: p.country,

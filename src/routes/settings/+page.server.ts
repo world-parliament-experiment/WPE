@@ -4,13 +4,14 @@ import { isLocale } from '#lib/i18n/index.js';
 import { cookieOptions, createSession, invalidateUserSessions, SESSION_COOKIE } from '#lib/server/auth.js';
 import { setFlash } from '#lib/server/flash.js';
 import { requireUser, str } from '#lib/server/forms.js';
+import { phoneStatus } from '#lib/server/phone.js';
 import { rateLimit } from '#lib/server/ratelimit.js';
 import { changePassword, deleteAccount, getSettings, updateProfile } from '#lib/server/users.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
 	const user = requireUser(event);
-	return { settings: await getSettings(user.id) };
+	return { settings: await getSettings(user.id), phone: await phoneStatus(user.id) };
 };
 
 export const actions: Actions = {

@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
+import { eligibleUserWhere } from '../auth.js';
 import { config } from '../config.js';
 import { ballotKey, decrypt, encrypt } from '../crypto.js';
 import { db, type Database } from '../db/index.js';
@@ -38,10 +39,10 @@ export class VotingError extends Error {
 	}
 }
 
-const eligibleWhere = and(eq(users.disabled, false), isNotNull(users.emailVerifiedAt), eq(users.isAi, false));
+const eligibleWhere = eligibleUserWhere;
 
 export async function eligibleUserIds(conn: Conn = db): Promise<Set<number>> {
-	const rows = await conn.select({ id: users.id }).from(users).where(eligibleWhere);
+	const rows = await conn.select({ id: users.id }).from(users).where(eligibleWhere());
 	return new Set(rows.map((r) => r.id));
 }
 
@@ -49,7 +50,7 @@ export async function isEligible(userId: number, conn: Conn = db): Promise<boole
 	const [row] = await conn
 		.select({ id: users.id })
 		.from(users)
-		.where(and(eq(users.id, userId), eligibleWhere));
+		.where(and(eq(users.id, userId), eligibleWhere()));
 	return !!row;
 }
 
@@ -362,15 +363,10 @@ export async function setDelegation(input: {
 	const [delegate] = await db
 		.select({ id: users.id })
 		.from(users)
-		.where(
-			and(
-				sql`lower(${users.username}) = lower(${input.delegateUsername})`,
-				eq(users.disabled, false),
-				eq(users.isAi, false)
-			)
-		);
+		.where(and(sql`lower(${users.username}) = lower(${input.delegateUsername})`, eligibleWhere()));
 	if (!delegate) throw new VotingError('unknown_delegate');
 	if (delegate.id === input.delegatorId) throw new VotingError('self_delegation');
+	if (!(await isEligible(input.delegatorId))) throw new VotingError('not_eligible');
 
 	const categoryId = input.scope === 'category' ? (input.categoryId ?? null) : null;
 	const initiativeId = input.scope === 'initiative' ? (input.initiativeId ?? null) : null;

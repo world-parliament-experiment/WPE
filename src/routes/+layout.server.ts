@@ -1,4 +1,5 @@
 import { takeFlash } from '#lib/server/flash.js';
+import { isVerified } from '#lib/server/auth.js';
 import { config } from '#lib/server/config.js';
 import type { LayoutServerLoad } from './$types';
 
@@ -14,7 +15,9 @@ export const load: LayoutServerLoad = async ({ locals, cookies, url }) => {
 			displayName: user.displayName,
 			role: user.role,
 			isAi: user.isAi,
-			verified: !!user.emailVerifiedAt
+			verified: isVerified(user),
+			emailVerified: !!user.emailVerifiedAt,
+			needsPhone: !user.isAi && config.phone.required && !user.phoneVerifiedAt
 		},
 		rules: {
 			quorum: config.voting.quorum,

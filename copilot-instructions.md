@@ -35,7 +35,8 @@ Scraper: `npm run wpe -- scrape <CC> borchert "<Category>" --delete --update`.
   - `scheduler.ts` — in-process scheduler that replaces cron evaluation.
   - `config.ts` — all environment variables.
   - `legacy/import.ts` — Symfony database importer.
-  - `integrations/` — mailer, scraper, AI and social stubs.
+  - `phone.ts` — SMS phone verification (codes, rate limits, one number per account).
+  - `integrations/` — mailer, SMS (Twilio), scraper, AI and social stubs.
 - `src/lib/components/` — UI components. `src/app.css` holds the design tokens and global styles.
 - `src/lib/i18n/` — `en.ts` is the source of `MessageKey`; also fr, es, ar (RTL), ru, zh, de.
 - `tests/` — vitest against in-memory PGlite.
@@ -53,5 +54,6 @@ Scraper: `npm run wpe -- scrape <CC> borchert "<Category>" --delete --update`.
   - Plurals use ICU syntax: `{count, plural, one {# vote} other {# votes}}`.
 - **CSS:** use logical properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`) so Arabic RTL works.
 - **Roles:** user < moderator < admin < superadmin (`hasRole` in `src/lib/server/auth.ts`).
+- **Eligibility:** voting, delegating, proposing and commenting need a verified e-mail and phone. Check it with `isVerified(user)` or `eligibleUserWhere()` in `auth.ts`. Tests run with `PHONE_VERIFICATION=off`.
 - Format with Prettier (tabs, single quotes): `npm run format`.
 - Branch from `develop`: `feature/…` or `bug/…`.

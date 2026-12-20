@@ -51,9 +51,25 @@ Copy `.env.example` to `.env`. Every variable is documented there. In production
 - `DATABASE_URL=postgres://…`
 - `ORIGIN=https://your.domain`
 - `BALLOT_PEPPER` and `ENCRYPTION_KEY`: random strings of at least 32 characters, e.g. `openssl rand -base64 48`
+- `SMS_TRANSPORT=twilio` with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM`, so new members receive their verification code
 
 > [!WARNING]
 > Back up `ENCRYPTION_KEY`; without it, secret ballots and personal data cannot be decrypted. Never change `BALLOT_PEPPER` while votings are open.
+
+## Registration and eligibility
+
+1. **Sign up** with username, e-mail and password, then confirm the e-mail link.
+2. **Verify a mobile number** at `/verify/phone`: the app sends a 6-digit code by SMS (Twilio). It is valid for 10 minutes, with 5 attempts.
+3. Only then is the member an **eligible voter**: they can vote, delegate, receive delegations, propose and comment. Signing in, browsing and editing the profile work before.
+
+Each number can belong to one account only (one person, one vote).
+
+- The number is stored AES-GCM encrypted.
+- Uniqueness is checked through a keyed hash (blind index), so the database never contains numbers in clear text.
+- Sending is rate-limited per account, number, IP address and platform (`SMS_DAILY_LIMIT`).
+- In development, `SMS_TRANSPORT=log` prints the code to the server log; `PHONE_VERIFICATION=off` disables the requirement.
+- Admins can mark a phone as verified by hand under _Admin › Users_.
+- `npm run wpe -- test-sms +4915…` checks the Twilio setup.
 
 ## How voting works
 
@@ -94,6 +110,7 @@ There are no cron jobs for votings. A scheduler inside the app runs every minute
 | `create-user <username> <email> <password> [--role=…] [--name=…]` | `wpe:create-user`                                              |
 | `create-category <name> [--scope=…] [--country=XX]`               | `wpe:create-category`                                          |
 | `migrate`, `seed [--force]`, `purge`                              | `doctrine:migrations:migrate`, `doctrine:fixtures:load`        |
+| `test-sms <+number>`                                              | `app:test-otp`                                                 |
 | `import-legacy <postgres-url> [--secret=…] [--tz=…]`              | one-time migration, see below                                  |
 
 **Scrapers.**
@@ -156,7 +173,8 @@ npm run wpe -- import-legacy postgres://user:pass@localhost/olddb \
   - closed votings: only the totals and the public delegate votes are kept.
 - `--secret` is the old `USER_ENCRYPT_SECRET`; it decrypts the e-mail addresses and votes.
 - `--tz` is the time zone of the old server (its timestamps have no zone).
-- **Never migrated:** gender, birthday, mobile/OTP, avatars, friends and topic subscriptions.
+- Members who completed the old SMS check stay verified. Their mobile number is re-encrypted with the new key.
+- **Never migrated:** gender, birthday, OTP codes, avatars, friends and topic subscriptions.
 
 ## Contributing
 

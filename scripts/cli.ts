@@ -7,7 +7,9 @@ import { hashPassword } from '../src/lib/server/crypto.js';
 import { closeDatabase, db, runMigrations } from '../src/lib/server/db/index.js';
 import { categories, users } from '../src/lib/server/db/schema.js';
 import { scrape } from '../src/lib/server/integrations/scraper.js';
+import { sendSms } from '../src/lib/server/integrations/sms.js';
 import { importLegacy } from '../src/lib/server/legacy/import.js';
+import { normalizePhone } from '../src/lib/server/phone.js';
 import { seed } from '../src/lib/server/seed.js';
 import { runLifecycle, tallyVoting } from '../src/lib/server/voting/service.js';
 import { slugify } from '../src/lib/text.js';
@@ -25,6 +27,7 @@ Usage: npm run wpe -- <command> [options]
   create-user <username> <email> <password> [--role=user|moderator|admin|superadmin] [--name=...]
   create-category <name> [--scope=global|supranational|national|regional|local] [--country=XX]
   purge                                     Remove expired sessions and tokens
+  test-sms <+number>                        Send a test SMS through the configured SMS_TRANSPORT
   import-legacy <postgres-url> [--secret=…] [--tz=Europe/Berlin] [--fresh]
                                             Copy users, topics, initiatives, votings, delegations and
                                             comments from the old Symfony database into this (empty) one.
@@ -88,7 +91,8 @@ async function main() {
 					displayName: values.name ?? username,
 					passwordHash: await hashPassword(password),
 					role,
-					emailVerifiedAt: new Date()
+					emailVerifiedAt: new Date(),
+					phoneVerifiedAt: new Date()
 				})
 				.returning({ id: users.id });
 			console.info(`Created user #${user.id} (${role}).`);
@@ -131,6 +135,13 @@ async function main() {
 			} finally {
 				await legacy.end();
 			}
+			break;
+		}
+		case 'test-sms': {
+			const e164 = normalizePhone(args[0] ?? '');
+			if (!e164) throw new Error('Usage: test-sms <+number in international format>');
+			await sendSms(e164, 'World Parliament Experiment: SMS delivery works.');
+			console.info(`Sent via "${config.sms.transport}" to ${e164}.`);
 			break;
 		}
 		case 'purge':

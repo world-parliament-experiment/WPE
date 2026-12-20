@@ -64,6 +64,12 @@ export function decrypt(payload: string): string {
 	return Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString('utf8');
 }
 
+/** Deterministic keyed hash for unique lookups on encrypted values (e.g. one account per phone number). */
+export function blindIndex(purpose: string, value: string): string {
+	const key = createHash('sha256').update(`wpe-index:${config.encryptionKey}`).digest();
+	return createHmac('sha256', key).update(`${purpose}:${value}`).digest('base64url');
+}
+
 /** Opaque per-voter, per-voting key. Without BALLOT_PEPPER it cannot be linked to a user. */
 export function ballotKey(userId: number, votingId: number): string {
 	return createHmac('sha256', config.ballotPepper).update(`${userId}:${votingId}`).digest('base64url');

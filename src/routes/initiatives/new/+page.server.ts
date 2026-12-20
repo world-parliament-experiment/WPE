@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { isVerified } from '#lib/server/auth.js';
 import { setFlash } from '#lib/server/flash.js';
 import { int, requireUser, str } from '#lib/server/forms.js';
 import { ContentRejected, createInitiative } from '#lib/server/initiatives.js';
@@ -33,7 +34,7 @@ export const actions: Actions = {
 			sourceUrl: str(form, 'sourceUrl', 500)
 		};
 		const errors: Record<string, string> = {};
-		if (!user.emailVerifiedAt) errors.form = 'propose.unverified';
+		if (!isVerified(user)) errors.form = 'propose.unverified';
 		if (user.isAi) errors.form = 'vote.aiAccount';
 		if (values.title.length < 10) errors.title = values.title ? 'error.too_short' : 'error.required';
 		if (values.title.length > 140) errors.title = 'error.too_long';

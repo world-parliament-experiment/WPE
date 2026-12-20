@@ -1,8 +1,8 @@
-import { and, eq, gt, lt, sql } from 'drizzle-orm';
+import { and, eq, gt, isNotNull, lt, sql } from 'drizzle-orm';
 import { config } from './config.js';
 import { hashPassword, isLegacyHash, randomToken, sha256, verifyPassword } from './crypto.js';
 import { db } from './db/index.js';
-import { sessions, tokens, users, type User } from './db/schema.js';
+import { phoneVerifications, sessions, tokens, users, type User } from './db/schema.js';
 
 export const SESSION_COOKIE = 'wpe_session';
 const SESSION_DAYS = 30;
@@ -10,7 +10,16 @@ const DAY = 86_400_000;
 
 export type SessionUser = Pick<
 	User,
-	'id' | 'username' | 'displayName' | 'email' | 'role' | 'emailVerifiedAt' | 'isAi' | 'disabled' | 'locale'
+	| 'id'
+	| 'username'
+	| 'displayName'
+	| 'email'
+	| 'role'
+	| 'emailVerifiedAt'
+	| 'phoneVerifiedAt'
+	| 'isAi'
+	| 'disabled'
+	| 'locale'
 >;
 
 const sessionUserColumns = {
@@ -20,10 +29,24 @@ const sessionUserColumns = {
 	email: users.email,
 	role: users.role,
 	emailVerifiedAt: users.emailVerifiedAt,
+	phoneVerifiedAt: users.phoneVerifiedAt,
 	isAi: users.isAi,
 	disabled: users.disabled,
 	locale: users.locale
 };
+
+/** Eligible voter: confirmed e-mail and – unless PHONE_VERIFICATION=off – a verified mobile number. */
+export const isVerified = (user: Pick<User, 'emailVerifiedAt' | 'phoneVerifiedAt'>) =>
+	!!user.emailVerifiedAt && (!config.phone.required || !!user.phoneVerifiedAt);
+
+/** SQL version of `isVerified`, for active human accounts. */
+export const eligibleUserWhere = () =>
+	and(
+		eq(users.disabled, false),
+		eq(users.isAi, false),
+		isNotNull(users.emailVerifiedAt),
+		config.phone.required ? isNotNull(users.phoneVerifiedAt) : undefined
+	);
 
 export const cookieOptions = (expires: Date) => ({
 	path: '/',
@@ -71,6 +94,7 @@ export async function purgeExpired() {
 	const now = new Date();
 	await db.delete(sessions).where(lt(sessions.expiresAt, now));
 	await db.delete(tokens).where(lt(tokens.expiresAt, now));
+	await db.delete(phoneVerifications).where(lt(phoneVerifications.expiresAt, now));
 }
 
 export async function findUserByLogin(login: string) {

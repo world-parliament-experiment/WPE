@@ -5,6 +5,7 @@ import { config } from '../config.js';
 import { ballotKey, encrypt } from '../crypto.js';
 import { db } from '../db/index.js';
 import { rowsOf } from '../initiatives.js';
+import { normalizePhone, phoneHash } from '../phone.js';
 import { createProposalVoting } from '../voting/service.js';
 
 /**
@@ -16,7 +17,8 @@ import { createProposalVoting } from '../voting/service.js';
  * - Secret votes of *finished* votings are not copied – only their totals. Votes in *running*
  *   votings become anonymous secret ballots, so nobody has to vote again.
  * - Votes that delegates cast on behalf of others stay publicly traceable.
- * - Gender, birthday, mobile numbers, OTPs, avatars and "friends" are dropped (data minimisation).
+ * - Verified mobile numbers are re-encrypted, so members stay eligible voters without a new SMS code.
+ * - Gender, birthday, OTPs, avatars and "friends" are dropped (data minimisation).
  * - With `fresh`, only users and topics are copied and the platform starts without any initiatives.
  */
 
@@ -237,6 +239,7 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 	const aiIds = new Set<number>();
 	const emails = new Set<string>();
 	const usernames = new Set<string>();
+	const phones = new Set<string>();
 	let encrypted = 0;
 	let undecryptable = 0;
 	for (const u of lUsers) {
@@ -262,16 +265,36 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 		const isAi = bool(u.is_ai);
 		if (isAi) aiIds.add(id);
 		const legalName = `${str(u.firstname).trim()} ${str(u.lastname).trim()}`.trim();
+		const country = countryCode(u.country);
+		// Legacy accounts were only enabled after the SMS one-time password, so they keep their verified status.
+		const verifiedHuman = bool(u.enabled) && !isAi;
+		let phone: string | null = null;
+		if (verifiedHuman && str(u.mobile_number)) {
+			const mobile = decryptLegacyUserField(str(u.mobile_number), opts.secret);
+			phone = mobile ? normalizePhone(mobile, country) : null;
+			if (!phone) {
+				report.warnings.push(`User #${id} (${username}): mobile number unreadable – kept as verified without number.`);
+			} else if (phones.has(phone)) {
+				report.warnings.push(`User #${id} (${username}): mobile number shared with another account – not copied.`);
+				phone = null;
+			} else {
+				phones.add(phone);
+			}
+		}
+		const verifiedAt = iso(u.verified_at) ?? iso(u.registered_at) ?? now.toISOString();
 		userRows.push([
 			id,
 			username,
 			username,
 			email,
-			bool(u.enabled) || isAi ? (iso(u.verified_at) ?? iso(u.registered_at) ?? now.toISOString()) : null,
+			bool(u.enabled) || isAi ? verifiedAt : null,
+			phone ? encrypt(phone) : null,
+			phone ? phoneHash(phone) : null,
+			verifiedHuman ? verifiedAt : null,
 			str(u.password) || '!',
 			legacyRole(u.roles),
 			htmlToText(str(u.description)),
-			countryCode(u.country),
+			country,
 			str(u.city).trim() || null,
 			legalName ? encrypt(legalName) : null,
 			isAi,
@@ -545,6 +568,9 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 				['display_name', 'text'],
 				['email', 'text'],
 				['email_verified_at', 'timestamptz'],
+				['phone_enc', 'text'],
+				['phone_hash', 'text'],
+				['phone_verified_at', 'timestamptz'],
 				['password_hash', 'text'],
 				['role', 'role'],
 				['bio', 'text'],

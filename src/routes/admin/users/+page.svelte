@@ -31,6 +31,7 @@
 				<th>{t('admin.name')}</th>
 				<th>{t('admin.role')}</th>
 				<th>{t('admin.verified')}</th>
+				<th>{t('admin.phone')}</th>
 				<th>{t('admin.joined')}</th>
 				<th>{t('admin.actions')}</th>
 			</tr>
@@ -73,6 +74,18 @@
 							<form method="POST" action="?/verify" {@attach enhanced()}>
 								<input type="hidden" name="userId" value={u.id} />
 								<button class="btn sm ghost">{t('admin.verify')}</button>
+							</form>
+						{:else}
+							<span class="muted">–</span>
+						{/if}
+					</td>
+					<td>
+						{#if u.phoneVerified}
+							<Icon name="checkCircle" size={18} />
+						{:else if u.manageable && !u.isAi}
+							<form method="POST" action="?/verifyPhone" {@attach enhanced()}>
+								<input type="hidden" name="userId" value={u.id} />
+								<button class="btn sm ghost">{t('admin.verifyPhone')}</button>
 							</form>
 						{:else}
 							<span class="muted">–</span>

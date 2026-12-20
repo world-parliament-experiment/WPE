@@ -66,6 +66,22 @@ export const config = {
 		from: env.MAIL_FROM || 'World Parliament Experiment <noreply@world-parliament.org>'
 	},
 
+	phone: {
+		/** `required`: only people with a verified mobile number are eligible voters. */
+		required: env.PHONE_VERIFICATION !== 'off',
+		/** Upper bound of verification SMS per day for the whole platform (cost protection). */
+		dailyLimit: num('SMS_DAILY_LIMIT', 500)
+	},
+
+	sms: {
+		/** `log` prints codes to the server log; `twilio` sends them via Twilio Programmable Messaging. */
+		transport: env.SMS_TRANSPORT || 'log',
+		twilioAccountSid: env.TWILIO_ACCOUNT_SID || '',
+		twilioAuthToken: env.TWILIO_AUTH_TOKEN || '',
+		/** Sender phone number (E.164), alphanumeric sender ID or Messaging Service SID (`MG…`). */
+		twilioFrom: env.TWILIO_FROM || ''
+	},
+
 	ai: {
 		provider: env.AI_PROVIDER || 'none',
 		geminiApiKey: env.GEMINI_API_KEY || ''
@@ -82,6 +98,13 @@ export const config = {
 export function assertConfig() {
 	void config.ballotPepper;
 	void config.encryptionKey;
+	const { sms } = config;
+	if (sms.transport === 'twilio' && !(sms.twilioAccountSid && sms.twilioAuthToken && sms.twilioFrom)) {
+		throw new Error('SMS_TRANSPORT=twilio needs TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM');
+	}
+	if (isProd && config.phone.required && sms.transport === 'log') {
+		console.warn('[config] PHONE_VERIFICATION is required but SMS_TRANSPORT=log: codes only appear in the server log.');
+	}
 }
 
 export type Config = typeof config;

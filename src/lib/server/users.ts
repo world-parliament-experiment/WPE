@@ -1,4 +1,5 @@
 import { and, count, desc, eq, ilike, ne, or, sql } from 'drizzle-orm';
+import { eligibleUserWhere } from './auth.js';
 import { hashPassword, randomToken, verifyPassword } from './crypto.js';
 import { db } from './db/index.js';
 import {
@@ -7,6 +8,7 @@ import {
 	delegations,
 	follows,
 	initiatives,
+	phoneVerifications,
 	publicVotes,
 	sessions,
 	tokens,
@@ -111,7 +113,7 @@ export async function profileStats(userId: number) {
 	return { trustedBy: trust.n, authored: authored.n, publicVotes: votes };
 }
 
-/** Delegate search for autocompletion: active humans only. */
+/** Delegate search for autocompletion: eligible humans only. */
 export async function searchDelegates(q: string, excludeUserId?: number, limit = 8) {
 	const term = `%${q.trim().replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
 	const trusted = sql<number>`(select count(*)::int from ${delegations} d where d.delegate_id = ${users.id})`;
@@ -120,8 +122,7 @@ export async function searchDelegates(q: string, excludeUserId?: number, limit =
 		.from(users)
 		.where(
 			and(
-				eq(users.disabled, false),
-				eq(users.isAi, false),
+				eligibleUserWhere(),
 				excludeUserId ? ne(users.id, excludeUserId) : undefined,
 				q.trim() ? or(ilike(users.username, term), ilike(users.displayName, term)) : undefined
 			)
@@ -205,6 +206,7 @@ export async function deleteAccount(userId: number) {
 		await tx.delete(delegations).where(or(eq(delegations.delegatorId, userId), eq(delegations.delegateId, userId)));
 		await tx.delete(follows).where(eq(follows.userId, userId));
 		await tx.delete(tokens).where(eq(tokens.userId, userId));
+		await tx.delete(phoneVerifications).where(eq(phoneVerifications.userId, userId));
 		await tx.delete(sessions).where(eq(sessions.userId, userId));
 		await tx
 			.update(users)
@@ -218,6 +220,9 @@ export async function deleteAccount(userId: number) {
 				country: null,
 				city: null,
 				legalNameEnc: null,
+				phoneEnc: null,
+				phoneHash: null,
+				phoneVerifiedAt: null,
 				disabled: true,
 				role: 'user'
 			})

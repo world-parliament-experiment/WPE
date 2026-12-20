@@ -48,6 +48,11 @@
 						<span class="hint" id="email-hint"><Icon name="lock" size={12} /> {t('settings.emailHint')}</span>
 					</div>
 				</div>
+				<p class="field small row phone">
+					<Icon name="lock" size={14} />
+					{data.phone.verified ? t('phone.verified', { number: data.phone.verified }) : t('phone.none')}
+					<a href="/verify/phone?next=/settings">{data.phone.verified ? t('phone.change') : t('phone.title')}</a>
+				</p>
 				<div class="field">
 					<label for="bio">{t('settings.bio')}</label>
 					<textarea id="bio" name="bio" rows="4" maxlength="1000" aria-describedby="bio-hint">{s.bio}</textarea>
@@ -133,6 +138,10 @@
 </div>
 
 <style>
+	.phone {
+		gap: 0.4rem;
+		flex-wrap: wrap;
+	}
 	h2 {
 		display: flex;
 		align-items: center;

@@ -140,7 +140,7 @@ export const fr: Record<MessageKey, string> = {
 	'vote.title': 'Votre vote',
 	'vote.signin': 'Connectez-vous pour voter ou déléguer',
 	'vote.signinText': 'Chaque être humain dispose d’une voix à chaque scrutin.',
-	'vote.unverified': 'Confirmez votre adresse e-mail pour voter.',
+	'vote.unverified': 'Vérifiez votre adresse e-mail et votre numéro de mobile pour voter.',
 	'vote.aiAccount': 'Les comptes IA ne votent jamais et ne détiennent aucune délégation.',
 	'vote.support': 'Soutenir cette proposition',
 	'vote.withdrawSupport': 'Retirer mon soutien',
@@ -330,7 +330,7 @@ export const fr: Record<MessageKey, string> = {
 	'auth.register.submit': 'Créer un compte',
 	'auth.register.haveAccount': 'Déjà membre ?',
 	'auth.register.done': 'Bienvenue ! Nous vous avons envoyé un e-mail pour confirmer votre adresse.',
-	'auth.verify.ok': 'Merci – votre adresse e-mail est confirmée. Vous pouvez désormais voter.',
+	'auth.verify.ok': 'Merci – votre adresse e-mail est confirmée.',
 	'auth.verify.invalid': 'Ce lien de confirmation est invalide ou a expiré.',
 	'auth.forgot.title': 'Réinitialiser votre mot de passe',
 	'auth.forgot.lead': 'Nous vous enverrons par e-mail un lien pour choisir un nouveau mot de passe.',
@@ -354,7 +354,8 @@ export const fr: Record<MessageKey, string> = {
 	'error.confirm': 'Veuillez confirmer.',
 	'error.content': 'Votre texte a été signalé par nos contrôles automatiques. Veuillez le modifier.',
 	'error.not_open': 'Ce vote n’est pas ouvert.',
-	'error.not_eligible': 'Vous ne pouvez pas encore voter – veuillez confirmer votre adresse e-mail.',
+	'error.not_eligible':
+		'Vous ne pouvez pas encore voter – veuillez vérifier votre adresse e-mail et votre numéro de mobile.',
 	'error.invalid_choice': 'Veuillez choisir une option valide.',
 	'error.generic': 'Une erreur s’est produite. Veuillez réessayer.',
 	'error.notFound': 'Nous n’avons pas trouvé cette page.',
@@ -439,7 +440,8 @@ export const fr: Record<MessageKey, string> = {
 	'common.optional': 'facultatif',
 	'badge.hidden': 'Masquée',
 	'propose.published': 'Votre proposition est en ligne. Partagez-la pour recueillir des soutiens !',
-	'propose.unverified': 'Veuillez confirmer votre adresse e-mail avant de proposer une initiative.',
+	'propose.unverified':
+		'Veuillez vérifier votre adresse e-mail et votre numéro de mobile avant de proposer une initiative.',
 	'propose.counter':
 		'{count, plural, one {# caractère restant} many {# de caractères restants} other {# caractères restants}}',
 	'propose.choose': 'Choisissez un thème…',
@@ -546,5 +548,36 @@ export const fr: Record<MessageKey, string> = {
 	'propose.languageGlobal':
 		'Les propositions mondiales sont rédigées en anglais afin que chacun, partout, puisse les lire, en débattre et voter.',
 	'propose.languageLocal':
-		'Les propositions pour {place} sont rédigées dans la langue nationale, afin que les personnes concernées puissent les lire.'
+		'Les propositions pour {place} sont rédigées dans la langue nationale, afin que les personnes concernées puissent les lire.',
+	'sms.code': '{code} est votre code de vérification World Parliament.',
+	'phone.title': 'Vérifiez votre numéro de mobile',
+	'phone.intro':
+		'Un être humain, une voix : un code envoyé par SMS confirme que chaque électeur est une personne réelle disposant d’un seul compte. Votre numéro est stocké chiffré, n’est jamais affiché et ne peut servir qu’à un seul compte.',
+	'phone.country': 'Indicatif pays',
+	'phone.number': 'Numéro de mobile',
+	'phone.numberHint':
+		'Tel que vous le composez dans votre pays, par ex. 06 12 34 56 78 – ou au format international commençant par +.',
+	'phone.send': 'Envoyer le code',
+	'phone.sent': 'Nous avons envoyé un code à 6 chiffres au {number}. Il est valable 10 minutes.',
+	'phone.code': 'Code reçu par SMS',
+	'phone.verify': 'Vérifier',
+	'phone.resend': 'Envoyer un nouveau code',
+	'phone.change': 'Utiliser un autre numéro',
+	'phone.ok': 'Merci – votre numéro de mobile est vérifié.',
+	'phone.verified': 'Numéro de mobile vérifié : {number}',
+	'phone.none': 'Aucun numéro de mobile vérifié pour l’instant.',
+	'phone.error.invalid': 'Ce numéro de mobile ne semble pas valide. Vérifiez l’indicatif pays et le numéro.',
+	'phone.error.taken':
+		'Ce numéro est déjà utilisé par un autre compte. Chaque personne ne peut avoir qu’un seul compte.',
+	'phone.error.wait': 'Veuillez patienter un instant avant de demander un nouveau code.',
+	'phone.error.send': 'Impossible d’envoyer le SMS pour le moment. Veuillez réessayer plus tard.',
+	'phone.error.code': 'Ce code est incorrect ou a expiré.',
+	'phone.error.attempts': 'Trop de tentatives erronées. Veuillez demander un nouveau code.',
+	'phone.error.verified': 'Ce numéro est déjà vérifié pour votre compte.',
+	'dashboard.verifyPhone': 'Vérifiez votre numéro de mobile pour voter, déléguer et proposer des initiatives.',
+	'delegations.error.not_eligible':
+		'Vous pourrez déléguer dès que votre adresse e-mail et votre numéro de mobile seront vérifiés.',
+	'admin.phone': 'Téléphone',
+	'admin.verifyPhone': 'Marquer le téléphone comme vérifié',
+	'common.continue': 'Continuer'
 };

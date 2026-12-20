@@ -29,7 +29,7 @@ export default defineConfig({
 	test: {
 		include: ['tests/**/*.test.ts'],
 		environment: 'node',
-		env: { DATABASE_URL: 'memory://', SCHEDULER_ENABLED: 'false' },
+		env: { DATABASE_URL: 'memory://', SCHEDULER_ENABLED: 'false', PHONE_VERIFICATION: 'off' },
 		testTimeout: 30_000,
 		hookTimeout: 60_000
 	}

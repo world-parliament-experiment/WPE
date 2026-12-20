@@ -46,6 +46,7 @@ export async function listUsers({ q = '', page = 1, pageSize = 30 } = {}) {
 				email: users.email,
 				role: users.role,
 				verified: sql<boolean>`${users.emailVerifiedAt} is not null`,
+				phoneVerified: sql<boolean>`${users.phoneVerifiedAt} is not null`,
 				disabled: users.disabled,
 				isAi: users.isAi,
 				createdAt: users.createdAt,
@@ -69,7 +70,10 @@ export async function getUserBrief(id: number) {
 	return row;
 }
 
-export async function updateUser(id: number, patch: Partial<{ role: Role; disabled: boolean; emailVerifiedAt: Date }>) {
+export async function updateUser(
+	id: number,
+	patch: Partial<{ role: Role; disabled: boolean; emailVerifiedAt: Date; phoneVerifiedAt: Date }>
+) {
 	await db.update(users).set(patch).where(eq(users.id, id));
 }
 

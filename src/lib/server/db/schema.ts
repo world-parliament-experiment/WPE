@@ -47,14 +47,33 @@ export const users = pgTable(
 		aiPersona: text('ai_persona'),
 		disabled: boolean('disabled').notNull().default(false),
 		locale: text('locale').notNull().default('en'),
+		/** Verified mobile number (E.164), encrypted; never shown publicly. */
+		phoneEnc: text('phone_enc'),
+		/** Keyed hash of the E.164 number: one account per phone number. */
+		phoneHash: text('phone_hash'),
+		phoneVerifiedAt: ts('phone_verified_at'),
 		createdAt: ts('created_at').notNull().defaultNow(),
 		lastLoginAt: ts('last_login_at')
 	},
 	(t) => [
 		uniqueIndex('users_username_uq').on(sql`lower(${t.username})`),
-		uniqueIndex('users_email_uq').on(sql`lower(${t.email})`)
+		uniqueIndex('users_email_uq').on(sql`lower(${t.email})`),
+		uniqueIndex('users_phone_uq').on(t.phoneHash)
 	]
 );
+
+/** A pending SMS code. The number only moves to `users` once the code is confirmed. */
+export const phoneVerifications = pgTable('phone_verifications', {
+	userId: integer('user_id')
+		.primaryKey()
+		.references(() => users.id, { onDelete: 'cascade' }),
+	phoneEnc: text('phone_enc').notNull(),
+	phoneHash: text('phone_hash').notNull(),
+	codeHash: text('code_hash').notNull(),
+	attempts: integer('attempts').notNull().default(0),
+	expiresAt: ts('expires_at').notNull(),
+	createdAt: ts('created_at').notNull().defaultNow()
+});
 
 export const sessions = pgTable(
 	'sessions',

@@ -37,7 +37,7 @@
 		</nav>
 	</header>
 
-	{#if data.user && !data.user.verified}
+	{#if data.user && !data.user.emailVerified}
 		<div class="gap">
 			<Callout type="warn">
 				{t('dashboard.verify')}
@@ -45,6 +45,14 @@
 					<button class="link-btn" disabled={busy}>{t('dashboard.resend')}</button>
 				</form>
 				{#if form?.error}<span class="error-text">{t(form.error as MessageKey)}</span>{/if}
+			</Callout>
+		</div>
+	{/if}
+	{#if data.user?.needsPhone}
+		<div class="gap">
+			<Callout type="warn">
+				{t('dashboard.verifyPhone')}
+				<a href="/verify/phone">{t('phone.title')} →</a>
 			</Callout>
 		</div>
 	{/if}
