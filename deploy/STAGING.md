@@ -1,6 +1,6 @@
 # Staging: test the revamp with other people before the switch
 
-This sets up a test copy of the new app at **`https://beta.demo.tgde.org`**, next to the live Symfony site. Testers open it in any browser after entering a shared password. The live site, its database and its cron jobs are not touched.
+This sets up a test copy of the new app at **`https://beta.digitalrepublic.world`**, next to the live Symfony site. Testers open it in any browser after entering a shared password. The live site, its database and its cron jobs are not touched.
 
 The test copy runs with `STAGING=true`, which:
 
@@ -14,7 +14,10 @@ Real e-mails and real Twilio SMS work as on the live site, so registration can b
 ## 1. Prerequisites
 
 - Node.js 22 on the server (see [MIGRATION.md, step 0](MIGRATION.md#0-prerequisites-one-time)).
-- A DNS record `beta.demo.tgde.org` pointing to the server (A/AAAA, or a CNAME to `demo.tgde.org`).
+- A DNS record for `beta.digitalrepublic.world` pointing to this server, set where `digitalrepublic.world` is managed. The live domains are not involved.
+  1. Find the server's address: `dig +short demo.tgde.org` (or `curl -4 ifconfig.me` on the server; `curl -6 ifconfig.me` for IPv6).
+  2. Add an **A** record with host `beta` and that IPv4 address, plus an **AAAA** record if the server has IPv6. A **CNAME** `beta` → `demo.tgde.org.` works too and follows the server if its address changes.
+  3. Wait until `dig +short beta.digitalrepublic.world` shows the address before running certbot in step 6.
 - The branch on GitHub. From your computer: `git push -u origin wpe_revamp_2026`.
 
 ## 2. Database
@@ -28,8 +31,8 @@ sudo -u postgres createdb --owner=wpe wpe_staging
 
 ```bash
 cd /data/httpd
-git clone --branch wpe_revamp_2026 https://github.com/world-parliament-experiment/WPE.git beta.demo.tgde.org
-cd beta.demo.tgde.org
+git clone --branch wpe_revamp_2026 https://github.com/world-parliament-experiment/WPE.git beta.digitalrepublic.world
+cd beta.digitalrepublic.world
 cp .env.example .env
 chmod 640 .env && sudo chgrp www-data .env
 ```
@@ -39,7 +42,7 @@ Edit `.env`. Use **new** secrets, not the ones of the live site:
 ```ini
 STAGING=true
 PORT=3001
-ORIGIN=https://beta.demo.tgde.org
+ORIGIN=https://beta.digitalrepublic.world
 DATABASE_URL=postgres://wpe:<password>@localhost:5432/wpe_staging
 # openssl rand -base64 48 (each)
 BALLOT_PEPPER=…
@@ -107,10 +110,10 @@ curl -sI http://127.0.0.1:3001 | head -1      # HTTP/1.1 200 OK
 ```bash
 sudo a2enmod proxy proxy_http headers ssl auth_basic authn_file
 sudo htpasswd -c /etc/apache2/wpe-staging.htpasswd tester     # the password you give to testers
-sudo cp deploy/apache-wpe-staging.conf /etc/apache2/sites-available/beta.demo.tgde.org.conf
-sudo a2ensite beta.demo.tgde.org
+sudo cp deploy/apache-wpe-staging.conf /etc/apache2/sites-available/beta.digitalrepublic.world.conf
+sudo a2ensite beta.digitalrepublic.world
 sudo apachectl configtest && sudo systemctl reload apache2
-sudo certbot --apache -d beta.demo.tgde.org                   # choose "redirect to HTTPS"
+sudo certbot --apache -d beta.digitalrepublic.world                   # choose "redirect to HTTPS"
 ```
 
 Add more testers with `sudo htpasswd /etc/apache2/wpe-staging.htpasswd <name>` (without `-c`).
@@ -123,10 +126,10 @@ Add more testers with `sudo htpasswd /etc/apache2/wpe-staging.htpasswd <name>` (
 <deploy-user> ALL=(root) NOPASSWD: /usr/bin/systemctl restart wpe, /usr/bin/systemctl restart wpe-staging
 ```
 
-The SSH user also needs write access to `/data/httpd/beta.demo.tgde.org`. By hand, the same update is:
+The SSH user also needs write access to `/data/httpd/beta.digitalrepublic.world`. By hand, the same update is:
 
 ```bash
-cd /data/httpd/beta.demo.tgde.org && git pull && npm ci && npm run build && npm run db:migrate && sudo systemctl restart wpe-staging
+cd /data/httpd/beta.digitalrepublic.world && git pull && npm ci && npm run build && npm run db:migrate && sudo systemctl restart wpe-staging
 ```
 
 ## 8. Invite the testers
@@ -153,7 +156,7 @@ To reset staging, for example before a second test round:
 ```bash
 sudo systemctl stop wpe-staging
 sudo -u postgres dropdb wpe_staging && sudo -u postgres createdb --owner=wpe wpe_staging
-cd /data/httpd/beta.demo.tgde.org && npm run db:migrate
+cd /data/httpd/beta.digitalrepublic.world && npm run db:migrate
 # step 4 again, then:
 sudo systemctl start wpe-staging
 ```
@@ -164,7 +167,7 @@ Staging does not replace the switchover: [MIGRATION.md](MIGRATION.md) still inst
 
 ```bash
 sudo systemctl disable --now wpe-staging
-sudo a2dissite beta.demo.tgde.org && sudo systemctl reload apache2
+sudo a2dissite beta.digitalrepublic.world && sudo systemctl reload apache2
 sudo -u postgres dropdb wpe_staging
-sudo rm -rf /data/httpd/beta.demo.tgde.org /etc/systemd/system/wpe-staging.service
+sudo rm -rf /data/httpd/beta.digitalrepublic.world /etc/systemd/system/wpe-staging.service
 ```

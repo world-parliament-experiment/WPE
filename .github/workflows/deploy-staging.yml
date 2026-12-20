@@ -1,6 +1,6 @@
 name: Deploy staging
 
-# Updates the test copy at beta.demo.tgde.org (deploy/STAGING.md) whenever the revamp branch is pushed.
+# Updates the test copy at beta.digitalrepublic.world (deploy/STAGING.md) whenever the revamp branch is pushed.
 on:
   push:
     branches:
@@ -20,7 +20,7 @@ jobs:
           port: ${{ secrets.SERVER_PORT }}
           script: |
             set -e
-            cd /data/httpd/beta.demo.tgde.org
+            cd /data/httpd/beta.digitalrepublic.world
 
             BEFORE=$(git rev-parse HEAD)
             git pull --ff-only origin wpe_revamp_2026

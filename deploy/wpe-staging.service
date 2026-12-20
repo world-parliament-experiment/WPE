@@ -1,4 +1,4 @@
-# /etc/systemd/system/wpe-staging.service – test copy at beta.demo.tgde.org (see STAGING.md)
+# /etc/systemd/system/wpe-staging.service – test copy at beta.digitalrepublic.world (see STAGING.md)
 #   sudo systemctl daemon-reload && sudo systemctl enable --now wpe-staging
 # Its .env sets STAGING=true and PORT=3001; the live site keeps port 3000.
 [Unit]
@@ -9,8 +9,8 @@ After=network.target postgresql.service
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/data/httpd/beta.demo.tgde.org
-EnvironmentFile=/data/httpd/beta.demo.tgde.org/.env
+WorkingDirectory=/data/httpd/beta.digitalrepublic.world
+EnvironmentFile=/data/httpd/beta.digitalrepublic.world/.env
 Environment=NODE_ENV=production
 ExecStart=/usr/bin/node build
 Restart=always

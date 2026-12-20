@@ -12,7 +12,7 @@ if (!process.env.WPE_ENV_LOADED && existsSync('.env')) {
 
 const env = process.env;
 const isProd = env.NODE_ENV === 'production';
-/** A test copy (e.g. beta.demo.tgde.org): marked as such, not indexed, never touches the live social accounts. */
+/** A test copy (e.g. beta.digitalrepublic.world): marked as such, not indexed, never touches the live social accounts. */
 const isStaging = env.STAGING === 'true';
 /** Social media credentials; ignored on staging, where token rotation would lock out the live site. */
 const live = (name: string) => (isStaging ? '' : env[name] || '');
