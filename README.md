@@ -136,7 +136,7 @@ As in the old `SocialmediaPoster`, every new proposal in a **global** topic and 
 
 ### Deployment on a server (systemd + Apache)
 
-The deployment files are in `deploy/`. Moving the existing Symfony server is covered in [`deploy/MIGRATION.md`](deploy/MIGRATION.md). One-time setup for a new server:
+The deployment files are in `deploy/`. Moving the existing Symfony server is covered in [`deploy/MIGRATION.md`](deploy/MIGRATION.md). A password-protected test copy for collaborators (`STAGING=true`, e.g. `beta.demo.tgde.org`) is described in [`deploy/STAGING.md`](deploy/STAGING.md). One-time setup for a new server:
 
 ```bash
 # Node.js 22 (e.g. from NodeSource), python3-requests, python3-lxml, PostgreSQL

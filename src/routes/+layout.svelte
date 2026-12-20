@@ -30,6 +30,10 @@
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
+{#if data.staging}
+	<div class="staging-banner" role="note">{i18n.t('staging.banner')}</div>
+{/if}
+
 <Header user={data.user} />
 
 {#if flash}
@@ -54,6 +58,14 @@
 	main {
 		min-height: 60vh;
 		outline: none;
+	}
+	.staging-banner {
+		background: repeating-linear-gradient(-45deg, #ffe08a 0 14px, #ffd25c 14px 28px);
+		color: #3a2a00;
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-align: center;
+		padding: 0.4rem 1rem;
 	}
 	.flash-wrap {
 		position: sticky;

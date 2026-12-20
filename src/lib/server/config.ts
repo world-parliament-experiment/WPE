@@ -12,6 +12,10 @@ if (!process.env.WPE_ENV_LOADED && existsSync('.env')) {
 
 const env = process.env;
 const isProd = env.NODE_ENV === 'production';
+/** A test copy (e.g. beta.demo.tgde.org): marked as such, not indexed, never touches the live social accounts. */
+const isStaging = env.STAGING === 'true';
+/** Social media credentials; ignored on staging, where token rotation would lock out the live site. */
+const live = (name: string) => (isStaging ? '' : env[name] || '');
 // A real PostgreSQL server means real data, even when the CLI runs without NODE_ENV=production.
 const requireSecrets = isProd || /^postgres(ql)?:/.test(env.DATABASE_URL ?? '');
 
@@ -34,6 +38,7 @@ function num(name: string, fallback: number): number {
 
 export const config = {
 	isProd,
+	staging: isStaging,
 	/** `postgres://…` for PostgreSQL, `pglite://<dir>` or `memory://` for embedded PGlite. */
 	databaseUrl: env.DATABASE_URL || 'pglite://./data/pglite',
 	publicUrl: (env.PUBLIC_URL || env.ORIGIN || 'http://localhost:5173').replace(/\/$/, ''),
@@ -89,24 +94,24 @@ export const config = {
 
 	social: {
 		/** Announce new global proposals and ballots on LinkedIn and Facebook. */
-		enabled: env.SOCIAL_POSTING_ENABLED === 'true',
+		enabled: !isStaging && env.SOCIAL_POSTING_ENABLED === 'true',
 		linkedin: {
-			organization: env.LKIN_ORGANIZATION || '',
-			accessToken: env.LKIN_ACCESS_TOKEN || '',
-			refreshToken: env.LKIN_REFRESH_TOKEN || '',
-			clientId: env.LKIN_CLIENT_ID || '',
-			clientSecret: env.LKIN_CLIENT_SECRET || '',
+			organization: live('LKIN_ORGANIZATION'),
+			accessToken: live('LKIN_ACCESS_TOKEN'),
+			refreshToken: live('LKIN_REFRESH_TOKEN'),
+			clientId: live('LKIN_CLIENT_ID'),
+			clientSecret: live('LKIN_CLIENT_SECRET'),
 			/** Versions are supported for one year: https://learn.microsoft.com/linkedin/marketing/versioning */
 			apiVersion: env.LKIN_API_VERSION || '202611',
 			/** Scopes requested by "Reconnect LinkedIn" in the admin area. */
 			scopes: env.LKIN_SCOPES || 'w_organization_social'
 		},
 		facebook: {
-			pageId: env.FB_PAGE_ID || '',
-			pageToken: env.FB_PAGE_TOKEN || '',
-			appId: env.FB_APP || '',
-			appSecret: env.FB_SECRET || '',
-			/** e.g. "v24.0"; empty uses the default version of the Facebook app. */
+			pageId: live('FB_PAGE_ID'),
+			pageToken: live('FB_PAGE_TOKEN'),
+			appId: live('FB_APP'),
+			appSecret: live('FB_SECRET'),
+			/** Pinned: unversioned calls follow the Facebook app's default version, which Meta retires. */
 			graphVersion: env.FB_GRAPH_VERSION || 'v25.0'
 		}
 	},
@@ -121,6 +126,9 @@ export function assertConfig() {
 	const { sms } = config;
 	if (sms.transport === 'twilio' && !(sms.twilioAccountSid && sms.twilioAuthToken && sms.twilioFrom)) {
 		throw new Error('SMS_TRANSPORT=twilio needs TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM');
+	}
+	if (isStaging && Object.keys(env).some((k) => /^(LKIN|FB)_/.test(k) && env[k] && !/VERSION|SCOPES/.test(k))) {
+		console.warn('[config] STAGING=true: LinkedIn/Facebook settings are ignored on a test site.');
 	}
 	if (isProd && config.phone.required && sms.transport === 'log') {
 		console.warn('[config] PHONE_VERIFICATION is required but SMS_TRANSPORT=log: codes only appear in the server log.');

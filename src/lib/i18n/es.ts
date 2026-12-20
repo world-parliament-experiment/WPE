@@ -605,5 +605,7 @@ export const es: Record<MessageKey, string> = {
 	'admin.social.connected': 'LinkedIn está conectado.',
 	'admin.social.error': 'No ha funcionado: {message}',
 	'admin.social.retried': 'Publicaciones reencoladas: {count}',
-	'admin.social.processed': 'Enviadas: {sent} · fallidas: {failed} · omitidas: {skipped}'
+	'admin.social.processed': 'Enviadas: {sent} · fallidas: {failed} · omitidas: {skipped}',
+	'staging.banner':
+		'Versión de prueba: los datos pueden restablecerse en cualquier momento y los votos aquí no cuentan.'
 };

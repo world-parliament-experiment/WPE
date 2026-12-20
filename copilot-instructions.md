@@ -33,7 +33,7 @@ Scraper: `npm run wpe -- scrape <CC> borchert "<Category>" --delete --update`.
   - `voting/engine.ts` — pure tally and delegation resolution.
   - `voting/service.ts` — ballots, tallies and `runLifecycle`.
   - `scheduler.ts` — in-process scheduler that replaces cron evaluation.
-  - `config.ts` — all environment variables.
+  - `config.ts` — all environment variables. `STAGING=true` (test copy, `deploy/STAGING.md`) blanks all LKIN__/FB__ settings so staging never rotates the live LinkedIn token.
   - `legacy/import.ts` — Symfony database importer.
   - `phone.ts` — SMS phone verification (codes, rate limits, one number per account).
   - `integrations/` — mailer, SMS (Twilio), scraper, AI stub, LinkedIn/Facebook posting (`social.ts` outbox `social_posts`, sent and LinkedIn token rotated by the scheduler; tokens encrypted in `integration_tokens`).

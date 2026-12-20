@@ -616,5 +616,6 @@ export const ru: Record<MessageKey, string> = {
 	'admin.social.connected': 'LinkedIn подключён.',
 	'admin.social.error': 'Не получилось: {message}',
 	'admin.social.retried': 'Публикаций снова в очереди: {count}',
-	'admin.social.processed': 'Отправлено: {sent} · ошибки: {failed} · пропущено: {skipped}'
+	'admin.social.processed': 'Отправлено: {sent} · ошибки: {failed} · пропущено: {skipped}',
+	'staging.banner': 'Тестовая версия – данные могут быть сброшены в любой момент, голоса здесь не учитываются.'
 };

@@ -579,5 +579,6 @@ export const zh: Record<MessageKey, string> = {
 	'admin.social.connected': 'LinkedIn 已连接。',
 	'admin.social.error': '操作失败：{message}',
 	'admin.social.retried': '重新排队的帖子：{count}',
-	'admin.social.processed': '已发送：{sent} · 失败：{failed} · 已跳过：{skipped}'
+	'admin.social.processed': '已发送：{sent} · 失败：{failed} · 已跳过：{skipped}',
+	'staging.banner': '测试版本——数据可能随时被重置，此处的投票不计入结果。'
 };

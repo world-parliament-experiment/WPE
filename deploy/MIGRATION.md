@@ -152,6 +152,8 @@ ORIGIN=http://localhost:3001 PORT=3001 node build      # Ctrl+C to stop
 
 From your computer, open a tunnel (`ssh -L 3001:localhost:3001 <server>`) and browse `http://localhost:3001`. Log in with your existing account and password.
 
+To let other people test before the switch, set up the password-protected test copy described in [STAGING.md](STAGING.md).
+
 ## 6. Switch over (downtime starts)
 
 1. Stop the old cron jobs: run `crontab -e` and comment out the `wpe:scrape`, `evaluatevoting` and `wpe:tokenrefresh` lines. From now on only the new app may rotate the LinkedIn token: a refresh by the old app would not reach the new one.

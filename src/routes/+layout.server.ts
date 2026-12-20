@@ -8,6 +8,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies, url }) => {
 	const user = locals.user;
 	return {
 		locale: locals.locale,
+		staging: config.staging,
 		flash: takeFlash(cookies),
 		user: user && {
 			id: user.id,

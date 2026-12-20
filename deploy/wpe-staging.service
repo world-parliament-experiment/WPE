@@ -1,0 +1,25 @@
+# /etc/systemd/system/wpe-staging.service – test copy at beta.demo.tgde.org (see STAGING.md)
+#   sudo systemctl daemon-reload && sudo systemctl enable --now wpe-staging
+# Its .env sets STAGING=true and PORT=3001; the live site keeps port 3000.
+[Unit]
+Description=World Parliament Experiment – staging
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/data/httpd/beta.demo.tgde.org
+EnvironmentFile=/data/httpd/beta.demo.tgde.org/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node build
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

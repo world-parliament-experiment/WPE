@@ -20,6 +20,7 @@ function smtp(): Promise<Transporter> {
  * - `MAIL_TRANSPORT=smtp://user:pass@host:587` (or `smtps://…`) delivers via SMTP.
  */
 export async function sendMail(mail: Mail): Promise<void> {
+	if (config.staging) mail = { ...mail, subject: `[TEST] ${mail.subject}` };
 	if (config.mail.transport === 'log') {
 		console.info(`\n[mail] to=${mail.to} subject="${mail.subject}"\n${mail.text}\n`);
 		return;

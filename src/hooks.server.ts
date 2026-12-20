@@ -1,7 +1,7 @@
 import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks';
 import { SESSION_COOKIE, cookieOptions, validateSession } from '#lib/server/auth.js';
 import { dev } from '$app/env';
-import { assertConfig } from '#lib/server/config.js';
+import { assertConfig, config } from '#lib/server/config.js';
 import { closeDatabase, runMigrations } from '#lib/server/db/index.js';
 import { startScheduler, stopScheduler } from '#lib/server/scheduler.js';
 import { isLocale, negotiateLocale, textDirection } from '#lib/i18n/index.js';
@@ -40,6 +40,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 	response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()');
 	if (event.locals.user) response.headers.set('Cache-Control', 'private, no-store');
+	if (config.staging) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 	return response;
 };
 

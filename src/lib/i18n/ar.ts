@@ -597,5 +597,6 @@ export const ar: Record<MessageKey, string> = {
 	'admin.social.connected': 'تم ربط LinkedIn.',
 	'admin.social.error': 'لم ينجح ذلك: {message}',
 	'admin.social.retried': 'المنشورات المعاد جدولتها: {count}',
-	'admin.social.processed': 'أُرسلت: {sent} · فشلت: {failed} · تم تخطيها: {skipped}'
+	'admin.social.processed': 'أُرسلت: {sent} · فشلت: {failed} · تم تخطيها: {skipped}',
+	'staging.banner': 'نسخة تجريبية – قد تُحذف البيانات في أي وقت، والأصوات هنا لا تُحتسب.'
 };

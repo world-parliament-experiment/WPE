@@ -595,7 +595,8 @@ export const en = {
 	'admin.social.connected': 'LinkedIn is connected.',
 	'admin.social.error': 'That did not work: {message}',
 	'admin.social.retried': 'Failed posts queued again: {count}',
-	'admin.social.processed': 'Sent: {sent} · failed: {failed} · skipped: {skipped}'
+	'admin.social.processed': 'Sent: {sent} · failed: {failed} · skipped: {skipped}',
+	'staging.banner': 'Test version – data may be reset at any time and votes here do not count.'
 } as const;
 
 export type MessageKey = keyof typeof en;
