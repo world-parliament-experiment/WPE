@@ -1,36 +1,32 @@
-version: '3'
-
+# Production-like stack: `cp .env.example .env`, fill in the secrets, then `docker compose up -d --build`.
 services:
-  web:
-    build:
-      context: .
-      dockerfile: docker/apache/Dockerfile
-      args:
-        TIMEZONE: ${TIMEZONE:-Europe/Paris}
-    volumes:
-      - .:/var/www/wpe:rw
-      # Optional: log mapping
-      # - ./var/log/apache2:/var/log/apache2
-    ports:
-      - "8080:80"
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
     environment:
-      DATABASE_URL: "postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-!ChangeMe!}@database:5432/${POSTGRES_DB:-app}?serverVersion=${POSTGRES_VERSION:-15}&charset=utf8"
-    depends_on:
-      - database
+      POSTGRES_DB: wpe
+      POSTGRES_USER: wpe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wpe}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U wpe -d wpe']
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
-###> doctrine/doctrine-bundle ###
-  database:
-    image: postgres:${POSTGRES_VERSION:-15}-alpine
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-app}
-      # You should definitely change the password in production
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-!ChangeMe!}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-    volumes:
-      - database_data:/var/lib/postgresql/data:rw
-###< doctrine/doctrine-bundle ###
+      DATABASE_URL: postgres://wpe:${POSTGRES_PASSWORD:-wpe}@db:5432/wpe
+      ORIGIN: ${ORIGIN:-http://localhost:3000}
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
-###> doctrine/doctrine-bundle ###
-  database_data:
-###< doctrine/doctrine-bundle ###
+  pgdata:

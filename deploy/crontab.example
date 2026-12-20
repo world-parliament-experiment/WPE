@@ -1,0 +1,17 @@
+# crontab -e  (as the user that owns the app directory, e.g. www-data)
+# Vote evaluation needs NO cron job: the app's built-in scheduler opens, recounts,
+# closes and tallies votings every minute. Only the scrapers are scheduled here.
+# The command replaces `php bin/console wpe:scrape <CC> <user> <category> --delete --update`.
+SHELL=/bin/bash
+NODE_ENV=production
+PATH=/usr/local/bin:/usr/bin:/bin
+APP=/data/httpd/demo.tgde.org
+
+# The CLI reads DATABASE_URL and the secrets from $APP/.env. Category names must exist.
+# m  h  dom mon dow  command
+0    3  *   *   1    cd $APP && npm run --silent wpe -- scrape AU borchert Australia --delete --update >> /var/log/wpe/scrape.log 2>&1
+15   3  *   *   1    cd $APP && npm run --silent wpe -- scrape US borchert "United States" --delete --update >> /var/log/wpe/scrape.log 2>&1
+30   3  *   *   1    cd $APP && npm run --silent wpe -- scrape GB borchert "United Kingdom" --delete --update >> /var/log/wpe/scrape.log 2>&1
+
+# Optional safety net (the scheduler already does this):
+# */5 * * * *        cd $APP && npm run --silent wpe -- lifecycle >> /var/log/wpe/lifecycle.log 2>&1

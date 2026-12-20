@@ -1,158 +1,57 @@
-# World Parliament Experiment (WPE) — Copilot Instructions
+# World Parliament Experiment (WPE) — Copilot instructions
 
-## Project Overview
+A global liquid democracy platform. Every human has one vote per ballot. They cast it directly or delegate it, wholly, per topic or per initiative, and can revoke it at any time.
 
-A Symfony 5.4 web application implementing an internet voting platform for a world parliament. Users sign up, propose **Initiatives** organised by **Category**, cast **Votes** (directly or via **Delegation**), and track results through **Votings**. An AI assistant layer (Gemini API) moderates content and generates avatar images.
+**Invariant:** votes cast on behalf of others are public; private votes stay strictly secret. Never add a user reference, timestamp or ordering column to `ballots`.
 
-## Tech Stack
+## Stack
 
-- **PHP 8.1**, **Symfony 5.4**
-- **PostgreSQL** via Doctrine ORM (annotations, not PHP 8 attributes — see below)
-- **Twig** templates
-- **Symfony Messenger** (async via Doctrine transport) for emails, SMS, and notifications
-- **JMS Serializer** for JSON API responses
-- **KnpMenu** for navigation, **FOSJsRouting** for client-side route generation
+- SvelteKit (Svelte 5 runes, TypeScript, SSR, form actions with progressive enhancement) built with `@sveltejs/adapter-node`.
+- Drizzle ORM on PostgreSQL. `DATABASE_URL=pglite://./data/pglite` (default in dev) or `memory://` (tests) uses embedded PGlite.
+- No PHP, no Docker needed for development. Python 3 only for `python/scrape_<CC>.py`.
 
-## Development Environment
-
-All commands run inside Docker:
+## Commands
 
 ```bash
-docker-compose up -d --build
-docker-compose exec web composer install
-docker-compose exec web php bin/console doctrine:schema:create
-docker-compose exec web php bin/console doctrine:fixtures:load --no-interaction
+npm install
+npm run wpe -- seed          # demo data; password "test", borchert = superadmin
+npm run dev                  # http://localhost:5173
+npm run check                # svelte-check (must stay 0 errors / 0 warnings)
+npm test                     # vitest; single file: npx vitest run tests/voting.test.ts
+npm run build
+npm run db:generate          # after editing src/lib/server/db/schema.ts
+npm run wpe -- --help          # CLI: scrape, lifecycle, tally, create-user, create-category, import-legacy …
 ```
 
-App available at `http://localhost:8080`. Default admin: `borchert` / `test`.
+Scraper: `npm run wpe -- scrape <CC> borchert "<Category>" --delete --update`.
 
-## Build, Test, and Lint Commands
+## Layout
 
-```bash
-# Run the full test suite (inside container)
-docker-compose exec web php bin/phpunit
+- `src/routes/` — pages and form actions (`+page.server.ts`). Admin and moderation live under `admin/`.
+- `src/lib/server/` — server-only code:
+  - `db/schema.ts` — the schema.
+  - `voting/engine.ts` — pure tally and delegation resolution.
+  - `voting/service.ts` — ballots, tallies and `runLifecycle`.
+  - `scheduler.ts` — in-process scheduler that replaces cron evaluation.
+  - `config.ts` — all environment variables.
+  - `legacy/import.ts` — Symfony database importer.
+  - `integrations/` — mailer, scraper, AI and social stubs.
+- `src/lib/components/` — UI components. `src/app.css` holds the design tokens and global styles.
+- `src/lib/i18n/` — `en.ts` is the source of `MessageKey`; also fr, es, ar (RTL), ru, zh, de.
+- `tests/` — vitest against in-memory PGlite.
 
-# Run a single test file
-docker-compose exec web php bin/phpunit tests/Controller/DefaultControllerTest.php
+## Conventions
 
-# Run a single test method
-docker-compose exec web php bin/phpunit --filter testMethodName tests/Controller/DefaultControllerTest.php
-
-# Clear cache (required after config/translation changes)
-docker-compose exec web php bin/console cache:clear
-```
-
-## Architecture
-
-### Domain Model (`src/Entity/`)
-
-| Entity | Role |
-|---|---|
-| `User` | Table `fos_user`; roles: `ROLE_USER`, `ROLE_MODERATOR`, `ROLE_ADMIN`, `ROLE_SUPERADMIN` |
-| `Initiative` | A proposal users can vote on; belongs to a `Category` |
-| `Category` | Groups initiatives (e.g. "United States", "Human rights") |
-| `Voting` | A voting period attached to an `Initiative` |
-| `Vote` | A single cast vote; subtypes: `DirectVoter`, `DelegatingVoter`, `NonVoter` |
-| `Delegation` | A user delegating their vote to another user |
-| `Group` | User groups for collective voting |
-| `Comment` | Comments on initiatives |
-| `Favourite` | User-bookmarked initiatives |
-
-### Key Services (`src/Service/`)
-
-- `VotingManager` — orchestrates vote casting and tallying
-- `UserManager` / `UserInterface` — user lifecycle management
-- `VoteEncryptionService` / `UserEncryptionService` — encrypt sensitive fields (custom Doctrine type `encrypted_string`)
-- `AiAssistantService` — Gemini API integration for content moderation and avatar generation
-- `SocialmediaPoster` — posts to Facebook/LinkedIn after initiative events
-- `Mailer` — wraps Symfony Mailer with a configured sender address
-
-### Console Commands (`src/Command/`)
-
-- `wpe:scrape <country_code> <user> <category>` — scrapes and imports initiatives
-  - Standard user: `borchert`
-  - Flags: `--delete` (remove old initiatives in category), `--update` (run scrape)
-  - Common categories: `Australia`, `Brazil`, `Canada`, `France`, `United Kingdom`, `Indonesia`, `Italy`, `Netherlands`, `Norway`, `Poland`, `Sweden`, `Thailand`, `United States`, `Human rights`, `Security and Conflict Resolution`
-- `wpe:activate-votings` — activates scheduled votings
-- `wpe:evaluate-votings` — evaluates and closes finished votings
-- `wpe:encrypt-user-data` — migrates user data to encrypted fields
-- `wpe:ai-*` — AI agent commands (action, manage, repair, avatar generation)
-- `wpe:create-user`, `wpe:create-category`, `wpe:token-refresh`
-
-### Controllers
-
-- `BaseController` — extends `AbstractController`; adds JMS Serializer helpers (`createApiResponse`, `serialize`, `setSerializeGroups`). All API-returning controllers extend this.
-- `Admin/` — CRUD controllers for `ROLE_SUPERADMIN`; moderator actions at `ROLE_MODERATOR`
-- `VoteController` — handles vote submission via AJAX (returns JSON)
-- `AiAssistantController` — chatbot endpoint
-
-## Key Conventions
-
-### ORM Mapping
-
-Entities use **Doctrine annotation syntax** (docblock `@ORM\...`), **not** PHP 8 attribute syntax. The doctrine config sets `type: annotation`. Example:
-
-```php
-/**
- * @ORM\Entity(repositoryClass="App\Repository\UserRepository")
- * @ORM\Table(name="fos_user")
- */
-class User implements UserInterface { ... }
-```
-
-### Routing
-
-Controllers use **PHP 8 `#[Route]` attributes** (discovered via `config/routes/annotations.yaml`). Legacy routes (login, logout, FOS JS routing) are in `config/routes.yaml`. Example:
-
-```php
-#[Route('/initiative/{id}', name: 'initiative_show', methods: ['GET'])]
-public function show(Initiative $initiative): Response { ... }
-```
-
-### Service Registration
-
-All classes in `src/` are autowired by default. Parameter bindings (SMS credentials, social media tokens, API keys, encryption secrets) are declared in `config/services.yaml` under `_defaults.bind` — inject them by matching the `$paramName` in constructors.
-
-### Enums (`src/Enum/`)
-
-Plain PHP classes with constants (not PHP 8.1 backed enums). Used for Initiative, Voting, Comment, Delegation, Favourite status values.
-
-### Custom Doctrine Type
-
-`encrypted_string` — transparently encrypts/decrypts string columns using `UserEncryptionService`. Declare it via `@ORM\Column(type="encrypted_string")`.
-
-### Doctrine Extensions (Gedmo)
-
-`stof/doctrine-extensions-bundle` is active. `Initiative` uses `@Gedmo\Loggable` for audit trails and `@Gedmo\Slug` for URL slugs. The `gedmo_loggable` mapping is registered in `doctrine.yaml`.
-
-### Fixtures
-
-Data fixtures use **nelmio/alice** (YAML fixture files) alongside `doctrine/doctrine-fixtures-bundle`:
-
-```bash
-docker-compose exec web php bin/console doctrine:fixtures:load --no-interaction
-```
-
-### JMS Serializer Groups
-
-Controllers call `$this->setSerializeGroups(['group1', 'group2'])` before `createApiResponse()`. Entities use `@JMSSerializer\Groups({"default"})` annotations.
-
-### Security Roles
-
-```
-ROLE_SUPERADMIN ⊃ ROLE_ADMIN ⊃ ROLE_MODERATOR ⊃ ROLE_USER
-```
-
-`switch_user` impersonation is available to `ROLE_SUPERADMIN`.
-
-### Migrations
-
-```bash
-docker-compose exec web php bin/console doctrine:migrations:migrate
-# Generate a new migration after entity changes:
-docker-compose exec web php bin/console doctrine:migrations:diff
-```
-
-### Branch Naming
-
-Branch from `develop`. Use `feature/[description]` or `bug/[description]`.
+- **Svelte 5:**
+  - Use `$props`, `$state`, `$derived` and `class={[...]}`; don't use `class:`.
+  - Use `{@attach enhanced(...)}` for forms.
+  - Wrap initial state taken from props in `untrack`.
+- **App module:** in this SvelteKit version it is `$app/env` (not `$app/environment`).
+- **Imports:** `#lib/...` imports need `.js` extensions. Server code must not import `svelte`: the CLI runs it with `tsx`. Use `#lib/i18n/core.js` there.
+- **UI text:** all text goes through i18n keys.
+  - Add every key to **all 7** dictionaries; `tests/i18n.test.ts` checks parity, placeholders and plural forms.
+  - Plurals use ICU syntax: `{count, plural, one {# vote} other {# votes}}`.
+- **CSS:** use logical properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`) so Arabic RTL works.
+- **Roles:** user < moderator < admin < superadmin (`hasRole` in `src/lib/server/auth.ts`).
+- Format with Prettier (tabs, single quotes): `npm run format`.
+- Branch from `develop`: `feature/…` or `bug/…`.

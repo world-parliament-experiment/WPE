@@ -1,65 +1,178 @@
-The World Parliament Experiment
-==============================
+# The World Parliament Experiment
 
-This distribution is based on Symfony Version 5.4. It was developed to run under PHP 8.4
+The world's first global **liquid democracy** platform. Every human has one vote on every ballot. You can cast it yourself, or delegate it to a representative for everything, for one topic or for one initiative, and take it back at any time.
 
-The BETA version is currently running [**here**][1].
+- **Votes cast on behalf of others are public.** A ballot carrying delegated votes appears with its name and choice in the public record, together with the delegation chains it carried.
+- **Your own vote is secret.** It is stored without any link to your account and becomes fully anonymous when the voting closes.
+- Principles: subsidiarity, equality, secularity, freedom of speech and human rights.
 
-If you want to collaborate please create a branch from the main branch "develop". 
-
-For more information on desirability and potential of this project please see the Essay [**United Humans: Internet voting for a world parliament and a new world organization**][6].
-
-Enjoy!
+Live: [world-parliament.org][1] · Supported by [Democracy Without Borders][3] as its [Global Voting Platform][4] · Background essay: [United Humans][6].
 
 ---
 
-# Docker Installation
+## Stack
 
-By following the installation steps below, it is possible to view a local version of the World Parliament Experiment website. This allows you to change the website's content and test new features before they are deployed to the actual website.
+|           |                                                                                                                                                          |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App       | [SvelteKit](https://svelte.dev) (Svelte 5, TypeScript, server-side rendering, progressive enhancement)                                                   |
+| Database  | PostgreSQL via [Drizzle ORM](https://orm.drizzle.team). Development and tests use embedded [PGlite](https://pglite.dev), so no database server is needed |
+| Languages | The six UN languages (English, Français, Español, العربية with right-to-left layout, Русский, 中文) and Deutsch                                          |
+| Scrapers  | Python 3 scripts in `python/` (`requests`, `lxml`)                                                                                                       |
 
-## Prerequisites
-- Git version control
-- Docker (Installation: https://docs.docker.com/engine/install/)
-- Docker Compose (Installation: https://docs.docker.com/compose/install/)
+The previous Symfony 5.4 application lives on the `develop` branch history.
 
-## Quick Start (Docker)
+## Quick start (development)
 
-1. **Clone the repository** (if you haven't already):
-    ```bash
-    git clone https://github.com/world-parliament-experiment/WPE.git
-    cd WPE
-    ```
+Requires Node.js ≥ 22.17.
 
-2. **Build and start the containers**:
-    ```bash
-    docker-compose up -d --build
-    ```
+```bash
+npm install
+npm run wpe -- seed      # creates ./data/pglite with demo topics, people and initiatives
+npm run dev              # http://localhost:5173
+```
 
-3. **Install dependencies**:
-    ```bash
-    docker-compose exec web composer install
-    ```
+Demo accounts all use the password `test`. `borchert` is a superadmin, `mira` a moderator, `lucia` and the others are regular users.
 
-4. **Initialize the database schema**:
-    ```bash
-    docker-compose exec web php bin/console doctrine:schema:create
-    ```
+| Command                           |                                                                               |
+| --------------------------------- | ----------------------------------------------------------------------------- |
+| `npm run dev`                     | Development server                                                            |
+| `npm run check`                   | Type check (svelte-check)                                                     |
+| `npm test`                        | Unit and integration tests (vitest, in-memory database)                       |
+| `npm run lint` / `npm run format` | Prettier                                                                      |
+| `npm run build` && `npm start`    | Production build (`node build`)                                               |
+| `npm run db:generate`             | Create a migration in `drizzle/` after changing `src/lib/server/db/schema.ts` |
 
-5. **Load data fixtures** (Optional):
-    ```bash
-    docker-compose exec web php bin/console doctrine:fixtures:load --no-interaction
-    ```
+Reset the dev database: stop the server, delete `data/pglite`, run `npm run wpe -- seed`.
 
-You can now open [**http://localhost:8080**](http://localhost:8080) in your browser. 
-Login with: `borchert` / `test` (Admin)
+## Configuration
 
----
+Copy `.env.example` to `.env`. Every variable is documented there. In production you must set:
 
-The World Parliament Experiment is supported by [**Democracy Without Borders**][3] and one of its main initiatives as a [**Global Voting Platform**][4].
+- `DATABASE_URL=postgres://…`
+- `ORIGIN=https://your.domain`
+- `BALLOT_PEPPER` and `ENCRYPTION_KEY`: random strings of at least 32 characters, e.g. `openssl rand -base64 48`
 
-[1]:  https://www.world-parliament.org
-[2]:  http://worldparliament.a.wiki-site.com/index.php/Main_Page
-[3]:  https://www.democracywithoutborders.org/
-[4]:  https://www.democracywithoutborders.org/gdve-it/
-[5]:  http://www.world-parliament.org/
-[6]:  https://www.democracywithoutborders.org/files/DWBDPRT2018.pdf
+> [!WARNING]
+> Back up `ENCRYPTION_KEY`; without it, secret ballots and personal data cannot be decrypted. Never change `BALLOT_PEPPER` while votings are open.
+
+## How voting works
+
+1. **Proposal.** Anyone can propose an initiative in a topic. Global topics are discussed in English; national, regional and local topics use that place's language. A proposal collects support for up to 180 days. It advances as soon as more than the quorum (2 % of eligible voters, `VOTING_QUORUM`) supports it.
+2. **Ballot.** A 7-day decision voting. It is adopted if turnout exceeds the quorum and _yes_ outnumbers _no_ plus _abstain_.
+3. **Result.** The initiative is either adopted into the programme or rejected.
+
+**Delegation precedence:** initiative, then topic, then platform. If you vote yourself, your vote overrides your delegation for that voting. A delegate's vote counts for everyone who delegated to them (directly or through a chain) and did not vote themselves. Cycles yield no vote.
+
+**Privacy design** (`src/lib/server/voting/`):
+
+- Ballots have no user column. They are found through `HMAC(BALLOT_PEPPER, user:voting)` and the choice is AES-256-GCM encrypted.
+- At tally time, the ballots of people who carried delegated votes are written to `public_votes` and `delegated_votes`.
+- All HMAC keys of the voting are then wiped, so the remaining ballots can no longer be linked to anyone.
+
+## Operations
+
+### Vote evaluation: automatic
+
+There are no cron jobs for votings. A scheduler inside the app runs every minute (`SCHEDULER_INTERVAL_SECONDS`). It:
+
+- opens scheduled votings;
+- recounts support every 10 minutes (`VOTING_RECOUNT_MINUTES`) and advances proposals that reach the quorum;
+- closes and tallies every voting whose end time has passed, within about a minute;
+- purges expired sessions and tokens.
+
+`npm run wpe -- lifecycle` does the same once, by hand or from cron.
+
+### Maintenance CLI
+
+`npm run wpe -- <command>` (run in the app directory; it reads `.env`):
+
+| Command                                                           | Replaces (Symfony)                                             |
+| ----------------------------------------------------------------- | -------------------------------------------------------------- |
+| `scrape <CC> <user> <category> [--delete] [--update]`             | `wpe:scrape`                                                   |
+| `lifecycle`                                                       | `wpe:activate-votings`, `wpe:evaluate-votings` (now automatic) |
+| `tally <votingId>`                                                | —                                                              |
+| `create-user <username> <email> <password> [--role=…] [--name=…]` | `wpe:create-user`                                              |
+| `create-category <name> [--scope=…] [--country=XX]`               | `wpe:create-category`                                          |
+| `migrate`, `seed [--force]`, `purge`                              | `doctrine:migrations:migrate`, `doctrine:fixtures:load`        |
+| `import-legacy <postgres-url> [--secret=…] [--tz=…]`              | one-time migration, see below                                  |
+
+**Scrapers.**
+
+- `scrape` runs `python/scrape_<CC>.py` with `PYTHON_BIN` (default `python3`, needs `pip install -r python/requirements.txt` or the Debian packages `python3-requests python3-lxml`).
+- It imports new titles as proposals by `<user>` in `<category>`.
+- `--delete` first removes that user's proposals in the category that nobody has voted on yet.
+- Schedule it with cron; see [`deploy/crontab.example`](deploy/crontab.example).
+
+### Deployment on a server (systemd + Apache)
+
+The deployment files are in `deploy/`. Moving the existing Symfony server is covered in [`deploy/MIGRATION.md`](deploy/MIGRATION.md). One-time setup for a new server:
+
+```bash
+# Node.js 22 (e.g. from NodeSource), python3-requests, python3-lxml, PostgreSQL
+cd /data/httpd/demo.tgde.org
+git checkout wpe_revamp_2026        # or develop once merged
+cp .env.example .env && $EDITOR .env
+npm ci && npm run build
+sudo cp deploy/wpe.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now wpe
+# Apache: proxy to 127.0.0.1:3000, see deploy/apache-wpe.conf (a2enmod proxy proxy_http headers)
+```
+
+Each later deploy (`.github/workflows/deploy.yml` does this on push to `develop`):
+
+```bash
+git pull && npm ci && npm run build && npm run db:migrate && sudo systemctl restart wpe
+```
+
+Migrations are also applied automatically at startup.
+
+> [!IMPORTANT]
+> Use PostgreSQL in production. PGlite allows only one process, so the app and the CLI (cron scrapers) cannot share it.
+
+### Docker
+
+```bash
+cp .env.example .env   # set the secrets and ORIGIN
+docker compose up -d --build
+docker compose exec web npm run wpe -- create-user admin admin@example.org 'a-long-password' --role=superadmin
+```
+
+The image contains Python and the scraper dependencies. Run `docker compose exec web npm run wpe -- scrape …` for scrapers.
+
+## Migrating from the Symfony database
+
+The step-by-step server guide is [`deploy/MIGRATION.md`](deploy/MIGRATION.md). It covers backup, the new database, the import, systemd, Apache, cron and rollback.
+
+`import-legacy` copies the old PostgreSQL database into a new, empty one. The old database is only read.
+
+```bash
+npm run wpe -- migrate
+npm run wpe -- import-legacy postgres://user:pass@localhost/olddb \
+  --secret="$USER_ENCRYPT_SECRET_OF_OLD_APP" --tz=Europe/Berlin --fresh
+```
+
+- **`--fresh`** (planned for the 2026 relaunch) copies only users and topics. Users keep their passwords; bcrypt hashes are upgraded at their next login. The platform starts without initiatives, votes or delegations.
+- **Without `--fresh`**, the importer also copies initiatives, votings and results, active delegations, comments and follows:
+  - open votings: their votes become secret ballots;
+  - closed votings: only the totals and the public delegate votes are kept.
+- `--secret` is the old `USER_ENCRYPT_SECRET`; it decrypts the e-mail addresses and votes.
+- `--tz` is the time zone of the old server (its timestamps have no zone).
+- **Never migrated:** gender, birthday, mobile/OTP, avatars, friends and topic subscriptions.
+
+## Contributing
+
+See [contributing.md](contributing.md). Branch from `develop` as `feature/…` or `bug/…`.
+
+## Image credits
+
+All photographs are public domain, courtesy of NASA:
+
+- _The Blue Marble_ (Apollo 17, 1972)
+- _Earthrise_ (Apollo 8, 1968)
+- _Earth at Night / Black Marble_ (NASA Earth Observatory)
+
+The WPE logo is the project's own.
+
+[1]: https://www.world-parliament.org
+[3]: https://www.democracywithoutborders.org/
+[4]: https://www.democracywithoutborders.org/gdve-it/
+[6]: https://www.democracywithoutborders.org/files/DWBDPRT2018.pdf

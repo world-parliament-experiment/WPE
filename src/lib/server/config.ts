@@ -1,0 +1,87 @@
+import { existsSync } from 'node:fs';
+
+// Load .env for CLI scripts and tests. SvelteKit loads it for the app itself.
+if (!process.env.WPE_ENV_LOADED && existsSync('.env')) {
+	try {
+		process.loadEnvFile('.env');
+	} catch {
+		// ignore malformed .env – explicit environment variables still apply
+	}
+	process.env.WPE_ENV_LOADED = '1';
+}
+
+const env = process.env;
+const isProd = env.NODE_ENV === 'production';
+// A real PostgreSQL server means real data, even when the CLI runs without NODE_ENV=production.
+const requireSecrets = isProd || /^postgres(ql)?:/.test(env.DATABASE_URL ?? '');
+
+function secret(name: string, devFallback: string): string {
+	const value = env[name];
+	if (value && value.length >= 32) return value;
+	if (requireSecrets) {
+		throw new Error(`${name} must be set to a random string of at least 32 characters in production`);
+	}
+	return devFallback;
+}
+
+function num(name: string, fallback: number): number {
+	const raw = env[name];
+	if (raw === undefined || raw === '') return fallback;
+	const parsed = Number(raw);
+	if (!Number.isFinite(parsed)) throw new Error(`${name} must be a number`);
+	return parsed;
+}
+
+export const config = {
+	isProd,
+	/** `postgres://…` for PostgreSQL, `pglite://<dir>` or `memory://` for embedded PGlite. */
+	databaseUrl: env.DATABASE_URL || 'pglite://./data/pglite',
+	publicUrl: (env.PUBLIC_URL || env.ORIGIN || 'http://localhost:5173').replace(/\/$/, ''),
+
+	// Secrets are read lazily so `vite build` can analyse server modules without them.
+	/** HMAC key linking a voter to their secret ballot while a voting is open. */
+	get ballotPepper(): string {
+		return secret('BALLOT_PEPPER', 'dev-only-ballot-pepper-change-me-0000000000');
+	},
+	/** AES-256-GCM key for secret ballot choices and personal data at rest. */
+	get encryptionKey(): string {
+		return secret('ENCRYPTION_KEY', 'dev-only-encryption-key-change-me-00000000000');
+	},
+
+	voting: {
+		quorum: num('VOTING_QUORUM', 0.02),
+		supportDays: num('VOTING_SUPPORT_DAYS', 180),
+		ballotDays: num('VOTING_BALLOT_DAYS', 7),
+		/** How often interim support counts are refreshed. */
+		recountMinutes: num('VOTING_RECOUNT_MINUTES', 10)
+	},
+
+	scheduler: {
+		enabled: env.SCHEDULER_ENABLED !== 'false',
+		intervalSeconds: num('SCHEDULER_INTERVAL_SECONDS', 60)
+	},
+
+	mail: {
+		transport: env.MAIL_TRANSPORT || 'log',
+		from: env.MAIL_FROM || 'World Parliament Experiment <noreply@world-parliament.org>'
+	},
+
+	ai: {
+		provider: env.AI_PROVIDER || 'none',
+		geminiApiKey: env.GEMINI_API_KEY || ''
+	},
+
+	social: {
+		enabled: env.SOCIAL_POSTING_ENABLED === 'true'
+	},
+
+	pythonBin: env.PYTHON_BIN || 'python3'
+};
+
+/** Fail at server start, not on the first vote, if production secrets are missing. */
+export function assertConfig() {
+	void config.ballotPepper;
+	void config.encryptionKey;
+}
+
+export type Config = typeof config;
