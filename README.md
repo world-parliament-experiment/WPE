@@ -134,6 +134,21 @@ As in the old `SocialmediaPoster`, every new proposal in a **global** topic and 
 - The Graph API version is pinned with `FB_GRAPH_VERSION` (default `v25.0`, supported until July 2028). The old app called the unversioned URL, i.e. the app's default version (v21.0, retired on 21 January 2027). When Meta sends an upgrade reminder, raise `FB_GRAPH_VERSION` and restart.
 - `npm run wpe -- social status` shows tokens and the queue; `social refresh` forces a rotation; `social send` sends due posts; `social retry` re-queues failed posts.
 
+### Share your local version (tunnel)
+
+To let others try your local build without a server:
+
+```bash
+npm run share
+```
+
+This starts a free [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/) and prints a public `https://….trycloudflare.com` URL and a password. No account is needed; on Linux, `cloudflared` is downloaded to `data/bin/` the first time.
+
+- The app runs as a test version (`STAGING=true`): banner, password prompt (`STAGING_PASSWORD`, random unless set), not indexed, social media off.
+- Demo data lives in `data/share` (accounts with the password `test`, `borchert` is superadmin). Delete that folder to start fresh.
+- Ballots last about 72 minutes. E-mails and SMS codes are printed in your terminal, unless `.env` configures SMTP and Twilio.
+- The URL changes on each start and works only while your computer is on and the command runs. Ctrl+C stops everything.
+
 ### Deployment on a server (systemd + Apache)
 
 The deployment files are in `deploy/`. Moving the existing Symfony server is covered in [`deploy/MIGRATION.md`](deploy/MIGRATION.md). A password-protected test copy for collaborators (`STAGING=true`, e.g. `beta.digitalrepublic.world`) is described in [`deploy/STAGING.md`](deploy/STAGING.md). One-time setup for a new server:

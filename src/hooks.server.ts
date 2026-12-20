@@ -4,6 +4,7 @@ import { dev } from '$app/env';
 import { assertConfig, config } from '#lib/server/config.js';
 import { closeDatabase, runMigrations } from '#lib/server/db/index.js';
 import { startScheduler, stopScheduler } from '#lib/server/scheduler.js';
+import { hasStagingAccess, stagingChallenge } from '#lib/server/staging.js';
 import { isLocale, negotiateLocale, textDirection } from '#lib/i18n/index.js';
 
 export const init: ServerInit = async () => {
@@ -13,6 +14,7 @@ export const init: ServerInit = async () => {
 };
 
 export const handle: Handle = async ({ event, resolve }) => {
+	if (!hasStagingAccess(event.request.headers.get('authorization'), config.stagingPassword)) return stagingChallenge();
 	event.locals.user = null;
 	const token = event.cookies.get(SESSION_COOKIE);
 	if (token) {

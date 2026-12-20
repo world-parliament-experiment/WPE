@@ -19,6 +19,7 @@
 		"db:migrate": "tsx scripts/cli.ts migrate",
 		"db:seed": "tsx scripts/cli.ts seed",
 		"wpe": "tsx scripts/cli.ts",
+		"share": "tsx scripts/share.ts",
 		"format": "prettier --write .",
 		"lint": "prettier --check ."
 	},

@@ -1,5 +1,8 @@
 # Staging: test the revamp with other people before the switch
 
+> [!TIP]
+> No server access or DNS yet? `npm run share` on your own computer gives testers a temporary public URL (see the README, "Share your local version").
+
 This sets up a test copy of the new app at **`https://beta.digitalrepublic.world`**, next to the live Symfony site. Testers open it in any browser after entering a shared password. The live site, its database and its cron jobs are not touched.
 
 The test copy runs with `STAGING=true`, which:

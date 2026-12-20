@@ -39,6 +39,8 @@ function num(name: string, fallback: number): number {
 export const config = {
 	isProd,
 	staging: isStaging,
+	/** Optional shared password (HTTP Basic) for a test copy without a protecting web server, e.g. `npm run share`. */
+	stagingPassword: env.STAGING_PASSWORD || '',
 	/** `postgres://…` for PostgreSQL, `pglite://<dir>` or `memory://` for embedded PGlite. */
 	databaseUrl: env.DATABASE_URL || 'pglite://./data/pglite',
 	publicUrl: (env.PUBLIC_URL || env.ORIGIN || 'http://localhost:5173').replace(/\/$/, ''),

@@ -50,3 +50,17 @@ describe('STAGING=true', () => {
 		expect(config.social.linkedin.organization).toBe('1234');
 	});
 });
+
+describe('STAGING_PASSWORD', () => {
+	it('accepts any user name with the shared password', async () => {
+		const { hasStagingAccess } = await import('../src/lib/server/staging.js');
+		const basic = (s: string) => `Basic ${Buffer.from(s).toString('base64')}`;
+		expect(hasStagingAccess(null, '')).toBe(true);
+		expect(hasStagingAccess(null, 'pw:1')).toBe(false);
+		expect(hasStagingAccess(basic('anna:pw:1'), 'pw:1')).toBe(true);
+		expect(hasStagingAccess(basic(':pw:1'), 'pw:1')).toBe(true);
+		expect(hasStagingAccess(basic('anna:wrong'), 'pw:1')).toBe(false);
+		expect(hasStagingAccess(basic('pw:1'), 'pw:1')).toBe(false);
+		expect(hasStagingAccess('Bearer pw:1', 'pw:1')).toBe(false);
+	});
+});
