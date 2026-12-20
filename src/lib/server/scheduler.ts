@@ -1,5 +1,6 @@
 import { purgeExpired } from './auth.js';
 import { config } from './config.js';
+import { maintainSocial } from './integrations/social.js';
 import { runLifecycle } from './voting/service.js';
 
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -12,6 +13,11 @@ async function tick() {
 		await purgeExpired();
 	} catch (err) {
 		console.error('[scheduler] lifecycle failed', err);
+	}
+	try {
+		await maintainSocial();
+	} catch (err) {
+		console.error('[scheduler] social media failed', err);
 	}
 }
 

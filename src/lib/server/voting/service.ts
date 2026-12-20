@@ -15,7 +15,7 @@ import {
 	votings,
 	type Voting
 } from '../db/schema.js';
-import { socialPoster } from '../integrations/social.js';
+import { queueSocialPosts } from '../integrations/social.js';
 import {
 	decideOutcome,
 	effectiveDelegations,
@@ -277,12 +277,11 @@ async function advanceInitiative(tx: Tx, voting: Voting, outcome: Outcome, now: 
 			closesAt: new Date(now.getTime() + config.voting.ballotDays * DAY),
 			quorum: voting.quorum
 		});
-		socialPoster.announce({ event: 'ballot_opened', initiativeId: id });
+		await queueSocialPosts(tx, id, 'ballot');
 		return;
 	}
 	const stage = voting.kind === 'decision' && outcome === 'accepted' ? 'adopted' : 'rejected';
 	await tx.update(initiatives).set({ stage, decidedAt: now, updatedAt: now }).where(eq(initiatives.id, id));
-	socialPoster.announce({ event: stage === 'adopted' ? 'adopted' : 'rejected', initiativeId: id });
 }
 
 /** Open scheduled votings and count/close open ones. Safe to run concurrently. */
@@ -294,8 +293,9 @@ export async function runLifecycle(now = new Date()) {
 		.update(votings)
 		.set({ state: 'open' })
 		.where(and(eq(votings.state, 'scheduled'), lte(votings.opensAt, now)))
-		.returning({ id: votings.id });
+		.returning({ id: votings.id, initiativeId: votings.initiativeId, kind: votings.kind });
 	report.opened = opened.length;
+	for (const v of opened) await queueSocialPosts(db, v.initiativeId, v.kind === 'support' ? 'proposal' : 'ballot');
 
 	const due = await db
 		.select({ id: votings.id })

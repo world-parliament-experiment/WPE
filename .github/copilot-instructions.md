@@ -36,7 +36,7 @@ Scraper: `npm run wpe -- scrape <CC> borchert "<Category>" --delete --update`.
   - `config.ts` — all environment variables.
   - `legacy/import.ts` — Symfony database importer.
   - `phone.ts` — SMS phone verification (codes, rate limits, one number per account).
-  - `integrations/` — mailer, SMS (Twilio), scraper, AI and social stubs.
+  - `integrations/` — mailer, SMS (Twilio), scraper, AI stub, LinkedIn/Facebook posting (`social.ts` outbox `social_posts`, sent and LinkedIn token rotated by the scheduler; tokens encrypted in `integration_tokens`).
 - `src/lib/components/` — UI components. `src/app.css` holds the design tokens and global styles.
 - `src/lib/i18n/` — `en.ts` is the source of `MessageKey`; also fr, es, ar (RTL), ru, zh, de.
 - `tests/` — vitest against in-memory PGlite.

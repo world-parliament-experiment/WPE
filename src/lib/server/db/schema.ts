@@ -301,6 +301,50 @@ export const auditLog = pgTable(
 	(t) => [index('audit_log_created_idx').on(t.createdAt)]
 );
 
+/**
+ * Outbox for announcements on the platform's social media pages. Rows are written in the same
+ * transaction as the event and sent later by the scheduler, with retries.
+ */
+export const socialPosts = pgTable(
+	'social_posts',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		initiativeId: integer('initiative_id').references(() => initiatives.id, { onDelete: 'set null' }),
+		/** Event, topic and title: the same proposal is never announced twice, even if a scraper re-imports it. */
+		dedupeKey: text('dedupe_key').notNull(),
+		title: text('title').notNull(),
+		event: text('event', { enum: ['proposal', 'ballot'] }).notNull(),
+		network: text('network', { enum: ['linkedin', 'facebook'] }).notNull(),
+		status: text('status', { enum: ['pending', 'sent', 'failed', 'skipped'] })
+			.notNull()
+			.default('pending'),
+		attempts: integer('attempts').notNull().default(0),
+		nextAttemptAt: ts('next_attempt_at').notNull().defaultNow(),
+		externalId: text('external_id'),
+		error: text('error'),
+		createdAt: ts('created_at').notNull().defaultNow(),
+		sentAt: ts('sent_at')
+	},
+	(t) => [
+		uniqueIndex('social_posts_uq').on(t.dedupeKey, t.network),
+		index('social_posts_due_idx').on(t.status, t.nextAttemptAt)
+	]
+);
+
+/** OAuth tokens of integrations (LinkedIn), encrypted; rotated automatically. */
+export const integrationTokens = pgTable('integration_tokens', {
+	provider: text('provider').primaryKey(),
+	accessTokenEnc: text('access_token_enc'),
+	refreshTokenEnc: text('refresh_token_enc'),
+	accessExpiresAt: ts('access_expires_at'),
+	refreshExpiresAt: ts('refresh_expires_at'),
+	/** Hash of the token values last read from the environment, to notice when an operator replaces them. */
+	envHash: text('env_hash'),
+	lastRefreshAt: ts('last_refresh_at'),
+	lastError: text('last_error'),
+	updatedAt: ts('updated_at').notNull().defaultNow()
+});
+
 export type User = typeof users.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Initiative = typeof initiatives.$inferSelect;

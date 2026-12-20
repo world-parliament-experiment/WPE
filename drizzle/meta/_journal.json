@@ -15,6 +15,13 @@
       "when": 1797759157751,
       "tag": "0001_phone_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797768989476,
+      "tag": "0002_social_posting",
+      "breakpoints": true
     }
   ]
 }

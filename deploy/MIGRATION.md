@@ -24,7 +24,8 @@ PostgreSQL is already installed (the old app uses it). PHP can stay installed un
 
 ```bash
 cd /data/httpd/demo.tgde.org
-grep -E '^(DATABASE_URL|USER_ENCRYPT_SECRET|MAILER_DSN|SENDER_EMAIL|SMS_[A-Z]+|GEMINI_API_KEY)=' .env .env.local .env.prod.local 2>/dev/null
+grep -E '^(DATABASE_URL|USER_ENCRYPT_SECRET|MAILER_DSN|SENDER_EMAIL|SMS_[A-Z]+|GEMINI_API_KEY|LKIN_[A-Z_]+|FB_[A-Z_]+)=' .env .env.local .env.prod.local 2>/dev/null
+php bin/console secrets:list --reveal --env=prod     # the current LinkedIn tokens (wpe:tokenrefresh stored them here)
 php -r 'echo date_default_timezone_get(), PHP_EOL;'   # time zone of the old timestamps, e.g. Europe/Berlin
 crontab -l                                            # note the wpe:scrape / evaluate lines
 ```
@@ -35,6 +36,7 @@ You need:
 - `USER_ENCRYPT_SECRET`. Without it, the e-mail addresses cannot be decrypted and the import stops;
 - the mail settings;
 - the Twilio settings `SMS_ACCOUNTID`, `SMS_AUTHORIZATION` and `SMS_SENDER`. New members need them to verify their mobile number.
+- the social media settings `LKIN_ORGANIZATION`, `LKIN_CLIENT_ID`, `LKIN_CLIENT_SECRET`, `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `FB_APP` and `FB_SECRET`. Take `LKIN_ACCESS_TOKEN` and `LKIN_REFRESH_TOKEN` from the **secrets vault** output: the token refresh cron job rotated them there, so the values in `.env` are probably outdated.
 
 ## 2. Back up
 
@@ -81,6 +83,17 @@ SMS_TRANSPORT=twilio
 TWILIO_ACCOUNT_SID=<SMS_ACCOUNTID>
 TWILIO_AUTH_TOKEN=<SMS_AUTHORIZATION>
 TWILIO_FROM=<SMS_SENDER>
+# LinkedIn/Facebook announcements: same names and values as before
+SOCIAL_POSTING_ENABLED=true
+LKIN_ORGANIZATION=…
+LKIN_CLIENT_ID=…
+LKIN_CLIENT_SECRET=…
+LKIN_ACCESS_TOKEN=<from secrets:list>
+LKIN_REFRESH_TOKEN=<from secrets:list>
+FB_PAGE_ID=…
+FB_PAGE_TOKEN=…
+FB_APP=…
+FB_SECRET=…
 # Only for step 5; remove it afterwards
 LEGACY_USER_ENCRYPT_SECRET=<old USER_ENCRYPT_SECRET>
 ```
@@ -95,7 +108,16 @@ npm ci
 npm run build
 npm run db:migrate
 npm run wpe -- test-sms +<your mobile number>   # must arrive on your phone
+npm run wpe -- social refresh                   # rotates the LinkedIn token: must print status 'refreshed'
+npm run wpe -- social status                    # Facebook: { ok: true, page: '…' }
 ```
+
+Keep `SOCIAL_POSTING_ENABLED=false` while rehearsing (step 5), so the rehearsal does not post anything; set it to `true` for the final start. The token rotation works either way.
+
+In the LinkedIn developer portal (app › _Auth_), add `https://demo.tgde.org/admin/social/linkedin` to the _Authorized redirect URLs_. You need it for **Reconnect LinkedIn** (_Admin › Social media_) once a year, when the 365-day refresh token runs out.
+
+> [!NOTE]
+> Both APIs of the old app expire in January 2027: it sends `LinkedIn-Version: 202601` (switched off by LinkedIn in January 2027) and calls the unversioned Facebook Graph API, which uses the app's default version v21.0 (retired by Meta on 21 January 2027). The new app uses LinkedIn `202611` (`LKIN_API_VERSION`) and Graph API `v25.0` (`FB_GRAPH_VERSION`). You can also raise the default version under _App settings › Advanced_ in the Meta developer portal; the new app does not depend on it.
 
 The old `API_URL` and `SMS_MESSAGE` settings are no longer needed: the app builds the Twilio URL and writes the SMS text in the member's language.
 
@@ -132,7 +154,7 @@ From your computer, open a tunnel (`ssh -L 3001:localhost:3001 <server>`) and br
 
 ## 6. Switch over (downtime starts)
 
-1. Stop the old cron jobs: run `crontab -e` and comment out the `wpe:scrape` and `evaluatevoting` lines.
+1. Stop the old cron jobs: run `crontab -e` and comment out the `wpe:scrape`, `evaluatevoting` and `wpe:tokenrefresh` lines. From now on only the new app may rotate the LinkedIn token: a refresh by the old app would not reach the new one.
 2. Put the old site into maintenance mode, or just accept a few minutes of downtime.
 3. Stop the rehearsal server if it is still running. Then reset the database and run the final import, as in step 5. This picks up users who registered since the rehearsal.
 4. Remove `LEGACY_USER_ENCRYPT_SECRET` from `.env`.
@@ -182,6 +204,7 @@ Replace the old Symfony lines with the new command:
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `php bin/console wpe:scrape AU borchert Australia --delete --update` | `npm run --silent wpe -- scrape AU borchert Australia --delete --update` |
 | `php bin/console …evaluatevoting…`                                   | _(remove: the app does this itself)_                                     |
+| `php bin/console wpe:tokenrefresh --linkedin`                        | _(remove: the app rotates the token itself)_                             |
 
 See [`crontab.example`](crontab.example). The new commands must run with `cd /data/httpd/demo.tgde.org` first, so the CLI finds `.env` and `python/`.
 

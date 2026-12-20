@@ -13,5 +13,7 @@ APP=/data/httpd/demo.tgde.org
 15   3  *   *   1    cd $APP && npm run --silent wpe -- scrape US borchert "United States" --delete --update >> /var/log/wpe/scrape.log 2>&1
 30   3  *   *   1    cd $APP && npm run --silent wpe -- scrape GB borchert "United Kingdom" --delete --update >> /var/log/wpe/scrape.log 2>&1
 
+# LinkedIn token rotation (old `wpe:tokenrefresh --linkedin`) also runs inside the app; no line needed.
+
 # Optional safety net (the scheduler already does this):
 # */5 * * * *        cd $APP && npm run --silent wpe -- lifecycle >> /var/log/wpe/lifecycle.log 2>&1

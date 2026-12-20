@@ -88,7 +88,27 @@ export const config = {
 	},
 
 	social: {
-		enabled: env.SOCIAL_POSTING_ENABLED === 'true'
+		/** Announce new global proposals and ballots on LinkedIn and Facebook. */
+		enabled: env.SOCIAL_POSTING_ENABLED === 'true',
+		linkedin: {
+			organization: env.LKIN_ORGANIZATION || '',
+			accessToken: env.LKIN_ACCESS_TOKEN || '',
+			refreshToken: env.LKIN_REFRESH_TOKEN || '',
+			clientId: env.LKIN_CLIENT_ID || '',
+			clientSecret: env.LKIN_CLIENT_SECRET || '',
+			/** Versions are supported for one year: https://learn.microsoft.com/linkedin/marketing/versioning */
+			apiVersion: env.LKIN_API_VERSION || '202611',
+			/** Scopes requested by "Reconnect LinkedIn" in the admin area. */
+			scopes: env.LKIN_SCOPES || 'w_organization_social'
+		},
+		facebook: {
+			pageId: env.FB_PAGE_ID || '',
+			pageToken: env.FB_PAGE_TOKEN || '',
+			appId: env.FB_APP || '',
+			appSecret: env.FB_SECRET || '',
+			/** e.g. "v24.0"; empty uses the default version of the Facebook app. */
+			graphVersion: env.FB_GRAPH_VERSION || 'v25.0'
+		}
 	},
 
 	pythonBin: env.PYTHON_BIN || 'python3'

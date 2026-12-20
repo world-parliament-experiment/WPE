@@ -15,9 +15,10 @@
 				{ href: '/admin/initiatives', key: 'admin.initiatives', icon: 'megaphone', admin: false },
 				{ href: '/admin/users', key: 'admin.users', icon: 'users', admin: true },
 				{ href: '/admin/categories', key: 'admin.categories', icon: 'layers', admin: true },
-				{ href: '/admin/audit', key: 'admin.audit', icon: 'book', admin: true }
-			] satisfies { href: string; key: MessageKey; icon: IconName; admin: boolean }[]
-		).filter((tab) => !tab.admin || data.isAdmin)
+				{ href: '/admin/audit', key: 'admin.audit', icon: 'book', admin: true },
+				{ href: '/admin/social', key: 'admin.social', icon: 'link', admin: true, superadmin: true }
+			] satisfies { href: string; key: MessageKey; icon: IconName; admin: boolean; superadmin?: boolean }[]
+		).filter((tab) => (!tab.admin || data.isAdmin) && (!('superadmin' in tab) || data.isSuperadmin))
 	);
 </script>
 

@@ -6,8 +6,11 @@ import { config } from '../src/lib/server/config.js';
 import { hashPassword } from '../src/lib/server/crypto.js';
 import { closeDatabase, db, runMigrations } from '../src/lib/server/db/index.js';
 import { categories, users } from '../src/lib/server/db/schema.js';
+import { checkFacebookToken } from '../src/lib/server/integrations/facebook.js';
+import { refreshLinkedIn } from '../src/lib/server/integrations/linkedin.js';
 import { scrape } from '../src/lib/server/integrations/scraper.js';
 import { sendSms } from '../src/lib/server/integrations/sms.js';
+import { processSocialQueue, retryFailedPosts, socialStatus } from '../src/lib/server/integrations/social.js';
 import { importLegacy } from '../src/lib/server/legacy/import.js';
 import { normalizePhone } from '../src/lib/server/phone.js';
 import { seed } from '../src/lib/server/seed.js';
@@ -28,6 +31,10 @@ Usage: npm run wpe -- <command> [options]
   create-category <name> [--scope=global|supranational|national|regional|local] [--country=XX]
   purge                                     Remove expired sessions and tokens
   test-sms <+number>                        Send a test SMS through the configured SMS_TRANSPORT
+  social status|refresh|send|retry          LinkedIn/Facebook posting: show tokens and queue, rotate the
+                                            LinkedIn token now (replaces wpe:tokenrefresh --linkedin),
+                                            send due posts, or re-queue failed posts. Token rotation and
+                                            sending also run in-app automatically.
   import-legacy <postgres-url> [--secret=…] [--tz=Europe/Berlin] [--fresh]
                                             Copy users, topics, initiatives, votings, delegations and
                                             comments from the old Symfony database into this (empty) one.
@@ -142,6 +149,33 @@ async function main() {
 			if (!e164) throw new Error('Usage: test-sms <+number in international format>');
 			await sendSms(e164, 'World Parliament Experiment: SMS delivery works.');
 			console.info(`Sent via "${config.sms.transport}" to ${e164}.`);
+			break;
+		}
+		case 'social': {
+			const sub = args[0] ?? 'status';
+			if (sub === 'refresh') {
+				const result = await refreshLinkedIn({ force: true });
+				console.info('LinkedIn:', result);
+				if (result.status !== 'refreshed') process.exitCode = 1;
+			} else if (sub === 'send') {
+				console.info(await processSocialQueue());
+			} else if (sub === 'retry') {
+				console.info(`${await retryFailedPosts()} failed post(s) queued again.`);
+			} else if (sub === 'status') {
+				const status = await socialStatus();
+				const fb = status.facebook.configured ? await checkFacebookToken() : 'not configured';
+				console.info('Posting enabled:', status.enabled);
+				console.info('LinkedIn:', status.linkedin);
+				console.info('Facebook:', status.facebook, fb);
+				console.info('Queue:', status.counts);
+				for (const p of status.recent.slice(0, 10)) {
+					console.info(
+						`  #${p.id} ${p.network} ${p.event} ${p.status} (${p.attempts}) ${p.title}${p.error ? ` – ${p.error}` : ''}`
+					);
+				}
+			} else {
+				throw new Error('Usage: social status|refresh|send|retry');
+			}
 			break;
 		}
 		case 'purge':

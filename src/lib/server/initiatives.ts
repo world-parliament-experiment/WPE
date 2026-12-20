@@ -3,7 +3,7 @@ import { slugify } from '../text.js';
 import { db } from './db/index.js';
 import { auditLog, categories, comments, follows, initiatives, users, votings, type Voting } from './db/schema.js';
 import { aiAssistant } from './integrations/ai.js';
-import { socialPoster } from './integrations/social.js';
+import { queueSocialPosts } from './integrations/social.js';
 import { createProposalVoting } from './voting/service.js';
 
 export type Stage = (typeof initiatives.stage.enumValues)[number];
@@ -61,7 +61,7 @@ export async function createInitiative(input: {
 			entity: 'initiative',
 			entityId: initiative.id
 		});
-		socialPoster.announce({ event: 'proposal_created', initiativeId: initiative.id });
+		await queueSocialPosts(tx, initiative.id, 'proposal');
 		return initiative;
 	});
 }

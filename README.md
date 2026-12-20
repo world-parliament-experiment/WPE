@@ -111,6 +111,7 @@ There are no cron jobs for votings. A scheduler inside the app runs every minute
 | `create-category <name> [--scope=…] [--country=XX]`               | `wpe:create-category`                                          |
 | `migrate`, `seed [--force]`, `purge`                              | `doctrine:migrations:migrate`, `doctrine:fixtures:load`        |
 | `test-sms <+number>`                                              | `app:test-otp`                                                 |
+| `social status\|refresh\|send\|retry`                             | `wpe:tokenrefresh --linkedin` (now automatic)                  |
 | `import-legacy <postgres-url> [--secret=…] [--tz=…]`              | one-time migration, see below                                  |
 
 **Scrapers.**
@@ -119,6 +120,19 @@ There are no cron jobs for votings. A scheduler inside the app runs every minute
 - It imports new titles as proposals by `<user>` in `<category>`.
 - `--delete` first removes that user's proposals in the category that nobody has voted on yet.
 - Schedule it with cron; see [`deploy/crontab.example`](deploy/crontab.example).
+
+### LinkedIn and Facebook announcements
+
+As in the old `SocialmediaPoster`, every new proposal in a **global** topic and every ballot that opens in a global topic is posted to the LinkedIn organisation page and the Facebook page, with the same wording and a link to the initiative. Set `SOCIAL_POSTING_ENABLED=true` and the `LKIN_*` / `FB_*` variables (see `.env.example`).
+
+- The post is queued in the same transaction as the event (`social_posts`). The scheduler sends it within a minute, at most two per network per minute, and retries failures five times (5 min … 2¼ h).
+- A proposal with the same title in the same topic is announced only once, so re-imports by the scrapers do not post again. Hidden initiatives are skipped.
+- **Token rotation is automatic.** The scheduler checks the LinkedIn token every hour and refreshes it 7 days before it expires; the rotated tokens are stored encrypted in the database. No cron job is needed.
+- LinkedIn refresh tokens live 365 days and refreshing does not extend them. Once a year (the log warns 30 days ahead), a page admin must click **Reconnect LinkedIn** under _Admin › Social media_ (superadmins only). Register `https://<your domain>/admin/social/linkedin` as an authorized redirect URL in the LinkedIn app first.
+- LinkedIn switches off each API version after a year. `LKIN_API_VERSION` defaults to `202611`; the log and the admin page warn before the sunset.
+- Facebook page tokens made from a long-lived user token do not expire. _Admin › Social media_ can check the token.
+- The Graph API version is pinned with `FB_GRAPH_VERSION` (default `v25.0`, supported until July 2028). The old app called the unversioned URL, i.e. the app's default version (v21.0, retired on 21 January 2027). When Meta sends an upgrade reminder, raise `FB_GRAPH_VERSION` and restart.
+- `npm run wpe -- social status` shows tokens and the queue; `social refresh` forces a rotation; `social send` sends due posts; `social retry` re-queues failed posts.
 
 ### Deployment on a server (systemd + Apache)
 
