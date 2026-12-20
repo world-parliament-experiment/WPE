@@ -423,7 +423,7 @@ export const fr: Record<MessageKey, string> = {
 	'admin.updated': 'Mis à jour.',
 	'admin.categoryInUse': 'Ce thème contient encore des initiatives et ne peut pas être supprimé.',
 
-	'footer.tagline': 'Une expérience de démocratie mondiale depuis 2018.',
+	'footer.tagline': 'Une expérience de démocratie mondiale depuis 1998.',
 	'footer.platform': 'Plateforme',
 	'footer.about': 'À propos',
 	'footer.source': 'Code source',

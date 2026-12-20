@@ -31,7 +31,7 @@
 		</nav>
 	</div>
 	<div class="container legal xsmall muted">
-		<span>© 2018–{year} World Parliament Experiment · {t('footer.license')}</span>
+		<span>© 1998–{year} World Parliament Experiment · {t('footer.license')}</span>
 		<span>{t('footer.credits')}</span>
 	</div>
 </footer>

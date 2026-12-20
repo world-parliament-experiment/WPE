@@ -410,7 +410,7 @@ export const ar: Record<MessageKey, string> = {
 	'admin.updated': 'تم التحديث.',
 	'admin.categoryInUse': 'لا يزال هذا الموضوع يحتوي على مبادرات ولا يمكن حذفه.',
 
-	'footer.tagline': 'تجربة في الديمقراطية العالمية منذ عام 2018.',
+	'footer.tagline': 'تجربة في الديمقراطية العالمية منذ عام 1998.',
 	'footer.platform': 'المنصة',
 	'footer.about': 'حول',
 	'footer.source': 'الشفرة المصدرية',

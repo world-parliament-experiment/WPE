@@ -412,7 +412,7 @@ export const de: Record<MessageKey, string> = {
 	'admin.updated': 'Aktualisiert.',
 	'admin.categoryInUse': 'Dieses Thema enthält noch Initiativen und kann nicht gelöscht werden.',
 
-	'footer.tagline': 'Ein Experiment globaler Demokratie seit 2018.',
+	'footer.tagline': 'Ein Experiment globaler Demokratie seit 1998.',
 	'footer.platform': 'Plattform',
 	'footer.about': 'Über uns',
 	'footer.source': 'Quellcode',

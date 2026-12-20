@@ -419,7 +419,7 @@ export const ru: Record<MessageKey, string> = {
 	'admin.updated': 'Обновлено.',
 	'admin.categoryInUse': 'В этой теме ещё есть инициативы, поэтому её нельзя удалить.',
 
-	'footer.tagline': 'Эксперимент в области глобальной демократии с 2018 года.',
+	'footer.tagline': 'Эксперимент в области глобальной демократии с 1998 года.',
 	'footer.platform': 'Платформа',
 	'footer.about': 'О проекте',
 	'footer.source': 'Исходный код',

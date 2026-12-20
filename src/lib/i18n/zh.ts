@@ -400,7 +400,7 @@ export const zh: Record<MessageKey, string> = {
 	'admin.updated': '已更新。',
 	'admin.categoryInUse': '此议题下仍有倡议，无法删除。',
 
-	'footer.tagline': '自 2018 年起的一项全球民主实验。',
+	'footer.tagline': '自 1998 年起的一项全球民主实验。',
 	'footer.platform': '平台',
 	'footer.about': '关于',
 	'footer.source': '源代码',

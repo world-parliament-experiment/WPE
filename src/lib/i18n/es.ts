@@ -414,7 +414,7 @@ export const es: Record<MessageKey, string> = {
 	'admin.updated': 'Actualizado.',
 	'admin.categoryInUse': 'Este tema todavía tiene iniciativas y no se puede eliminar.',
 
-	'footer.tagline': 'Un experimento de democracia global desde 2018.',
+	'footer.tagline': 'Un experimento de democracia global desde 1998.',
 	'footer.platform': 'Plataforma',
 	'footer.about': 'Acerca de',
 	'footer.source': 'Código fuente',

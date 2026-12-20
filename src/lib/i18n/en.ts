@@ -407,7 +407,7 @@ export const en = {
 	'admin.updated': 'Updated.',
 	'admin.categoryInUse': 'This topic still has initiatives and can’t be deleted.',
 
-	'footer.tagline': 'An experiment in global democracy since 2018.',
+	'footer.tagline': 'An experiment in global democracy since 1998.',
 	'footer.platform': 'Platform',
 	'footer.about': 'About',
 	'footer.source': 'Source code',

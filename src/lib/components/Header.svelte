@@ -42,7 +42,7 @@
 	<div class="spectrum-bar"></div>
 	<div class="container bar">
 		<a class="brand" href="/" aria-label={t('meta.title')}>
-			<img src="/logo.png" alt="" width="380" height="170" />
+			<img src="/logo-beta.png" alt="" width="250" height="60" />
 		</a>
 
 		<nav class="primary" aria-label="Main">
