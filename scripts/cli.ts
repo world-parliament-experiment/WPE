@@ -7,7 +7,7 @@ import { hashPassword } from '../src/lib/server/crypto.js';
 import { closeDatabase, db, runMigrations } from '../src/lib/server/db/index.js';
 import { categories, users } from '../src/lib/server/db/schema.js';
 import { checkFacebookToken } from '../src/lib/server/integrations/facebook.js';
-import { refreshLinkedIn } from '../src/lib/server/integrations/linkedin.js';
+import { linkedInTokens, refreshLinkedIn } from '../src/lib/server/integrations/linkedin.js';
 import { scrape } from '../src/lib/server/integrations/scraper.js';
 import { sendSms } from '../src/lib/server/integrations/sms.js';
 import { processSocialQueue, retryFailedPosts, socialStatus } from '../src/lib/server/integrations/social.js';
@@ -31,10 +31,11 @@ Usage: npm run wpe -- <command> [options]
   create-category <name> [--scope=global|supranational|national|regional|local] [--country=XX]
   purge                                     Remove expired sessions and tokens
   test-sms <+number>                        Send a test SMS through the configured SMS_TRANSPORT
-  social status|refresh|send|retry          LinkedIn/Facebook posting: show tokens and queue, rotate the
+  social status|refresh|send|retry|tokens   LinkedIn/Facebook posting: show tokens and queue, rotate the
                                             LinkedIn token now (replaces wpe:tokenrefresh --linkedin),
-                                            send due posts, or re-queue failed posts. Token rotation and
-                                            sending also run in-app automatically.
+                                            send due posts, re-queue failed posts, or print the current
+                                            LinkedIn tokens (to hand them to another app). Rotation and
+                                            sending also run in-app while SOCIAL_POSTING_ENABLED=true.
   import-legacy <postgres-url> [--secret=…] [--tz=Europe/Berlin] [--fresh]
                                             Copy users, topics, initiatives, votings, delegations and
                                             comments from the old Symfony database into this (empty) one.
@@ -157,6 +158,13 @@ async function main() {
 				const result = await refreshLinkedIn({ force: true });
 				console.info('LinkedIn:', result);
 				if (result.status !== 'refreshed') process.exitCode = 1;
+			} else if (sub === 'tokens') {
+				const tokens = await linkedInTokens();
+				if (!tokens) throw new Error('No LinkedIn tokens stored.');
+				console.info(`LKIN_ACCESS_TOKEN=${tokens.accessToken ?? ''}`);
+				console.info(`LKIN_REFRESH_TOKEN=${tokens.refreshToken ?? ''}`);
+				console.info(`# access token valid until ${tokens.accessExpiresAt?.toISOString() ?? 'unknown'}`);
+				console.info(`# refresh token valid until ${tokens.refreshExpiresAt?.toISOString() ?? 'unknown'}`);
 			} else if (sub === 'send') {
 				console.info(await processSocialQueue());
 			} else if (sub === 'retry') {
@@ -174,7 +182,7 @@ async function main() {
 					);
 				}
 			} else {
-				throw new Error('Usage: social status|refresh|send|retry');
+				throw new Error('Usage: social status|refresh|send|retry|tokens');
 			}
 			break;
 		}

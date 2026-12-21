@@ -153,8 +153,13 @@ export async function processSocialQueue(now = new Date()) {
 let lastTokenCheck = 0;
 let lastWarning = 0;
 
-/** Scheduler hook: send due posts and keep the LinkedIn token alive (checked hourly). */
+/**
+ * Scheduler hook: send due posts and keep the LinkedIn token alive (checked hourly). Nothing happens
+ * while posting is disabled, so a copy running next to another app with the same LinkedIn account
+ * never rotates its token. `wpe social refresh` still rotates by hand.
+ */
 export async function maintainSocial(now = new Date()) {
+	if (!config.social.enabled) return;
 	const report = await processSocialQueue(now);
 	if (report.sent || report.failed) console.info('[social]', report);
 

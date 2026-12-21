@@ -18,7 +18,12 @@ import {
 	linkedInVersionSunset,
 	refreshLinkedIn
 } from '../src/lib/server/integrations/linkedin.js';
-import { processSocialQueue, retryFailedPosts, socialStatus } from '../src/lib/server/integrations/social.js';
+import {
+	maintainSocial,
+	processSocialQueue,
+	retryFailedPosts,
+	socialStatus
+} from '../src/lib/server/integrations/social.js';
 import { createInitiative } from '../src/lib/server/initiatives.js';
 import { castBallot, tallyVoting } from '../src/lib/server/voting/service.js';
 
@@ -116,6 +121,14 @@ describe('social media posting', () => {
 		config.social.enabled = false;
 		await propose('Disabled announcement');
 		expect(await posts()).toHaveLength(0);
+	});
+
+	it('leaves the LinkedIn token alone while posting is disabled', async () => {
+		config.social.enabled = false;
+		const fetch = vi.fn();
+		vi.stubGlobal('fetch', fetch);
+		await maintainSocial();
+		expect(fetch).not.toHaveBeenCalled();
 	});
 
 	it('queues new global proposals once per network, never national ones or re-imports', async () => {

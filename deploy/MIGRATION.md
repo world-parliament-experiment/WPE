@@ -121,11 +121,13 @@ npm ci
 npm run build
 npm run db:migrate
 npm run wpe -- test-sms +<your mobile number>   # must arrive on your phone
-npm run wpe -- social refresh                   # rotates the LinkedIn token: must print status 'refreshed'
 npm run wpe -- social status                    # Facebook: { ok: true, page: '…' }
 ```
 
-Keep `SOCIAL_POSTING_ENABLED=false` while rehearsing (step 5), so the rehearsal does not post anything; set it to `true` for the final start. The token rotation works either way.
+Keep `SOCIAL_POSTING_ENABLED=false` until the final start (step 7). With `false` the app neither posts nor rotates the LinkedIn token, so a rehearsal cannot interfere with the old app. Do **not** run `npm run wpe -- social refresh` before step 7: it rotates the token by hand.
+
+> [!NOTE]
+> A LinkedIn refresh keeps the refresh token and only issues a new access token, so a rotation by the new app does not lock out the old app. If you want both apps on the newest token anyway, `npm run wpe -- social tokens` prints the values to put into the old app's vault (step 7.2 shows how).
 
 In the LinkedIn developer portal (app › _Auth_), add `https://world-parliament.org/admin/social/linkedin` to the _Authorized redirect URLs_. You need it for **Reconnect LinkedIn** (_Admin › Social media_) once a year, when the 365-day refresh token runs out.
 
@@ -211,7 +213,7 @@ sudo cp /srv/html/wpe/deploy/apache-wpe.conf /etc/apache2/sites-available/wpe.co
    Secrets in the vault take precedence over `.env` files, so changing only `.env.local` is not enough for the vault values.
 
 3. **Final import.** Stop the rehearsal server if it is still running. Reset the database and import again, as in step 5. This picks up users who registered since the rehearsal.
-4. Remove `LEGACY_USER_ENCRYPT_SECRET` from `/srv/html/wpe/.env`, and set `SOCIAL_POSTING_ENABLED=true`.
+4. Remove `LEGACY_USER_ENCRYPT_SECRET` from `/srv/html/wpe/.env`, and set `SOCIAL_POSTING_ENABLED=true`. Then check LinkedIn: `npm run wpe -- social refresh` must print status `'refreshed'`.
 
 ## 8. Start the service and switch Apache
 
@@ -282,6 +284,38 @@ The workflow pulls `develop`. Until `wpe_revamp_2026` is merged into `develop`, 
 - Earlier initiatives, votes and **delegations** were not carried over. Everyone who wants to delegate must do so again.
 - Old links to initiatives no longer work on `world-parliament.org`; the old platform stays readable at `https://demo.tgde.org`.
 - Accounts created or votes cast on `demo.tgde.org` from now on stay there; they do not reach the new site. Protect it with a password (see `apache-legacy.conf`) if that could confuse people.
+
+## Parallel run: new app at digitalrepublic.world, old app stays at world-parliament.org
+
+Instead of switching right away (steps 6–8), both apps can run side by side for a while, each with its own database:
+
+| Address                                                             | Serves                     | Database   |
+| ------------------------------------------------------------------- | -------------------------- | ---------- |
+| `world-parliament.org`, `www.world-parliament.org`, `demo.tgde.org` | the Symfony app, unchanged | `wpe_main` |
+| `digitalrepublic.world` (`www.` redirects)                          | the new app (port 3000)    | `wpe2026`  |
+
+Do steps 0–5, then instead of 6–8:
+
+1. In `/srv/html/wpe/.env`: `ORIGIN=https://digitalrepublic.world` and `SOCIAL_POSTING_ENABLED=false`. Only one app may use the LinkedIn/Facebook accounts, and during the parallel run that is the old one. With `false` the new app neither posts nor rotates the LinkedIn token. To be completely sure, leave the `LKIN_*`/`FB_*` lines empty.
+2. Leave the old vhost and the old cron jobs (including `wpe:tokenrefresh`) as they are.
+3. Certificate and vhost for the new app (see the AAAA note in step 6 first):
+
+   ```bash
+   sudo a2enmod proxy proxy_http headers ssl rewrite
+   sudo certbot certonly --apache --cert-name digitalrepublic -d digitalrepublic.world -d www.digitalrepublic.world
+   sudo cp /srv/html/wpe/deploy/apache-wpe-parallel.conf /etc/apache2/sites-available/wpe.conf
+   ```
+
+   Check with `sudo apachectl -S` that no old vhost still has `digitalrepublic.world` as `ServerAlias`; remove it there if so.
+
+4. Start the service (step 8, first block), then `sudo a2ensite wpe && sudo apachectl configtest && sudo systemctl reload apache2`.
+5. Scrapers (step 9): keep running them in the old app only, or in both apps (each imports into its own database).
+
+What to keep in mind while both run:
+
+- **Two separate user bases.** People who register on the old site after your import do not exist on the new one, and the other way round.
+- **Final switch.** Reset `wpe2026` and import again with `--fresh` (step 5), which also removes everything created on the new site during the parallel run. Then follow steps 6–11 with `apache-wpe.conf`, `ORIGIN=https://world-parliament.org` and the LinkedIn/Facebook values; `digitalrepublic.world` then redirects to `world-parliament.org`.
+- **Search engines** see the same content twice. If that matters, protect the new site with a password ([STAGING.md](STAGING.md) shows `STAGING_PASSWORD`).
 
 ## Rollback
 
