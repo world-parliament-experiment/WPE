@@ -298,15 +298,40 @@ Do steps 0–5, then instead of 6–8:
 
 1. In `/srv/html/wpe/.env`: `ORIGIN=https://digitalrepublic.world` and `SOCIAL_POSTING_ENABLED=false`. Only one app may use the LinkedIn/Facebook accounts, and during the parallel run that is the old one. With `false` the new app neither posts nor rotates the LinkedIn token. To be completely sure, leave the `LKIN_*`/`FB_*` lines empty.
 2. Leave the old vhost and the old cron jobs (including `wpe:tokenrefresh`) as they are.
-3. Certificate and vhost for the new app (see the AAAA note in step 6 first):
+3. Certificate and vhost for the new app (see the AAAA note in step 6 first).
+
+   Check with `sudo apachectl -S` that no old vhost still has `digitalrepublic.world` as `ServerAlias`; remove it there if so. Otherwise the old site answers the domain and certbot fails with a 404.
+
+   If `apachectl -S` lists the old vhosts with an address (`157.90.165.69:80`) instead of `*:80`, Apache only considers vhosts with that same address for IPv4 requests. That is why the vhosts below and `apache-wpe-parallel.conf` use `<VirtualHost 157.90.165.69:80 *:80>`; adjust the IP if yours differs. In this setup certbot's `--apache` plugin fails, so get the certificate through a temporary challenge vhost:
 
    ```bash
    sudo a2enmod proxy proxy_http headers ssl rewrite
-   sudo certbot certonly --apache --cert-name digitalrepublic -d digitalrepublic.world -d www.digitalrepublic.world
+   sudo mkdir -p /var/www/letsencrypt/.well-known/acme-challenge
+   sudo tee /etc/apache2/sites-available/digitalrepublic-acme.conf >/dev/null <<'CONF'
+   <VirtualHost 157.90.165.69:80 *:80>
+       ServerName digitalrepublic.world
+       ServerAlias www.digitalrepublic.world
+       DocumentRoot /var/www/letsencrypt
+       <Directory /var/www/letsencrypt>
+           Require all granted
+           Options None
+           AllowOverride None
+       </Directory>
+   </VirtualHost>
+   CONF
+   sudo a2ensite digitalrepublic-acme && sudo apachectl configtest && sudo systemctl reload apache2
+   echo ok | sudo tee /var/www/letsencrypt/.well-known/acme-challenge/test
+   curl -4 http://digitalrepublic.world/.well-known/acme-challenge/test   # ok
+   curl -6 http://digitalrepublic.world/.well-known/acme-challenge/test   # ok
+   sudo certbot certonly --webroot -w /var/www/letsencrypt --cert-name digitalrepublic \
+     -d digitalrepublic.world -d www.digitalrepublic.world
+   sudo a2dissite digitalrepublic-acme
    sudo cp /srv/html/wpe/deploy/apache-wpe-parallel.conf /etc/apache2/sites-available/wpe.conf
    ```
 
-   Check with `sudo apachectl -S` that no old vhost still has `digitalrepublic.world` as `ServerAlias`; remove it there if so.
+   Renewals use the same webroot: the port-80 vhost in `wpe.conf` serves `/.well-known/acme-challenge/` from `/var/www/letsencrypt`. Check with `sudo certbot renew --dry-run`.
+
+   Enable `wpe` only after certbot succeeded: a vhost that points to a missing certificate makes `apachectl configtest` (and every later certbot run) fail with `SSLCertificateFile: file … does not exist`. If that happens, `sudo a2dissite wpe`, run certbot, then `sudo a2ensite wpe`.
 
 4. Start the service (step 8, first block), then `sudo a2ensite wpe && sudo apachectl configtest && sudo systemctl reload apache2`.
 5. Scrapers (step 9): keep running them in the old app only, or in both apps (each imports into its own database).
@@ -315,6 +340,8 @@ What to keep in mind while both run:
 
 - **Two separate user bases.** People who register on the old site after your import do not exist on the new one, and the other way round.
 - **Final switch.** Reset `wpe2026` and import again with `--fresh` (step 5), which also removes everything created on the new site during the parallel run. Then follow steps 6–11 with `apache-wpe.conf`, `ORIGIN=https://world-parliament.org` and the LinkedIn/Facebook values; `digitalrepublic.world` then redirects to `world-parliament.org`.
+- **Browsers that visited `digitalrepublic.world` before** may still jump to `world-parliament.org`: the old site answered it with a permanent redirect, which browsers cache. A private window or clearing the browser cache fixes it; new visitors are not affected.
+- **`.env` changes** (for example emptying `STAGING_PASSWORD`) only take effect after `sudo systemctl restart wpe`.
 - **Search engines** see the same content twice. If that matters, protect the new site with a password ([STAGING.md](STAGING.md) shows `STAGING_PASSWORD`).
 
 ## Rollback
