@@ -68,7 +68,7 @@ export const es: Record<MessageKey, string> = {
 		'Cambia o revoca una delegación en cualquier momento, o simplemente vota tú mismo para anularla.',
 	'home.privacy.title': 'Secreto donde importa. Transparente donde cuenta.',
 	'home.privacy.text':
-		'Tu voto personal es secreto: se guarda sin tu nombre y se anonimiza por completo al cerrarse la votación. Los votos emitidos en nombre de otras personas se publican, para que cada persona delegada rinda cuentas ante quienes confían en ella.',
+		'Tu voto personal es secreto: se guarda sin tu nombre y se anonimiza por completo al cerrarse la votación. Las delegaciones también son anónimas: cuando una persona delegada vota, solo se publican su elección y el número de personas representadas, nunca quiénes son.',
 	'home.privacy.more': 'Cómo protegemos el voto',
 	'home.ballots.title': 'Votaciones abiertas',
 	'home.ballots.lead': 'Estas propuestas han reunido suficientes apoyos. Tu voto decide.',
@@ -154,9 +154,7 @@ export const es: Record<MessageKey, string> = {
 	'vote.cast.ok': 'Tu voto secreto ha quedado registrado.',
 	'vote.retract.ok': 'Tu voto ha sido retirado.',
 	'vote.delegatedTo': 'Si no votas, tu voto pasa a {name}.',
-	'vote.delegatedVia': 'a través de {chain}',
-	'vote.delegationCycle':
-		'Tu cadena de delegación forma un círculo, por lo que no se contará. Por favor, vota tú mismo.',
+	'vote.delegationCycle': 'Tu delegación no puede contarse en esta votación. Por favor, vota tú mismo.',
 	'vote.noDelegation': 'No tienes ninguna delegación para esta votación. Si no votas, tu voz no se contará.',
 	'vote.overrides': 'Tu propio voto anula tu delegación.',
 	'vote.delegateThis': 'Delegar solo esta votación',
@@ -172,11 +170,11 @@ export const es: Record<MessageKey, string> = {
 	'results.interim': 'Recuento de apoyos en directo, actualizado cada pocos minutos.',
 	'results.public.title': 'Votos emitidos en nombre de otras personas',
 	'results.public.lead':
-		'Aquí figuran las personas delegadas que emitieron votos de otras personas, para que cualquiera pueda comprobar cómo se usaron los votos delegados. Todos los demás votos siguen siendo secretos.',
+		'Aquí figuran las personas delegadas que votaron en nombre de otras, con su elección y el número de personas representadas. Quién les delegó su voto sigue siendo anónimo, y todos los demás votos siguen siendo secretos.',
 	'results.public.delegate': 'Persona delegada',
 	'results.public.choice': 'Voto',
 	'results.public.weight': 'Votos emitidos',
-	'results.public.delegators': 'En nombre de',
+	'results.public.onBehalf': '{count, plural, one {en nombre de # persona} other {en nombre de # personas}}',
 	'results.public.none': 'En esta votación no se utilizó ningún voto delegado.',
 	'results.support': 'Fase de apoyo',
 	'results.decision': 'Votación',
@@ -239,11 +237,13 @@ export const es: Record<MessageKey, string> = {
 	'delegations.removed': 'Delegación revocada. Tu voto vuelve a ser tuyo.',
 	'delegations.saved': 'Delegación guardada.',
 	'delegations.publicNotice':
-		'Las delegaciones son públicas. Cuando tu persona delegada vota en tu nombre, tu nombre aparece en el registro público de esa votación. Vota tú mismo en cualquier momento para mantener tu voto en secreto.',
+		'Las delegaciones son anónimas. Nadie – ni siquiera tu persona delegada – puede ver que confías en ella; las personas delegadas solo ven cuántas personas lo hacen. Cuando tu persona delegada vota, se publican su elección y el número de personas representadas, nunca tu nombre.',
 	'delegations.incoming': 'Personas que confían en ti',
+	'delegations.incomingCount':
+		'{count, plural, one {# persona te delega su voto} other {# personas te delegan su voto}}.',
 	'delegations.incomingNone': 'Todavía nadie te ha delegado su voto.',
 	'delegations.incomingNotice':
-		'Cuando votas en una votación llevando votos delegados, tu elección se publica para que esas personas puedan pedirte cuentas.',
+		'Solo ves cuántas personas confían en ti, nunca quiénes son. Cuando votas llevando votos delegados, se publican tu elección y el número de votos que emitiste, para que rindas cuentas.',
 	'delegations.suggestions': 'Con la confianza de muchos',
 	'delegations.trustedBy': 'con la confianza de {count}',
 	'delegations.since': 'desde {when}',
@@ -375,7 +375,7 @@ export const es: Record<MessageKey, string> = {
 	'about.secrecy.2':
 		'Al cerrarse la votación, se cuentan los resultados y se elimina de forma irreversible cualquier vínculo entre las personas y los votos. Los votos no llevan marcas de tiempo.',
 	'about.secrecy.3':
-		'Si tu voto incluía votos que te fueron delegados, se publican tu nombre, tu elección y el número de votos que emitiste, junto con los nombres de las personas a las que representaste. El poder delegado debe rendir cuentas.',
+		'Si tu voto incluía votos que te fueron delegados, se publican tu nombre, tu elección y el número de votos que emitiste, para que el poder delegado rinda cuentas. Nunca se publica quién te delegó su voto: las delegaciones siguen siendo anónimas, como en una democracia representativa.',
 	'about.eligibility.title': '¿Quién puede votar?',
 	'about.eligibility.text':
 		'Toda persona con una cuenta confirmada, con una sola cuenta por persona. Las cuentas de IA pueden participar en los debates, pero nunca votan ni reciben delegaciones.',

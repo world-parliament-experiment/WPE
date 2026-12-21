@@ -4,23 +4,18 @@
 	import Avatar from './Avatar.svelte';
 	import Icon from './Icon.svelte';
 
+	// Delegations are anonymous: only the delegate, their choice and how many votes they carried.
 	interface Carrier {
 		userId: number;
 		username: string;
 		displayName: string;
 		choice: ChoiceValue;
 		weight: number;
-		delegators: { delegatorId: number; username: string; displayName: string; path: number[] }[];
 	}
 
 	let { record }: { record: Carrier[] } = $props();
 	const i18n = useI18n();
 	const t = $derived(i18n().t);
-	const names = $derived(
-		Object.fromEntries(
-			record.flatMap((c) => [[c.userId, c.displayName], ...c.delegators.map((d) => [d.delegatorId, d.displayName])])
-		) as Record<number, string>
-	);
 	const tone = (c: ChoiceValue) => (c === 1 ? 'yes' : c === -1 ? 'no' : 'abstain');
 </script>
 
@@ -37,38 +32,13 @@
 		<ul class="list">
 			{#each record as c (c.userId)}
 				<li>
-					<details>
-						<summary>
-							<Avatar name={c.displayName} seed={c.username} size={32} />
-							<span class="who">
-								<a href="/u/{c.username}">{c.displayName}</a>
-								<span class="xsmall muted">@{c.username}</span>
-							</span>
-							<span class="choice {tone(c.choice)}">{t(`choice.${c.choice}`)}</span>
-							<span class="weight tabular" title={t('results.public.weight')}>×{i18n().number(c.weight)}</span>
-							<Icon name="chevronDown" size={16} class="chev" />
-						</summary>
-						<div class="delegators">
-							<p class="xsmall muted">{t('results.public.delegators')}</p>
-							<ul>
-								{#each c.delegators as d (d.delegatorId)}
-									<li>
-										<a href="/u/{d.username}">{d.displayName}</a>
-										{#if d.path.length > 2}
-											<span class="xsmall muted">
-												{t('vote.delegatedVia', {
-													chain: d.path
-														.slice(1, -1)
-														.map((id) => names[id] ?? '…')
-														.join(' → ')
-												})}
-											</span>
-										{/if}
-									</li>
-								{/each}
-							</ul>
-						</div>
-					</details>
+					<Avatar name={c.displayName} seed={c.username} size={32} />
+					<span class="who">
+						<a href="/u/{c.username}">{c.displayName}</a>
+						<span class="xsmall muted">{t('results.public.onBehalf', { count: c.weight - 1 })}</span>
+					</span>
+					<span class="choice {tone(c.choice)}">{t(`choice.${c.choice}`)}</span>
+					<span class="weight tabular" title={t('results.public.weight')}>×{i18n().number(c.weight)}</span>
 				</li>
 			{/each}
 		</ul>
@@ -79,15 +49,10 @@
 	h3 {
 		margin-bottom: 0.25rem;
 	}
-	summary {
+	li {
 		display: flex;
 		align-items: center;
 		gap: 0.7rem;
-		cursor: pointer;
-		list-style: none;
-	}
-	summary::-webkit-details-marker {
-		display: none;
 	}
 	.who {
 		display: grid;
@@ -122,30 +87,5 @@
 		font-weight: 700;
 		min-width: 2.5rem;
 		text-align: end;
-	}
-	:global(.chev) {
-		color: var(--ink-3);
-		transition: transform 0.2s;
-	}
-	details[open] :global(.chev) {
-		transform: rotate(180deg);
-	}
-	.delegators {
-		padding: 0.6rem 0 0.2rem 2.7rem;
-	}
-	.delegators p {
-		margin: 0 0 0.3rem;
-	}
-	.delegators ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem 1rem;
-		font-size: 0.9rem;
-	}
-	.delegators a {
-		color: var(--ink-2);
 	}
 </style>

@@ -195,28 +195,6 @@ export const publicVotes = pgTable(
 	(t) => [primaryKey({ columns: [t.votingId, t.userId] })]
 );
 
-/** Public trace of every vote that was cast by a delegate on someone's behalf. */
-export const delegatedVotes = pgTable(
-	'delegated_votes',
-	{
-		votingId: integer('voting_id')
-			.notNull()
-			.references(() => votings.id, { onDelete: 'cascade' }),
-		delegatorId: integer('delegator_id')
-			.notNull()
-			.references(() => users.id, { onDelete: 'cascade' }),
-		delegateId: integer('delegate_id')
-			.notNull()
-			.references(() => users.id, { onDelete: 'cascade' }),
-		/** User ids from delegator to final delegate (inclusive). */
-		path: integer('path').array().notNull()
-	},
-	(t) => [
-		primaryKey({ columns: [t.votingId, t.delegatorId] }),
-		index('delegated_votes_delegate_idx').on(t.votingId, t.delegateId)
-	]
-);
-
 export const delegations = pgTable(
 	'delegations',
 	{

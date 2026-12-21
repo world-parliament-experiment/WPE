@@ -45,7 +45,6 @@ export interface LegacyImportReport {
 	votings: number;
 	openBallots: number;
 	publicVotes: number;
-	delegatedVotes: number;
 	delegations: number;
 	comments: number;
 	follows: number;
@@ -205,7 +204,6 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 		votings: 0,
 		openBallots: 0,
 		publicVotes: 0,
-		delegatedVotes: 0,
 		delegations: 0,
 		comments: 0,
 		follows: 0,
@@ -437,7 +435,6 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 	// ---------------- votes: running votings → anonymous secret ballots; finished → only delegate records
 	const ballotRows: unknown[][] = [];
 	const publicRows: unknown[][] = [];
-	const delegatedRows: unknown[][] = [];
 	const allVotings = [...openVotingIds, ...closedVotingIds];
 	if (allVotings.length) {
 		const choices = new Map<string, 1 | 0 | -1>();
@@ -457,10 +454,11 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 		}
 
 		if (closedVotingIds.size) {
-			// voter.type: 1 direct voter (with weight), 2 delegating voter (with path). The live database
-			// has it as VARCHAR since Doctrine migration Version20260309152805, older ones as SMALLINT.
+			// voter.type 1 = direct voter with weight. Only delegates who carried votes are kept, with their
+			// choice and weight; who delegated to them is deliberately not imported (delegations are anonymous).
+			// The live database has the column as VARCHAR since Doctrine migration Version20260309152805.
 			const voters = await opts.source(
-				`select * from voter where type::text in ('1', '2') and voting_id in (${[...closedVotingIds].join(',')})`
+				`select * from voter where type::text = '1' and voting_id in (${[...closedVotingIds].join(',')})`
 			);
 			const seen = new Set<string>();
 			for (const r of voters) {
@@ -469,16 +467,9 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 				const key = `${votingId}:${userId}`;
 				if (!userIds.has(userId) || seen.has(key)) continue;
 				seen.add(key);
-				if (Number(r.type) === 1) {
-					const weight = Number(r.weight) || 1;
-					const choice = choices.get(key);
-					if (weight > 1 && choice !== undefined) publicRows.push([votingId, userId, choice, weight]);
-				} else {
-					const path = phpArray(r.delegate_user_ids).map(Number).filter(Number.isFinite);
-					if (path[0] !== userId) path.unshift(userId);
-					if (path.length < 2 || !path.every((p) => userIds.has(p))) continue;
-					delegatedRows.push([votingId, userId, path.at(-1), `{${path.join(',')}}`]);
-				}
+				const weight = Number(r.weight) || 1;
+				const choice = choices.get(key);
+				if (weight > 1 && choice !== undefined) publicRows.push([votingId, userId, choice, weight]);
 			}
 		}
 	}
@@ -671,17 +662,6 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 		);
 		await insertRows(
 			tx,
-			'delegated_votes',
-			[
-				['voting_id', 'int'],
-				['delegator_id', 'int'],
-				['delegate_id', 'int'],
-				['path', 'int[]']
-			],
-			delegatedRows
-		);
-		await insertRows(
-			tx,
 			'delegations',
 			[
 				['delegator_id', 'int'],
@@ -749,7 +729,6 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 		votings: votingRows.length + extraVotings,
 		openBallots: ballotRows.length,
 		publicVotes: publicRows.length,
-		delegatedVotes: delegatedRows.length,
 		delegations: delegationRows.size,
 		comments: commentRows.length,
 		follows: followRows.size

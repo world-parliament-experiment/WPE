@@ -147,7 +147,7 @@ Checklist:
 4. **Support.** Support someone else's proposal; it should move to the ballot within a few minutes.
 5. **Delegation.** Delegate your vote to another tester: for everything, for one topic, and for one initiative. Then take it back. Check that a direct vote overrides the delegation.
 6. **Ballot.** Vote yes, no or abstain; change and withdraw the vote while the ballot is open.
-7. **Result** (after about 72 minutes). Delegates' votes and the delegation chains are public in the result. The choice of everyone who voted for themselves only appears in the totals.
+7. **Result** (after about 72 minutes). Delegates' votes (name, choice and number of votes carried) are public in the result; who delegated to them is not shown anywhere. The choice of everyone who voted for themselves only appears in the totals.
 8. **Languages and devices.** Switch between the 7 languages (Arabic right-to-left), use a phone, use the keyboard only.
 9. **Profile and settings.** Change display name, language, password; delete the account.
 10. **Admin** (admins only). Moderate a comment, hide an initiative, look at the audit log.

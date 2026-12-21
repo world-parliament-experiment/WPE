@@ -11,7 +11,7 @@ import { topDelegates } from '#lib/server/users.js';
 import { isChoice } from '#lib/server/voting/engine.js';
 import {
 	castBallot,
-	delegationChain,
+	ownDelegate,
 	isOpen,
 	ownBallot,
 	potentialWeight,
@@ -75,9 +75,9 @@ export const load: PageServerLoad = async ({ params, locals, request }) => {
 };
 
 async function personal(userId: number, initiativeId: number, categoryId: number, votingId: number | null) {
-	const [ballot, chain, weight, following, [own], suggestions] = await Promise.all([
+	const [ballot, mine, weight, following, [own], suggestions] = await Promise.all([
 		votingId ? ownBallot(userId, votingId) : null,
-		delegationChain(userId, initiativeId, categoryId),
+		ownDelegate(userId, initiativeId, categoryId),
 		votingId ? potentialWeight(userId, initiativeId, categoryId) : 0,
 		isFollowing(userId, initiativeId),
 		db
@@ -94,8 +94,10 @@ async function personal(userId: number, initiativeId: number, categoryId: number
 	]);
 	return {
 		ballot,
-		chain: chain.links.map((l) => ({ username: l.username, displayName: l.displayName, scope: l.scope })),
-		cycle: chain.cycle,
+		delegate: mine.delegate
+			? { username: mine.delegate.username, displayName: mine.delegate.displayName, scope: mine.delegate.scope }
+			: null,
+		cycle: mine.cycle,
 		weight,
 		following,
 		hasBallotDelegation: !!own,

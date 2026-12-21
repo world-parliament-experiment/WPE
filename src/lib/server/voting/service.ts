@@ -7,7 +7,6 @@ import {
 	auditLog,
 	ballots,
 	categories,
-	delegatedVotes,
 	delegations,
 	initiatives,
 	publicVotes,
@@ -138,8 +137,21 @@ export interface ChainLink {
 	scope: DelegationEdge['scope'];
 }
 
-/** The delegation chain that would carry `userId`'s vote on an initiative if they don't vote. */
-export async function delegationChain(
+/**
+ * Who would receive `userId`'s vote on an initiative if they don't vote. Only the direct delegate is
+ * returned: whether and to whom that person delegates onwards is their own private decision. The
+ * chain is still followed to detect loops, in which case the vote would not count.
+ */
+export async function ownDelegate(
+	userId: number,
+	initiativeId: number,
+	categoryId: number
+): Promise<{ delegate: ChainLink | null; cycle: boolean }> {
+	const { links, cycle } = await delegationChain(userId, initiativeId, categoryId);
+	return { delegate: links[0] ?? null, cycle };
+}
+
+async function delegationChain(
 	userId: number,
 	initiativeId: number,
 	categoryId: number,
@@ -249,9 +261,7 @@ export async function tallyVoting(votingId: number, now = new Date()): Promise<T
 				.insert(publicVotes)
 				.values(carriers.map(([userId, weight]) => ({ votingId, userId, weight, choice: direct.get(userId)! })));
 		}
-		for (let i = 0; i < result.delegated.length; i += 1000) {
-			await tx.insert(delegatedVotes).values(result.delegated.slice(i, i + 1000).map((d) => ({ votingId, ...d })));
-		}
+		// Who delegated to whom is never stored with the result: delegations stay anonymous.
 		await tx.update(ballots).set({ ballotKey: null }).where(eq(ballots.votingId, votingId));
 
 		await advanceInitiative(tx, voting, outcome, now);
@@ -317,7 +327,10 @@ export async function runLifecycle(now = new Date()) {
 	return report;
 }
 
-/** Public record for a closed voting. */
+/**
+ * Public record for a closed voting: every delegate who carried votes, their choice and how many votes
+ * they cast in total (their own plus those entrusted to them). Never the people they represented.
+ */
 export async function publicRecord(votingId: number) {
 	const carriers = await db
 		.select({
@@ -332,24 +345,7 @@ export async function publicRecord(votingId: number) {
 		.where(eq(publicVotes.votingId, votingId))
 		.orderBy(sql`${publicVotes.weight} desc`, users.displayName);
 
-	const chains = await db
-		.select({
-			delegateId: delegatedVotes.delegateId,
-			delegatorId: delegatedVotes.delegatorId,
-			path: delegatedVotes.path,
-			username: users.username,
-			displayName: users.displayName
-		})
-		.from(delegatedVotes)
-		.innerJoin(users, eq(users.id, delegatedVotes.delegatorId))
-		.where(eq(delegatedVotes.votingId, votingId))
-		.orderBy(users.displayName);
-
-	return carriers.map((c) => ({
-		...c,
-		choice: c.choice as Choice,
-		delegators: chains.filter((d) => d.delegateId === c.userId)
-	}));
+	return carriers.map((c) => ({ ...c, choice: c.choice as Choice }));
 }
 
 /** Set (or replace) a delegation. Pass scope target ids as needed. */
@@ -431,20 +427,34 @@ export async function delegationsOf(userId: number) {
 		.orderBy(delegations.scope, delegations.createdAt);
 }
 
-export async function trusteesOf(userId: number) {
-	return db
+/**
+ * How many people delegate directly to `userId`, per scope and target. Delegates never learn who
+ * these people are: delegations are anonymous, like the vote in a representative democracy.
+ */
+export async function incomingDelegations(userId: number) {
+	const rows = await db
 		.select({
 			scope: delegations.scope,
-			delegator: { id: users.id, username: users.username, displayName: users.displayName },
 			categoryName: categories.name,
-			initiativeTitle: initiatives.title
+			initiativeTitle: initiatives.title,
+			count: sql<number>`count(*)::int`
 		})
 		.from(delegations)
 		.innerJoin(users, eq(users.id, delegations.delegatorId))
 		.leftJoin(categories, eq(categories.id, delegations.categoryId))
 		.leftJoin(initiatives, eq(initiatives.id, delegations.initiativeId))
-		.where(eq(delegations.delegateId, userId))
-		.orderBy(users.displayName);
+		.where(and(eq(delegations.delegateId, userId), eligibleWhere()))
+		.groupBy(delegations.scope, categories.name, initiatives.title)
+		.orderBy(delegations.scope, categories.name, initiatives.title);
+	const [people] = await db
+		.select({ count: sql<number>`count(distinct ${delegations.delegatorId})::int` })
+		.from(delegations)
+		.innerJoin(users, eq(users.id, delegations.delegatorId))
+		.where(and(eq(delegations.delegateId, userId), eligibleWhere()));
+	return {
+		people: Number(people?.count ?? 0),
+		byTarget: rows.map((r) => ({ ...r, count: Number(r.count) }))
+	};
 }
 
 /**

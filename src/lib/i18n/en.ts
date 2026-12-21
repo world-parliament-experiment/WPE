@@ -65,7 +65,7 @@ export const en = {
 	'home.how.revoke.text': 'Change or revoke a delegation at any moment, or simply vote yourself to override it.',
 	'home.privacy.title': 'Secret where it matters. Transparent where it counts.',
 	'home.privacy.text':
-		'Your personal ballot is secret – it is stored without your name and fully anonymised when the vote closes. Votes cast on behalf of others are published, so every delegate is accountable to the people who trust them.',
+		'Your personal ballot is secret – it is stored without your name and fully anonymised when the vote closes. Delegations are anonymous too: when a delegate votes, only their choice and the number of people they represented are published – never who those people are.',
 	'home.privacy.more': 'How we protect the ballot',
 	'home.ballots.title': 'Open ballots',
 	'home.ballots.lead': 'These proposals gathered enough support. Your vote decides.',
@@ -149,8 +149,7 @@ export const en = {
 	'vote.cast.ok': 'Your secret ballot has been recorded.',
 	'vote.retract.ok': 'Your ballot was withdrawn.',
 	'vote.delegatedTo': 'If you don’t vote, your vote goes to {name}.',
-	'vote.delegatedVia': 'via {chain}',
-	'vote.delegationCycle': 'Your delegation chain loops back – it will not be counted. Please vote yourself.',
+	'vote.delegationCycle': 'Your delegation can’t be counted on this ballot. Please vote yourself.',
 	'vote.noDelegation': 'You have no delegation for this ballot. If you don’t vote, your voice isn’t counted.',
 	'vote.overrides': 'Your own ballot overrides your delegation.',
 	'vote.delegateThis': 'Delegate just this ballot',
@@ -166,11 +165,11 @@ export const en = {
 	'results.interim': 'Live support count, updated every few minutes.',
 	'results.public.title': 'Votes cast on behalf of others',
 	'results.public.lead':
-		'Delegates who carried other people’s votes are listed here so anyone can trace how delegated votes were used. All other ballots remain secret.',
+		'Delegates who voted on behalf of others are listed with their choice and the number of people they represented. Who delegated to them stays anonymous, and all other ballots remain secret.',
 	'results.public.delegate': 'Delegate',
 	'results.public.choice': 'Vote',
 	'results.public.weight': 'Votes carried',
-	'results.public.delegators': 'On behalf of',
+	'results.public.onBehalf': '{count, plural, one {on behalf of # person} other {on behalf of # people}}',
 	'results.public.none': 'No delegated votes were used in this voting.',
 	'results.support': 'Support phase',
 	'results.decision': 'Ballot',
@@ -233,11 +232,12 @@ export const en = {
 	'delegations.removed': 'Delegation revoked. Your vote is yours again.',
 	'delegations.saved': 'Delegation saved.',
 	'delegations.publicNotice':
-		'Delegations are public. When your delegate votes on your behalf, your name appears in the public record of that ballot. Vote yourself at any time to keep your ballot secret.',
+		'Delegations are anonymous. Nobody – not even your delegate – can see that you trust them; delegates only see how many people do. When your delegate votes, their choice and the number of people they represented are published, never your name.',
 	'delegations.incoming': 'People who trust you',
+	'delegations.incomingCount': '{count, plural, one {# person delegates} other {# people delegate}} to you.',
 	'delegations.incomingNone': 'Nobody delegates to you yet.',
 	'delegations.incomingNotice':
-		'When you vote on a ballot while carrying delegated votes, your choice is published so they can hold you accountable.',
+		'You only see how many people trust you, never who they are. When you vote while carrying delegated votes, your choice and the number of votes you carried are published so you remain accountable.',
 	'delegations.suggestions': 'Trusted by many',
 	'delegations.trustedBy': 'trusted by {count}',
 	'delegations.since': 'since {when}',
@@ -368,7 +368,7 @@ export const en = {
 	'about.secrecy.2':
 		'When voting closes, results are counted and every link between people and ballots is irreversibly deleted. Ballots carry no timestamps.',
 	'about.secrecy.3':
-		'If your ballot carried votes delegated to you, your name, choice and the number of votes you carried are published – together with the names of those you represented. Delegated power must be accountable.',
+		'If your ballot carried votes delegated to you, your name, your choice and the number of votes you carried are published, so delegated power stays accountable. Who delegated to you is never published – delegations remain anonymous, as in a representative democracy.',
 	'about.eligibility.title': 'Who can vote?',
 	'about.eligibility.text':
 		'Every human with a confirmed account – one account per person. AI accounts may take part in discussions but never vote or hold delegations.',

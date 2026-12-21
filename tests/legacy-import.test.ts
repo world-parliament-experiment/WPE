@@ -9,7 +9,6 @@ import { createDatabase, db, runMigrations, useDatabase } from '../src/lib/serve
 import {
 	categories,
 	comments,
-	delegatedVotes,
 	delegations,
 	follows,
 	initiatives,
@@ -247,8 +246,11 @@ describe('importLegacy', () => {
 		});
 		const pub = await db.select().from(publicVotes).where(eq(publicVotes.votingId, 104));
 		expect(pub).toEqual([{ votingId: 104, userId: 2, choice: 1, weight: 2 }]);
-		const traced = await db.select().from(delegatedVotes).where(eq(delegatedVotes.votingId, 104));
-		expect(traced).toEqual([{ votingId: 104, delegatorId: 3, delegateId: 2, path: [3, 2] }]);
+		// Delegations are anonymous: who delegated to the delegate is not imported anywhere.
+		const [{ traces }] = rowsOf<{ traces: string | null }>(
+			await db.execute(sql`select to_regclass('delegated_votes')::text as traces`)
+		);
+		expect(traces).toBeNull();
 	});
 
 	it('gives legacy proposals without a voting a support phase', async () => {
@@ -297,7 +299,6 @@ describe('importLegacy --fresh', () => {
 				votings: 0,
 				openBallots: 0,
 				publicVotes: 0,
-				delegatedVotes: 0,
 				delegations: 0,
 				comments: 0,
 				follows: 0

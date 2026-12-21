@@ -4,7 +4,7 @@ import { setFlash } from '#lib/server/flash.js';
 import { requireUser } from '#lib/server/forms.js';
 import { followedIds, listInitiatives } from '#lib/server/initiatives.js';
 import { rateLimit } from '#lib/server/ratelimit.js';
-import { delegationChain, ownBallot } from '#lib/server/voting/service.js';
+import { ownBallot, ownDelegate } from '#lib/server/voting/service.js';
 import { isOpenView } from '#lib/voting.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -24,10 +24,8 @@ export const load: PageServerLoad = async (event) => {
 			const active = [item.decision, item.support].find((v) => isOpenView(v));
 			if (!active) return { kind: 'none' };
 			if ((await ownBallot(user.id, active.id)) !== null) return { kind: 'voted' };
-			const chain = await delegationChain(user.id, item.id, item.category.id);
-			return chain.links.length && !chain.cycle
-				? { kind: 'delegated', name: chain.links[0].displayName }
-				: { kind: 'none' };
+			const mine = await ownDelegate(user.id, item.id, item.category.id);
+			return mine.delegate && !mine.cycle ? { kind: 'delegated', name: mine.delegate.displayName } : { kind: 'none' };
 		})
 	);
 

@@ -20,6 +20,7 @@
 		{ value: 'initiative', icon: 'vote' }
 	];
 	let scope: Scope = $state(untrack(() => (form?.values?.scope as Scope) ?? data.prefill?.scope ?? 'platform'));
+	const incomingTotal = $derived(data.incoming?.people ?? 0);
 
 	const target = (d: NonNullable<typeof data.mine>[number]) =>
 		d.scope === 'platform'
@@ -158,23 +159,21 @@
 			<aside class="stack">
 				<section class="card">
 					<h2 class="h4">{t('delegations.incoming')}</h2>
-					{#if data.incoming.length}
-						<Callout type="private">{t('delegations.incomingNotice')}</Callout>
+					{#if incomingTotal}
+						<p class="total">{t('delegations.incomingCount', { count: incomingTotal })}</p>
 						<ul class="list incoming">
-							{#each data.incoming as d, i (i)}
+							{#each data.incoming?.byTarget ?? [] as d, i (i)}
 								<li class="row">
-									<Avatar name={d.delegator.displayName} seed={d.delegator.username} size={28} />
 									<span class="small">
-										<a href="/u/{d.delegator.username}">{d.delegator.displayName}</a>
-										<span class="muted xsmall">
-											{d.scope === 'platform'
-												? t('delegations.everything')
-												: t('delegations.for', { target: (d.categoryName ?? d.initiativeTitle) || '' })}
-										</span>
+										{d.scope === 'platform'
+											? t('delegations.everything')
+											: t('delegations.for', { target: (d.categoryName ?? d.initiativeTitle) || '' })}
 									</span>
+									<span class="count tabular">{i18n().number(d.count)}</span>
 								</li>
 							{/each}
 						</ul>
+						<Callout type="private">{t('delegations.incomingNotice')}</Callout>
 					{:else}
 						<p class="muted small">{t('delegations.incomingNone')}</p>
 					{/if}
@@ -280,10 +279,15 @@
 		pointer-events: none;
 	}
 	.incoming li {
+		justify-content: space-between;
 		gap: 0.6rem;
 		flex-wrap: nowrap;
 	}
-	.incoming .xsmall {
-		display: block;
+	.incoming .count {
+		font-weight: 700;
+	}
+	.total {
+		font-weight: 600;
+		margin: 0 0 0.25rem;
 	}
 </style>

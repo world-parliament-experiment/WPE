@@ -67,7 +67,7 @@ export const de: Record<MessageKey, string> = {
 	'home.how.revoke.text': 'Ändere oder widerrufe eine Delegation jederzeit – oder stimme einfach selbst ab.',
 	'home.privacy.title': 'Geheim, wo es darauf ankommt. Transparent, wo es zählt.',
 	'home.privacy.text':
-		'Deine persönliche Stimme ist geheim – sie wird ohne deinen Namen gespeichert und beim Abschluss vollständig anonymisiert. Stimmen, die für andere abgegeben werden, sind öffentlich, damit alle Delegierten gegenüber ihren Vertrauenspersonen rechenschaftspflichtig sind.',
+		'Deine persönliche Stimme ist geheim – sie wird ohne deinen Namen gespeichert und beim Abschluss vollständig anonymisiert. Auch Delegationen sind anonym: Stimmt eine Delegierte oder ein Delegierter ab, werden nur die Wahl und die Zahl der vertretenen Personen veröffentlicht – niemals, wer diese Personen sind.',
 	'home.privacy.more': 'Wie wir das Wahlgeheimnis schützen',
 	'home.ballots.title': 'Offene Abstimmungen',
 	'home.ballots.lead': 'Diese Vorschläge haben genug Unterstützung gesammelt. Deine Stimme entscheidet.',
@@ -152,8 +152,7 @@ export const de: Record<MessageKey, string> = {
 	'vote.cast.ok': 'Deine geheime Stimme wurde gespeichert.',
 	'vote.retract.ok': 'Deine Stimme wurde zurückgezogen.',
 	'vote.delegatedTo': 'Wenn du nicht abstimmst, geht deine Stimme an {name}.',
-	'vote.delegatedVia': 'über {chain}',
-	'vote.delegationCycle': 'Deine Delegationskette führt im Kreis – sie wird nicht gezählt. Bitte stimme selbst ab.',
+	'vote.delegationCycle': 'Deine Delegation kann bei dieser Abstimmung nicht gezählt werden. Bitte stimme selbst ab.',
 	'vote.noDelegation':
 		'Du hast für diese Abstimmung keine Delegation. Wenn du nicht abstimmst, zählt deine Stimme nicht.',
 	'vote.overrides': 'Deine eigene Stimme hat Vorrang vor deiner Delegation.',
@@ -170,11 +169,11 @@ export const de: Record<MessageKey, string> = {
 	'results.interim': 'Laufende Zählung der Unterstützung, alle paar Minuten aktualisiert.',
 	'results.public.title': 'Stimmen, die für andere abgegeben wurden',
 	'results.public.lead':
-		'Delegierte, die Stimmen anderer getragen haben, werden hier aufgeführt, damit alle nachvollziehen können, wie delegierte Stimmen verwendet wurden. Alle anderen Stimmen bleiben geheim.',
+		'Delegierte, die für andere abgestimmt haben, werden mit ihrer Wahl und der Zahl der vertretenen Personen aufgeführt. Wer an sie delegiert hat, bleibt anonym, und alle anderen Stimmen bleiben geheim.',
 	'results.public.delegate': 'Delegierte:r',
 	'results.public.choice': 'Stimme',
 	'results.public.weight': 'Getragene Stimmen',
-	'results.public.delegators': 'Im Namen von',
+	'results.public.onBehalf': '{count, plural, one {im Namen von # Person} other {im Namen von # Personen}}',
 	'results.public.none': 'Bei dieser Abstimmung wurden keine delegierten Stimmen genutzt.',
 	'results.support': 'Unterstützungsphase',
 	'results.decision': 'Abstimmung',
@@ -238,11 +237,12 @@ export const de: Record<MessageKey, string> = {
 	'delegations.removed': 'Delegation widerrufen. Deine Stimme gehört wieder dir.',
 	'delegations.saved': 'Delegation gespeichert.',
 	'delegations.publicNotice':
-		'Delegationen sind öffentlich. Wenn deine Vertrauensperson für dich abstimmt, erscheint dein Name im öffentlichen Protokoll dieser Abstimmung. Stimme jederzeit selbst ab, um deine Stimme geheim zu halten.',
+		'Delegationen sind anonym. Niemand – auch nicht deine Vertrauensperson – kann sehen, dass du ihr vertraust; Delegierte sehen nur, wie viele Menschen es tun. Stimmt deine Vertrauensperson ab, werden ihre Wahl und die Zahl der vertretenen Personen veröffentlicht, niemals dein Name.',
 	'delegations.incoming': 'Menschen, die dir vertrauen',
+	'delegations.incomingCount': '{count, plural, one {# Person delegiert} other {# Personen delegieren}} an dich.',
 	'delegations.incomingNone': 'Noch delegiert niemand an dich.',
 	'delegations.incomingNotice':
-		'Wenn du mit delegierten Stimmen abstimmst, wird deine Wahl veröffentlicht, damit man dich zur Rechenschaft ziehen kann.',
+		'Du siehst nur, wie viele Menschen dir vertrauen, nie wer sie sind. Wenn du mit delegierten Stimmen abstimmst, werden deine Wahl und die Zahl der getragenen Stimmen veröffentlicht, damit du rechenschaftspflichtig bleibst.',
 	'delegations.suggestions': 'Viel Vertrauen',
 	'delegations.trustedBy': 'Vertrauen von {count}',
 	'delegations.since': 'seit {when}',
@@ -373,7 +373,7 @@ export const de: Record<MessageKey, string> = {
 	'about.secrecy.2':
 		'Bei Abschluss wird ausgezählt und jede Verbindung zwischen Personen und Stimmzetteln unwiderruflich gelöscht. Stimmzettel tragen keine Zeitstempel.',
 	'about.secrecy.3':
-		'Hat deine Stimme an dich delegierte Stimmen getragen, werden dein Name, deine Wahl und die Zahl der getragenen Stimmen veröffentlicht – zusammen mit den Namen derer, die du vertreten hast. Delegierte Macht muss rechenschaftspflichtig sein.',
+		'Hat deine Stimme an dich delegierte Stimmen getragen, werden dein Name, deine Wahl und die Zahl der getragenen Stimmen veröffentlicht, damit delegierte Macht rechenschaftspflichtig bleibt. Wer an dich delegiert hat, wird nie veröffentlicht – Delegationen bleiben anonym, wie in einer repräsentativen Demokratie.',
 	'about.eligibility.title': 'Wer darf abstimmen?',
 	'about.eligibility.text':
 		'Jeder Mensch mit bestätigtem Konto – ein Konto pro Person. KI-Konten dürfen mitdiskutieren, stimmen aber nie ab und erhalten keine Delegationen.',

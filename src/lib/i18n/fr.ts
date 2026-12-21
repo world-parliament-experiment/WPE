@@ -70,7 +70,7 @@ export const fr: Record<MessageKey, string> = {
 		'Modifiez ou révoquez une délégation à tout moment, ou votez simplement vous-même pour la remplacer.',
 	'home.privacy.title': 'Secret là où c’est essentiel. Transparent là où ça compte.',
 	'home.privacy.text':
-		'Votre bulletin personnel est secret : il est enregistré sans votre nom et entièrement anonymisé à la clôture du vote. Les votes exprimés au nom d’autres personnes sont publiés, afin que chaque délégué rende des comptes à celles et ceux qui lui font confiance.',
+		'Votre bulletin personnel est secret : il est enregistré sans votre nom et entièrement anonymisé à la clôture du vote. Les délégations sont elles aussi anonymes : lorsqu’un délégué vote, seuls son choix et le nombre de personnes représentées sont publiés – jamais l’identité de ces personnes.',
 	'home.privacy.more': 'Comment nous protégeons le secret du vote',
 	'home.ballots.title': 'Scrutins ouverts',
 	'home.ballots.lead': 'Ces propositions ont réuni assez de soutiens. Votre vote décide.',
@@ -159,9 +159,7 @@ export const fr: Record<MessageKey, string> = {
 	'vote.cast.ok': 'Votre bulletin secret a été enregistré.',
 	'vote.retract.ok': 'Votre bulletin a été retiré.',
 	'vote.delegatedTo': 'Si vous ne votez pas, votre voix va à {name}.',
-	'vote.delegatedVia': 'via {chain}',
-	'vote.delegationCycle':
-		'Votre chaîne de délégation forme une boucle – elle ne sera pas comptée. Veuillez voter vous-même.',
+	'vote.delegationCycle': 'Votre délégation ne peut pas être comptée pour ce scrutin. Veuillez voter vous-même.',
 	'vote.noDelegation':
 		'Vous n’avez aucune délégation pour ce scrutin. Si vous ne votez pas, votre voix ne sera pas comptée.',
 	'vote.overrides': 'Votre propre bulletin prime sur votre délégation.',
@@ -179,11 +177,11 @@ export const fr: Record<MessageKey, string> = {
 	'results.interim': 'Décompte des soutiens en direct, actualisé à quelques minutes d’intervalle.',
 	'results.public.title': 'Votes exprimés au nom d’autres personnes',
 	'results.public.lead':
-		'Les délégués ayant porté les voix d’autres personnes sont listés ici, afin que chacun puisse retracer l’usage des voix déléguées. Tous les autres bulletins restent secrets.',
+		'Les délégués ayant voté au nom d’autres personnes sont listés avec leur choix et le nombre de personnes représentées. L’identité de celles et ceux qui leur ont délégué leur voix reste anonyme, et tous les autres bulletins restent secrets.',
 	'results.public.delegate': 'Délégué',
 	'results.public.choice': 'Vote',
 	'results.public.weight': 'Voix portées',
-	'results.public.delegators': 'Au nom de',
+	'results.public.onBehalf': '{count, plural, one {au nom de # personne} other {au nom de # personnes}}',
 	'results.public.none': 'Aucune voix déléguée n’a été utilisée lors de ce vote.',
 	'results.support': 'Phase de soutien',
 	'results.decision': 'Scrutin',
@@ -247,11 +245,13 @@ export const fr: Record<MessageKey, string> = {
 	'delegations.removed': 'Délégation révoquée. Votre voix vous appartient à nouveau.',
 	'delegations.saved': 'Délégation enregistrée.',
 	'delegations.publicNotice':
-		'Les délégations sont publiques. Lorsque votre délégué vote en votre nom, votre nom apparaît dans le registre public de ce scrutin. Votez vous-même à tout moment pour garder votre bulletin secret.',
+		'Les délégations sont anonymes. Personne – pas même votre délégué – ne peut voir que vous lui faites confiance ; les délégués voient seulement combien de personnes le font. Lorsque votre délégué vote, son choix et le nombre de personnes représentées sont publiés, jamais votre nom.',
 	'delegations.incoming': 'Personnes qui vous font confiance',
+	'delegations.incomingCount':
+		'{count, plural, one {# personne vous délègue sa voix} other {# personnes vous délèguent leur voix}}.',
 	'delegations.incomingNone': 'Personne ne vous a encore délégué sa voix.',
 	'delegations.incomingNotice':
-		'Lorsque vous votez à un scrutin en portant des voix déléguées, votre choix est publié afin que ces personnes puissent vous demander des comptes.',
+		'Vous voyez seulement combien de personnes vous font confiance, jamais qui elles sont. Lorsque vous votez en portant des voix déléguées, votre choix et le nombre de voix portées sont publiés afin que vous rendiez des comptes.',
 	'delegations.suggestions': 'Les plus sollicités',
 	'delegations.trustedBy': 'confiance : {count}',
 	'delegations.since': 'depuis le {when}',
@@ -384,7 +384,7 @@ export const fr: Record<MessageKey, string> = {
 	'about.secrecy.2':
 		'À la clôture du vote, les résultats sont décomptés et tout lien entre les personnes et les bulletins est supprimé de manière irréversible. Les bulletins ne portent aucun horodatage.',
 	'about.secrecy.3':
-		'Si votre bulletin portait des voix qui vous avaient été déléguées, votre nom, votre choix et le nombre de voix portées sont publiés – avec les noms des personnes que vous avez représentées. Tout pouvoir délégué doit rendre des comptes.',
+		'Si votre bulletin portait des voix qui vous avaient été déléguées, votre nom, votre choix et le nombre de voix portées sont publiés, afin que tout pouvoir délégué rende des comptes. L’identité des personnes qui vous ont délégué leur voix n’est jamais publiée – les délégations restent anonymes, comme dans une démocratie représentative.',
 	'about.eligibility.title': 'Qui peut voter ?',
 	'about.eligibility.text':
 		'Tout être humain disposant d’un compte confirmé – un compte par personne. Les comptes IA peuvent participer aux discussions, mais ne votent jamais et ne détiennent aucune délégation.',

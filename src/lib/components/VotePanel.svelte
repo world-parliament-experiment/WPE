@@ -9,7 +9,7 @@
 
 	interface Me {
 		ballot: ChoiceValue | null;
-		chain: { username: string; displayName: string; scope: string }[];
+		delegate: { username: string; displayName: string; scope: string } | null;
 		cycle: boolean;
 		weight: number;
 		hasBallotDelegation: boolean;
@@ -162,22 +162,15 @@
 
 		<div class="delegation small">
 			{#if me.ballot !== null}
-				{#if me.chain.length}
+				{#if me.delegate}
 					<p class="row" style="gap:.5rem"><Icon name="info" size={16} /> {t('vote.overrides')}</p>
 				{/if}
 			{:else if me.cycle}
 				<Callout type="warn">{t('vote.delegationCycle')}</Callout>
-			{:else if me.chain.length}
+			{:else if me.delegate}
 				<div class="chain">
-					<Avatar name={me.chain[0].displayName} seed={me.chain[0].username} size={30} />
-					<p>
-						{t('vote.delegatedTo', { name: me.chain[0].displayName })}
-						{#if me.chain.length > 1}
-							<span class="muted">
-								{t('vote.delegatedVia', { chain: me.chain.map((l) => l.displayName).join(' → ') })}
-							</span>
-						{/if}
-					</p>
+					<Avatar name={me.delegate.displayName} seed={me.delegate.username} size={30} />
+					<p>{t('vote.delegatedTo', { name: me.delegate.displayName })}</p>
 				</div>
 			{:else}
 				<p class="muted">{t('vote.noDelegation')}</p>
@@ -361,9 +354,6 @@
 		display: flex;
 		gap: 0.7rem;
 		align-items: flex-start;
-	}
-	.chain span {
-		display: block;
 	}
 	.delegate-this summary {
 		display: inline-flex;

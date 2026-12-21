@@ -2,7 +2,7 @@
 
 The world's first global **liquid democracy** platform. Every human has one vote on every ballot. You can cast it yourself, or delegate it to a representative for everything, for one topic or for one initiative, and take it back at any time.
 
-- **Votes cast on behalf of others are public.** A ballot carrying delegated votes appears with its name and choice in the public record, together with the delegation chains it carried.
+- **Votes cast on behalf of others are public; delegations are anonymous.** A ballot carrying delegated votes appears in the public record with the delegate's name, choice and the number of votes carried, but never with the people who delegated. Delegates only see how many people trust them, and a delegator only sees their own direct delegate.
 - **Your own vote is secret.** It is stored without any link to your account and becomes fully anonymous when the voting closes.
 - Principles: subsidiarity, equality, secularity, freedom of speech and human rights.
 
@@ -82,7 +82,7 @@ Each number can belong to one account only (one person, one vote).
 **Privacy design** (`src/lib/server/voting/`):
 
 - Ballots have no user column. They are found through `HMAC(BALLOT_PEPPER, user:voting)` and the choice is AES-256-GCM encrypted.
-- At tally time, the ballots of people who carried delegated votes are written to `public_votes` and `delegated_votes`.
+- At tally time, the ballots of people who carried delegated votes are written to `public_votes` (delegate, choice, weight). Who delegated to whom is never stored with a result.
 - All HMAC keys of the voting are then wiped, so the remaining ballots can no longer be linked to anyone.
 
 ## Operations

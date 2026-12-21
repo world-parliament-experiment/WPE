@@ -6,7 +6,8 @@ import { ballots, categories, publicVotes, users, votings } from '../src/lib/ser
 import { createInitiative, rowsOf } from '../src/lib/server/initiatives.js';
 import {
 	castBallot,
-	delegationChain,
+	incomingDelegations,
+	ownDelegate,
 	ownBallot,
 	publicRecord,
 	retractBallot,
@@ -114,8 +115,16 @@ describe('secret ballots and liquid delegation', () => {
 			initiativeId: initiative.id
 		});
 
-		const chain = await delegationChain(ids.erin, initiative.id, categoryId);
-		expect(chain.links.map((l) => l.username)).toEqual(['dave', 'carol']);
+		// Erin sees only her direct delegate, not that dave passes her vote on to carol.
+		expect(await ownDelegate(ids.erin, initiative.id, categoryId)).toMatchObject({
+			delegate: { username: 'dave' },
+			cycle: false
+		});
+
+		// Carol learns how many people trust her, never who they are.
+		const incoming = await incomingDelegations(ids.carol);
+		expect(incoming.people).toBe(2);
+		expect(JSON.stringify(incoming)).not.toMatch(/dave|bob|Dave|Bob/);
 
 		await castBallot(ids.carol, decision.id, 1); // carries dave + erin (via dave)
 		await castBallot(ids.bob, decision.id, -1); // overrides own delegation – stays secret
@@ -130,8 +139,15 @@ describe('secret ballots and liquid delegation', () => {
 		const published = await db.select().from(publicVotes).where(eq(publicVotes.votingId, decision.id));
 		expect(published).toEqual([{ votingId: decision.id, userId: ids.carol, choice: 1, weight: 3 }]);
 
+		// The public record names the delegate, their choice and weight – never the people they represented.
 		const record = await publicRecord(decision.id);
-		expect(record[0].delegators.map((d) => d.username).sort()).toEqual(['dave', 'erin']);
+		expect(record).toEqual([
+			{ userId: ids.carol, username: 'carol', displayName: expect.any(String), choice: 1, weight: 3 }
+		]);
+		const [{ traces }] = rowsOf<{ traces: string | null }>(
+			await db.execute(sql`select to_regclass('delegated_votes')::text as traces`)
+		);
+		expect(traces).toBeNull();
 
 		const remaining = await db.select().from(ballots).where(eq(ballots.votingId, decision.id));
 		expect(remaining).toHaveLength(3);

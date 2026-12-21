@@ -3,7 +3,13 @@ import { setFlash } from '#lib/server/flash.js';
 import { int, requireUser, str } from '#lib/server/forms.js';
 import { listInitiatives } from '#lib/server/initiatives.js';
 import { listCategories, topDelegates } from '#lib/server/users.js';
-import { delegationsOf, removeDelegation, setDelegation, trusteesOf, VotingError } from '#lib/server/voting/service.js';
+import {
+	delegationsOf,
+	incomingDelegations,
+	removeDelegation,
+	setDelegation,
+	VotingError
+} from '#lib/server/voting/service.js';
 import type { Actions, PageServerLoad } from './$types';
 
 type Scope = 'platform' | 'category' | 'initiative';
@@ -14,7 +20,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user) return { mine: null, suggestions: await suggestionsPromise };
 	const [mine, incoming, categories, open, suggestions] = await Promise.all([
 		delegationsOf(locals.user.id),
-		trusteesOf(locals.user.id),
+		incomingDelegations(locals.user.id),
 		listCategories(),
 		listInitiatives({ stage: ['ballot', 'proposal'], sort: 'closing', pageSize: 60 }),
 		suggestionsPromise
