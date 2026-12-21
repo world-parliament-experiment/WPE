@@ -457,9 +457,10 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 		}
 
 		if (closedVotingIds.size) {
-			// voter.type: 1 direct voter (with weight), 2 delegating voter (with path)
+			// voter.type: 1 direct voter (with weight), 2 delegating voter (with path). The live database
+			// has it as VARCHAR since Doctrine migration Version20260309152805, older ones as SMALLINT.
 			const voters = await opts.source(
-				`select * from voter where type in (1, 2) and voting_id in (${[...closedVotingIds].join(',')})`
+				`select * from voter where type::text in ('1', '2') and voting_id in (${[...closedVotingIds].join(',')})`
 			);
 			const seen = new Set<string>();
 			for (const r of voters) {

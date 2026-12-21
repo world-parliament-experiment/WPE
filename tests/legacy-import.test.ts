@@ -69,7 +69,7 @@ beforeAll(async () => {
 			quorum float, eligible_voters int, votes_total int, votes_acception int, votes_acception_delegated int, votes_rejection int,
 			votes_rejection_delegated int, votes_abstention int, votes_abstention_delegated int, accepted boolean, rejected boolean);
 		create table vote (id serial primary key, voting_id int, user_id int, value varchar, voted_at timestamp);
-		create table voter (voting_id int, user_id int, type smallint, weight int, delegate_user_ids text, reason varchar);
+		create table voter (voting_id int, user_id int, type varchar(255), weight int, delegate_user_ids text, reason varchar);
 		create table delegation (id int primary key, user_id int, truster_id int, category_id int, initiative_id int, scope smallint, valid_until timestamp);
 		create table comment (id int primary key, parent_id int, initiative_id int, message text, state smallint, reported int,
 			created_by int, created_at timestamp, updated_at timestamp);
