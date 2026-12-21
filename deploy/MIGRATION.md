@@ -222,7 +222,7 @@ sudo cp /srv/html/wpe/deploy/wpe.service /etc/systemd/system/wpe.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now wpe
 systemctl status wpe
-curl -sI http://127.0.0.1:3000 | head -1      # HTTP/1.1 200 OK
+curl -sI http://127.0.0.1:3000 | head -1      # HTTP/1.1 200 OK (401: STAGING_PASSWORD is set; add -u x:<password>)
 ```
 
 The service runs `node build` from `/srv/html/wpe` as `www-data`. It applies pending migrations on start, and its built-in scheduler evaluates votings every minute.
