@@ -8,8 +8,8 @@ After=network.target postgresql.service
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/data/httpd/demo.tgde.org
-EnvironmentFile=/data/httpd/demo.tgde.org/.env
+WorkingDirectory=/srv/html/wpe
+EnvironmentFile=/srv/html/wpe/.env
 Environment=NODE_ENV=production
 # Behind Apache every request comes from 127.0.0.1; take the visitor's address (rate limits) from
 # the X-Forwarded-For entry that Apache appends.

@@ -19,7 +19,7 @@ jobs:
           port: ${{ secrets.SERVER_PORT }}
           script: |
             set -e
-            cd /data/httpd/demo.tgde.org
+            cd /srv/html/wpe
 
             BEFORE=$(git rev-parse HEAD)
             git pull --ff-only origin develop

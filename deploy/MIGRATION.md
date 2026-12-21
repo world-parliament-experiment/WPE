@@ -1,11 +1,22 @@
 # Migrating the server from Symfony to WPE 2026
 
-This guide replaces the Symfony app at `/data/httpd/demo.tgde.org` with the new Node.js app. It is a **fresh start**:
+This guide puts the new Node.js app live at **`https://world-parliament.org`**. It is installed in **`/srv/html/wpe`**, next to the Symfony app, and the switch happens in Apache:
+
+| Address                                                   | Serves                                                    | Directory                                |
+| --------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------- |
+| `world-parliament.org`                                    | the new app (port 3000)                                   | `/srv/html/wpe`                          |
+| `www.world-parliament.org`, `(www.)digitalrepublic.world` | redirect to `https://world-parliament.org`                |                                          |
+| `beta.digitalrepublic.world`                              | staging for testers (port 3001, [STAGING.md](STAGING.md)) | `/data/httpd/beta.digitalrepublic.world` |
+| `demo.tgde.org`                                           | the old Symfony app, unchanged, with its own database     | `/data/httpd/demo.tgde.org`              |
+
+The app has one public address (`ORIGIN`); its forms only work there, so the other names redirect to it. All of these names already point to the server (157.90.165.69); only `beta` still needs a DNS record.
+
+The new app is a **fresh start**:
 
 - **Kept:** user accounts (with their passwords, roles and verified e-mail status) and topics.
 - **Left behind:** initiatives, votings, votes, ballots, delegations, comments and favourites. They stay in the old database, which is not modified.
 
-Expect about an hour, including a short downtime (steps 6–9). All commands run on the server; `sudo` is only needed where shown.
+Expect about an hour, including a short downtime (steps 7–8). All commands run on the server; `sudo` is only needed where shown.
 
 ## 0. Prerequisites (one time)
 
@@ -43,7 +54,8 @@ You need:
 ```bash
 sudo -u postgres pg_dump -Fc <old_db_name> > ~/wpe-legacy-$(date +%F).dump
 sudo tar czf ~/wpe-legacy-app-$(date +%F).tgz -C /data/httpd demo.tgde.org
-sudo cp /etc/apache2/sites-available/<demo vhost>.conf ~/
+sudo apachectl -S                                   # which vhost files serve world-parliament.org and demo.tgde.org
+sudo cp /etc/apache2/sites-available/<that vhost>.conf ~/
 ```
 
 ## 3. Create the new database
@@ -57,12 +69,13 @@ sudo -u postgres createdb --owner=wpe wpe2026
 
 ## 4. Install the new app next to the old one
 
-The branch must be on GitHub first (`git push -u origin wpe_revamp_2026` from your machine).
+The branch must be on GitHub first (`git push -u origin wpe_revamp_2026` from your machine). The directory belongs to the user that deploys (the GitHub `SERVER_USER`); the service only reads it, as `www-data`.
 
 ```bash
-cd /data/httpd
-git clone --branch wpe_revamp_2026 https://github.com/world-parliament-experiment/WPE.git demo.tgde.org-2026
-cd demo.tgde.org-2026
+sudo mkdir -p /srv/html/wpe
+sudo chown <deploy-user>:www-data /srv/html/wpe
+git clone --branch wpe_revamp_2026 https://github.com/world-parliament-experiment/WPE.git /srv/html/wpe
+cd /srv/html/wpe
 cp .env.example .env
 chmod 640 .env && sudo chgrp www-data .env
 ```
@@ -71,7 +84,7 @@ Edit `.env`:
 
 ```ini
 DATABASE_URL=postgres://wpe:<password>@localhost:5432/wpe2026
-ORIGIN=https://demo.tgde.org
+ORIGIN=https://world-parliament.org
 # Generate each value with: openssl rand -base64 48
 BALLOT_PEPPER=<random>
 ENCRYPTION_KEY=<random>
@@ -114,7 +127,7 @@ npm run wpe -- social status                    # Facebook: { ok: true, page: '�
 
 Keep `SOCIAL_POSTING_ENABLED=false` while rehearsing (step 5), so the rehearsal does not post anything; set it to `true` for the final start. The token rotation works either way.
 
-In the LinkedIn developer portal (app › _Auth_), add `https://demo.tgde.org/admin/social/linkedin` to the _Authorized redirect URLs_. You need it for **Reconnect LinkedIn** (_Admin › Social media_) once a year, when the 365-day refresh token runs out.
+In the LinkedIn developer portal (app › _Auth_), add `https://world-parliament.org/admin/social/linkedin` to the _Authorized redirect URLs_. You need it for **Reconnect LinkedIn** (_Admin › Social media_) once a year, when the 365-day refresh token runs out.
 
 > [!NOTE]
 > Both APIs of the old app expire in January 2027: it sends `LinkedIn-Version: 202601` (switched off by LinkedIn in January 2027) and calls the unversioned Facebook Graph API, which uses the app's default version v21.0 (retired by Meta on 21 January 2027). The new app uses LinkedIn `202611` (`LKIN_API_VERSION`) and Graph API `v25.0` (`FB_GRAPH_VERSION`). You can also raise the default version under _App settings › Advanced_ in the Meta developer portal; the new app does not depend on it.
@@ -147,58 +160,91 @@ sudo -u postgres dropdb wpe2026 && sudo -u postgres createdb --owner=wpe wpe2026
 Test the result before switching:
 
 ```bash
-ORIGIN=http://localhost:3001 PORT=3001 node build      # Ctrl+C to stop
+ORIGIN=http://localhost:3002 PORT=3002 node build      # Ctrl+C to stop (3001 is staging)
 ```
 
-From your computer, open a tunnel (`ssh -L 3001:localhost:3001 <server>`) and browse `http://localhost:3001`. Log in with your existing account and password.
+From your computer, open a tunnel (`ssh -L 3002:localhost:3002 <server>`) and browse `http://localhost:3002`. Log in with your existing account and password.
 
 To let other people test before the switch, set up the password-protected test copy described in [STAGING.md](STAGING.md).
 
-## 6. Switch over (downtime starts)
+## 6. Prepare the certificates and the old site (no downtime)
 
-1. Stop the old cron jobs: run `crontab -e` and comment out the `wpe:scrape`, `evaluatevoting` and `wpe:tokenrefresh` lines. From now on only the new app may rotate the LinkedIn token: a refresh by the old app would not reach the new one.
-2. Put the old site into maintenance mode, or just accept a few minutes of downtime.
-3. Stop the rehearsal server if it is still running. Then reset the database and run the final import, as in step 5. This picks up users who registered since the rehearsal.
-4. Remove `LEGACY_USER_ENCRYPT_SECRET` from `.env`.
-
-## 7. Swap the directories
-
-Swapping keeps the path that the deploy workflow and Apache already use:
+**Certificates.** One certificate for the new site and its redirect names, one for `demo.tgde.org` (today it has none). Certbot answers the checks through the running Apache, so nothing changes for visitors yet.
 
 ```bash
-cd /data/httpd
-sudo mv demo.tgde.org demo.tgde.org-legacy
-sudo mv demo.tgde.org-2026 demo.tgde.org
+sudo a2enmod proxy proxy_http headers ssl rewrite
+sudo certbot certonly --apache --cert-name wpe -d world-parliament.org -d www.world-parliament.org \
+  -d digitalrepublic.world -d www.digitalrepublic.world
+sudo certbot certonly --apache -d demo.tgde.org
 ```
 
-## 8. Start the service
+> [!NOTE]
+> `digitalrepublic.world` and `www` also have an IPv6 (AAAA) record, `2a01:4f8:1c1c:2b59::1`, which Let's Encrypt tries first. If `ip -6 addr | grep 2a01:4f8:1c1c:2b59` shows nothing on the server, delete those AAAA records (or correct them) before running certbot.
+
+**Old vhost.** Prepare the new version of your current vhost (the one `apachectl -S` showed), but do not reload Apache yet. [`apache-legacy.conf`](apache-legacy.conf) shows the result:
+
+- `ServerName demo.tgde.org`, with **no** `ServerAlias` for `world-parliament.org` or `digitalrepublic.world` any more (they move to the new vhost);
+- the `demo.tgde.org` certificate;
+- the PHP part (`DocumentRoot /data/httpd/demo.tgde.org/public` …) unchanged;
+- `X-Robots-Tag: noindex`, and optionally a password if the old site should only be an archive for the team.
+
+**New vhost**, not yet enabled:
 
 ```bash
-sudo cp /data/httpd/demo.tgde.org/deploy/wpe.service /etc/systemd/system/wpe.service
+sudo cp /srv/html/wpe/deploy/apache-wpe.conf /etc/apache2/sites-available/wpe.conf
+```
+
+## 7. Switch over (downtime starts)
+
+1. **Old cron jobs off.** Run `crontab -e` (as the user that has them) and comment out the `wpe:scrape`, `evaluatevoting` and `wpe:tokenrefresh` lines. From now on only the new app may rotate the LinkedIn token: a refresh by the old app would invalidate the new app's token. The scrapers move to the new app in step 9.
+2. **Old app stops posting.** It keeps running at `demo.tgde.org`, so take away its social media access; otherwise publishing or scraping there would post to LinkedIn and Facebook, and its token refresh would lock out the new app. In `/data/httpd/demo.tgde.org`, for every `LKIN_*`/`FB_*` token shown in step 1:
+
+   ```bash
+   cd /data/httpd/demo.tgde.org          # as the user that owns these files
+   echo -n disabled | php bin/console secrets:set LKIN_ACCESS_TOKEN - --env=prod
+   echo -n disabled | php bin/console secrets:set LKIN_REFRESH_TOKEN - --env=prod
+   # the same for FB_PAGE_TOKEN if secrets:list showed it; values that came from .env files
+   # instead: set them to "disabled" in .env.local
+   php bin/console cache:clear --env=prod
+   ```
+
+   Secrets in the vault take precedence over `.env` files, so changing only `.env.local` is not enough for the vault values.
+
+3. **Final import.** Stop the rehearsal server if it is still running. Reset the database and import again, as in step 5. This picks up users who registered since the rehearsal.
+4. Remove `LEGACY_USER_ENCRYPT_SECRET` from `/srv/html/wpe/.env`, and set `SOCIAL_POSTING_ENABLED=true`.
+
+## 8. Start the service and switch Apache
+
+```bash
+sudo cp /srv/html/wpe/deploy/wpe.service /etc/systemd/system/wpe.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now wpe
 systemctl status wpe
 curl -sI http://127.0.0.1:3000 | head -1      # HTTP/1.1 200 OK
-journalctl -u wpe -f                         # logs
 ```
 
-The service runs `node build` as `www-data`. It applies pending migrations on start, and its built-in scheduler evaluates votings every minute.
+The service runs `node build` from `/srv/html/wpe` as `www-data`. It applies pending migrations on start, and its built-in scheduler evaluates votings every minute.
 
-## 9. Point Apache at the app
-
-In the existing `demo.tgde.org` vhost:
-
-1. Replace the PHP parts (`DocumentRoot …/public`, `<Directory>`, `FallbackResource`/rewrite rules, PHP-FPM handler) with the proxy block from [`apache-wpe.conf`](apache-wpe.conf).
-2. Keep your SSL lines.
-3. Apply it:
+Now activate both vhosts at once (the edited old one from step 6 and the new one):
 
 ```bash
+sudo a2ensite wpe
 sudo apachectl configtest && sudo systemctl reload apache2
+```
+
+Check:
+
+```bash
+curl -sI https://world-parliament.org | grep -i -E '^HTTP|x-robots'          # 200, no X-Robots-Tag
+curl -sI https://digitalrepublic.world | grep -i '^location'                 # https://world-parliament.org/
+curl -sI https://www.world-parliament.org | grep -i '^location'              # https://world-parliament.org/
+curl -sI https://demo.tgde.org | grep -i -E '^HTTP|x-robots'                 # 200 (or 401 with a password), noindex
+journalctl -u wpe -f                                                         # logs
 ```
 
 The site is live again; downtime ends here.
 
-## 10. Scrapers via cron
+## 9. Scrapers via cron
 
 Replace the old Symfony lines with the new command:
 
@@ -208,20 +254,20 @@ Replace the old Symfony lines with the new command:
 | `php bin/console …evaluatevoting…`                                   | _(remove: the app does this itself)_                                     |
 | `php bin/console wpe:tokenrefresh --linkedin`                        | _(remove: the app rotates the token itself)_                             |
 
-See [`crontab.example`](crontab.example). The new commands must run with `cd /data/httpd/demo.tgde.org` first, so the CLI finds `.env` and `python/`.
+See [`crontab.example`](crontab.example). The new commands must run with `cd /srv/html/wpe` first, so the CLI finds `.env` and `python/`.
 
 ```bash
 sudo mkdir -p /var/log/wpe && sudo chown www-data /var/log/wpe
 sudo crontab -u www-data -e
 ```
 
-## 11. Deployments from GitHub
+## 10. Deployments from GitHub
 
-`.github/workflows/deploy.yml` now does: `git pull`, `npm ci` (when the lock file changed), `npm run build`, `npm run db:migrate` and `sudo systemctl restart wpe`.
+`.github/workflows/deploy.yml` now does, in `/srv/html/wpe`: `git pull`, `npm ci` (when the lock file changed), `npm run build`, `npm run db:migrate` and `sudo systemctl restart wpe`.
 
 The SSH user (`SERVER_USER`) needs:
 
-- write access to `/data/httpd/demo.tgde.org`;
+- write access to `/srv/html/wpe` (step 4 made it the owner);
 - this sudoers rule (`sudo visudo -f /etc/sudoers.d/wpe`):
 
 ```
@@ -230,23 +276,27 @@ The SSH user (`SERVER_USER`) needs:
 
 The workflow pulls `develop`. Until `wpe_revamp_2026` is merged into `develop`, either merge it first or change the branch in the workflow and on the server (`git checkout develop` after the merge).
 
-## 12. Tell the users
+## 11. Tell the users
 
 - Accounts and passwords are unchanged. Members who verified their mobile number before do not need to do it again.
 - Earlier initiatives, votes and **delegations** were not carried over. Everyone who wants to delegate must do so again.
-- Old links to initiatives no longer work.
+- Old links to initiatives no longer work on `world-parliament.org`; the old platform stays readable at `https://demo.tgde.org`.
+- Accounts created or votes cast on `demo.tgde.org` from now on stay there; they do not reach the new site. Protect it with a password (see `apache-legacy.conf`) if that could confuse people.
 
 ## Rollback
 
+The old app never stopped and its database was never written to by the new one, so rolling back only moves the domains:
+
 ```bash
+sudo a2dissite wpe
+sudo cp ~/<that vhost>.conf /etc/apache2/sites-available/ && sudo systemctl reload apache2
 sudo systemctl disable --now wpe
-cd /data/httpd && sudo mv demo.tgde.org demo.tgde.org-2026 && sudo mv demo.tgde.org-legacy demo.tgde.org
-sudo cp ~/<demo vhost>.conf /etc/apache2/sites-available/ && sudo systemctl reload apache2
 crontab -e        # re-enable the old lines
 ```
 
-The old database was never written to, so the old site works exactly as before.
+Restore the old app's LinkedIn/Facebook values (step 7.2, with the values from step 1) and run `cache:clear`.
 
-## Cleanup (after a few weeks)
+## Later
 
-Archive and remove `/data/httpd/demo.tgde.org-legacy` and the old database. Keep the `pg_dump` file as an archive of the historical initiatives and results.
+- Keep the old database as long as `demo.tgde.org` runs; keep the `pg_dump` file from step 2 as an archive of the historical initiatives and results in any case.
+- To retire the old site: `sudo a2dissite <that vhost>`, archive `/data/httpd/demo.tgde.org`, drop the old database, and let `demo.tgde.org` redirect to `https://world-parliament.org` (add it to the `ServerAlias` lines of the redirect vhosts in `wpe.conf` and to the `wpe` certificate).

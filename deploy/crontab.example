@@ -5,7 +5,7 @@
 SHELL=/bin/bash
 NODE_ENV=production
 PATH=/usr/local/bin:/usr/bin:/bin
-APP=/data/httpd/demo.tgde.org
+APP=/srv/html/wpe
 
 # The CLI reads DATABASE_URL and the secrets from $APP/.env. Category names must exist.
 # m  h  dom mon dow  command

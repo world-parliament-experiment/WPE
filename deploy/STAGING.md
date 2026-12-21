@@ -166,7 +166,7 @@ sudo systemctl start wpe-staging
 
 ## 10. After the switch
 
-Staging does not replace the switchover: [MIGRATION.md](MIGRATION.md) still installs a separate production copy (steps 4–9) with its own secrets and database. Once the new live site runs, either keep staging for future changes (point it at `develop` and reload demo data with option B), or remove it. If it holds real accounts (option A), remove or reseed it within a few weeks:
+Staging does not replace the switchover: [MIGRATION.md](MIGRATION.md) still installs a separate production copy in `/srv/html/wpe` (steps 4–8) with its own secrets and database. Once the new live site runs, either keep staging for future changes (point it at `develop` and reload demo data with option B), or remove it. If it holds real accounts (option A), remove or reseed it within a few weeks:
 
 ```bash
 sudo systemctl disable --now wpe-staging

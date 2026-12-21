@@ -157,12 +157,12 @@ The deployment files are in `deploy/`. Moving the existing Symfony server is cov
 
 ```bash
 # Node.js 22 (e.g. from NodeSource), python3-requests, python3-lxml, PostgreSQL
-cd /data/httpd/demo.tgde.org
-git checkout wpe_revamp_2026        # or develop once merged
+git clone --branch wpe_revamp_2026 https://github.com/world-parliament-experiment/WPE.git /srv/html/wpe   # or develop once merged
+cd /srv/html/wpe
 cp .env.example .env && $EDITOR .env
 npm ci && npm run build
 sudo cp deploy/wpe.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now wpe
-# Apache: proxy to 127.0.0.1:3000, see deploy/apache-wpe.conf (a2enmod proxy proxy_http headers)
+# Apache: proxy to 127.0.0.1:3000, see deploy/apache-wpe.conf (a2enmod proxy proxy_http headers ssl rewrite)
 ```
 
 Each later deploy (`.github/workflows/deploy.yml` does this on push to `develop`):
