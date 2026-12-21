@@ -88,7 +88,8 @@ export const en = {
 	'principle.speech.title': 'Freedom of speech',
 	'principle.speech.text': 'Open, respectful debate. Moderation targets abuse, never opinions.',
 	'principle.rights.title': 'Human rights',
-	'principle.rights.text': 'The Universal Declaration of Human Rights is the foundation of everything we do.',
+	'principle.rights.text':
+		'Universal human rights, which belong to every person everywhere, are the foundation of everything we do.',
 
 	'card.supporters': '{count} of {needed} supporters',
 	'card.closesIn': 'Closes {when}',
@@ -407,7 +408,7 @@ export const en = {
 	'admin.updated': 'Updated.',
 	'admin.categoryInUse': 'This topic still has initiatives and can’t be deleted.',
 
-	'footer.tagline': 'An experiment in global democracy since 1998.',
+	'footer.tagline': 'An experiment in global democracy since 1999.',
 	'footer.platform': 'Platform',
 	'footer.about': 'About',
 	'footer.source': 'Source code',
@@ -481,6 +482,41 @@ export const en = {
 	'about.public.title': 'Votes for others: public',
 	'about.principles.title': 'Our principles',
 	'about.join': 'Join the experiment',
+	'principle.participation.title': 'Democratic participation',
+	'principle.participation.text':
+		'Everyone has the right to take part in the decisions that affect them and to vote – personally or through a freely chosen delegate.',
+	'footer.legal': 'Legal',
+	'legal.title': 'Legal notice',
+	'legal.tmg': 'Information according to § 5 TMG (Germany)',
+	'legal.rstv': 'Responsible for the content according to § 55 (2) RStV (Germany)',
+	'legal.address': 'Address',
+	'legal.contact': 'Contact',
+	'legal.email': 'Email',
+	'legal.phone': 'Phone',
+	'legal.web': 'Web',
+	'terms.title': 'Terms and conditions for the beta test of the World Parliament Experiment',
+	'terms.short': 'Terms and conditions',
+	'terms.lead':
+		'By participating in this website, you acknowledge that you have read, understood and accepted the following terms and conditions.',
+	'terms.1':
+		'In no event shall World Parliament Experiment e. V. and Democracy Without Borders e. V. or their suppliers be liable for any damages whatsoever arising out of the use of or inability to use the World Parliament Experiment.',
+	'terms.2': 'World Parliament Experiment e. V. can terminate the beta test at any time.',
+	'terms.3':
+		'You acknowledge and agree that by participating in the beta test or by using the beta software of the World Parliament Experiment, World Parliament Experiment e. V. and Democracy Without Borders e. V. may receive certain information about you, including personally identifiable information, and you hereby consent to the collection, use and disclosure of such information by World Parliament Experiment e. V. and Democracy Without Borders e. V.',
+	'terms.4': 'If you have questions, please write an email to:',
+	'terms.binding': 'Translations are provided for convenience; the English version of these terms is legally binding.',
+	'auth.terms': 'I accept the',
+	'about.rules.title': 'Basic rules',
+	'about.rules.lead':
+		'All participants together form the General Assembly, the highest decision-making body of the World Parliament Experiment. Its rules are not set in stone: in this liquid democracy, the participants decide how it works.',
+	'about.rules.propose':
+		'Every participant may propose initiatives on any subject – content, procedures, rules or persons – as long as they respect the fundamental principles of democracy set out above.',
+	'about.rules.change':
+		'Everything else can be changed by vote. Every rule of the platform – procedures, deadlines, support thresholds and even the majorities required for a decision – can be changed by an initiative that wins a majority.',
+	'about.rules.limits':
+		'What cannot be voted away are the fundamental principles themselves: human rights, everyone’s right to take part and vote, one person – one vote, subsidiarity, secularity, freedom of speech, the secrecy of personal ballots and the anonymity of delegations – and these basic rules.',
+	'about.rules.founding':
+		'Founding phase: until 100,000 active members have taken part in WPE votes for at least one month, the World Parliament Experiment e. V. decides what is necessary to run the experiment. After that, the association is expected to change its statute accordingly.',
 	'about.source': 'The platform is open source – review how votes are counted.',
 	'error.title': 'Something went wrong',
 	'error.notFoundTitle': 'Page not found',

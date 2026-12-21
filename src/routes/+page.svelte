@@ -20,7 +20,8 @@
 		{ icon: 'scale', key: 'equality', color: '#2c2a87' },
 		{ icon: 'sun', key: 'secularity', color: '#f39200' },
 		{ icon: 'megaphone', key: 'speech', color: '#e6007e' },
-		{ icon: 'heart', key: 'rights', color: '#0f8a5f' }
+		{ icon: 'heart', key: 'rights', color: '#0f8a5f' },
+		{ icon: 'vote', key: 'participation', color: '#951b81' }
 	];
 	const pk = (key: string, part: 'title' | 'text') => `principle.${key}.${part}` as MessageKey;
 </script>

@@ -15,6 +15,7 @@
 		{ id: 'secrecy', key: 'about.secrecy.title' },
 		{ id: 'eligibility', key: 'about.eligibility.title' },
 		{ id: 'principles', key: 'about.principles.title' },
+		{ id: 'rules', key: 'about.rules.title' },
 		{ id: 'credits', key: 'about.credits.title' }
 	] as const;
 
@@ -23,8 +24,10 @@
 		{ icon: 'scale', key: 'equality' },
 		{ icon: 'sun', key: 'secularity' },
 		{ icon: 'megaphone', key: 'speech' },
-		{ icon: 'heart', key: 'rights' }
+		{ icon: 'heart', key: 'rights' },
+		{ icon: 'vote', key: 'participation' }
 	];
+	const rules = ['about.rules.propose', 'about.rules.change', 'about.rules.limits'] as const;
 	const pk = (key: string, part: 'title' | 'text') => `principle.${key}.${part}` as MessageKey;
 </script>
 
@@ -116,6 +119,15 @@
 					</li>
 				{/each}
 			</ul>
+		</section>
+
+		<section id="rules">
+			<h2>{t('about.rules.title')}</h2>
+			<p>{t('about.rules.lead')}</p>
+			<ol class="rules">
+				{#each rules as key (key)}<li>{t(key)}</li>{/each}
+			</ol>
+			<p class="card small founding">{t('about.rules.founding')}</p>
 		</section>
 
 		<section id="credits">
@@ -253,6 +265,14 @@
 		display: flex;
 		gap: 0.8rem;
 		align-items: flex-start;
+	}
+	.rules {
+		display: grid;
+		gap: 0.6rem;
+	}
+	.founding {
+		border-inline-start: 3px solid var(--primary);
+		color: var(--ink-2);
 	}
 	.p-icon {
 		display: grid;

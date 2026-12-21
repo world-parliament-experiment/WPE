@@ -26,6 +26,7 @@ export const actions: Actions = {
 		const errors: Record<string, string> = {};
 		if (form.get('oneHuman') !== 'on') errors.oneHuman = 'confirm';
 		if (form.get('principles') !== 'on') errors.principles = 'confirm';
+		if (form.get('terms') !== 'on') errors.terms = 'confirm';
 		if (values.country && !(COUNTRY_CODES as readonly string[]).includes(values.country)) values.country = '';
 
 		if (!rateLimit(`register:${getClientAddress()}`, 5, 60 * 60_000)) {

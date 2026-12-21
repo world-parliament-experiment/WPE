@@ -89,7 +89,7 @@ export const zh: Record<MessageKey, string> = {
 	'principle.speech.title': '言论自由',
 	'principle.speech.text': '开放、相互尊重的辩论。审核针对的是滥用行为，绝不是观点。',
 	'principle.rights.title': '人权',
-	'principle.rights.text': '《世界人权宣言》是我们一切工作的基础。',
+	'principle.rights.text': '属于世界各地每一个人的普遍人权，是我们一切工作的基础。',
 
 	'card.supporters': '{count} / {needed} 位支持者',
 	'card.closesIn': '{when}结束',
@@ -402,7 +402,7 @@ export const zh: Record<MessageKey, string> = {
 	'admin.updated': '已更新。',
 	'admin.categoryInUse': '此议题下仍有倡议，无法删除。',
 
-	'footer.tagline': '自 1998 年起的一项全球民主实验。',
+	'footer.tagline': '自 1999 年起的一项全球民主实验。',
 	'footer.platform': '平台',
 	'footer.about': '关于',
 	'footer.source': '源代码',
@@ -472,6 +472,38 @@ export const zh: Record<MessageKey, string> = {
 	'about.public.title': '为他人投出的票：公开',
 	'about.principles.title': '我们的原则',
 	'about.join': '加入这项实验',
+	'principle.participation.title': '民主参与',
+	'principle.participation.text': '每个人都有权参与影响自身的决定并投票——亲自投票，或通过自由选择的代理人投票。',
+	'footer.legal': '法律信息',
+	'legal.title': '法律声明',
+	'legal.tmg': '依据德国《电信媒体法》（TMG）第 5 条提供的信息',
+	'legal.rstv': '依据德国《广播国家条约》（RStV）第 55 条第 2 款的内容负责人',
+	'legal.address': '地址',
+	'legal.contact': '联系方式',
+	'legal.email': '电子邮件',
+	'legal.phone': '电话',
+	'legal.web': '网站',
+	'terms.title': '世界议会实验公测条款与条件',
+	'terms.short': '条款与条件',
+	'terms.lead': '参与本网站即表示你确认已阅读、理解并接受以下条款与条件。',
+	'terms.1':
+		'在任何情况下，World Parliament Experiment e. V. 和 Democracy Without Borders e. V. 及其供应商均不对因使用或无法使用世界议会实验而产生的任何损害承担责任。',
+	'terms.2': 'World Parliament Experiment e. V. 可随时终止公测。',
+	'terms.3':
+		'你确认并同意，通过参与公测或使用世界议会实验的测试版软件，World Parliament Experiment e. V. 和 Democracy Without Borders e. V. 可能会获得有关你的某些信息，包括可识别个人身份的信息；你特此同意 World Parliament Experiment e. V. 和 Democracy Without Borders e. V. 收集、使用和披露此类信息。',
+	'terms.4': '如有疑问，请发送电子邮件至：',
+	'terms.binding': '译文仅供参考；本条款以英文版本为准，具有法律约束力。',
+	'auth.terms': '我接受',
+	'about.rules.title': '基本规则',
+	'about.rules.lead':
+		'全体参与者共同组成全体大会，这是世界议会实验的最高决策机构。它的规则并非一成不变：在这个流动民主中，由参与者自己决定它如何运作。',
+	'about.rules.propose': '每位参与者都可以就任何议题提出倡议——内容、程序、规则或人选——只要尊重上文所述的民主基本原则。',
+	'about.rules.change':
+		'其他一切都可以通过投票改变。平台的每一条规则——程序、期限、支持门槛，甚至做出决定所需的多数——都可以通过一项获得多数支持的倡议加以修改。',
+	'about.rules.limits':
+		'唯一不能通过投票废除的是基本原则本身：人权、每个人参与和投票的权利、一人一票、辅助性、世俗性、言论自由、个人投票的秘密性和委托的匿名性——以及这些基本规则。',
+	'about.rules.founding':
+		'创立阶段：在 100,000 名活跃成员参与世界议会实验投票满至少一个月之前，由 World Parliament Experiment e. V. 决定开展实验所需的事项。此后，该协会应相应修改其章程。',
 	'about.source': '本平台是开源的——你可以查看投票是如何计算的。',
 	'error.title': '出了点问题',
 	'error.notFoundTitle': '找不到页面',

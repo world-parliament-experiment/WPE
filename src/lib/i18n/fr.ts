@@ -97,7 +97,7 @@ export const fr: Record<MessageKey, string> = {
 	'principle.speech.text': 'Un débat ouvert et respectueux. La modération vise les abus, jamais les opinions.',
 	'principle.rights.title': 'Droits humains',
 	'principle.rights.text':
-		'La Déclaration universelle des droits de l’homme est le fondement de tout ce que nous faisons.',
+		'Les droits humains universels, qui appartiennent à chaque personne partout dans le monde, sont le fondement de tout ce que nous faisons.',
 
 	'card.supporters': '{count} soutiens sur {needed}',
 	'card.closesIn': 'Clôture {when}',
@@ -423,7 +423,7 @@ export const fr: Record<MessageKey, string> = {
 	'admin.updated': 'Mis à jour.',
 	'admin.categoryInUse': 'Ce thème contient encore des initiatives et ne peut pas être supprimé.',
 
-	'footer.tagline': 'Une expérience de démocratie mondiale depuis 1998.',
+	'footer.tagline': 'Une expérience de démocratie mondiale depuis 1999.',
 	'footer.platform': 'Plateforme',
 	'footer.about': 'À propos',
 	'footer.source': 'Code source',
@@ -502,6 +502,42 @@ export const fr: Record<MessageKey, string> = {
 	'about.public.title': 'Les votes pour autrui : publics',
 	'about.principles.title': 'Nos principes',
 	'about.join': 'Rejoindre l’expérience',
+	'principle.participation.title': 'Participation démocratique',
+	'principle.participation.text':
+		'Chacun a le droit de prendre part aux décisions qui le concernent et de voter – personnellement ou par l’intermédiaire d’un délégué librement choisi.',
+	'footer.legal': 'Informations légales',
+	'legal.title': 'Mentions légales',
+	'legal.tmg': 'Informations conformément au § 5 TMG (Allemagne)',
+	'legal.rstv': 'Responsable du contenu conformément au § 55, al. 2 RStV (Allemagne)',
+	'legal.address': 'Adresse',
+	'legal.contact': 'Contact',
+	'legal.email': 'E-mail',
+	'legal.phone': 'Téléphone',
+	'legal.web': 'Web',
+	'terms.title': 'Conditions générales du test bêta du World Parliament Experiment',
+	'terms.short': 'Conditions générales',
+	'terms.lead':
+		'En participant à ce site, vous reconnaissez avoir lu, compris et accepté les conditions générales suivantes.',
+	'terms.1':
+		'En aucun cas World Parliament Experiment e. V. et Democracy Without Borders e. V. ou leurs fournisseurs ne pourront être tenus responsables de dommages de quelque nature que ce soit résultant de l’utilisation ou de l’impossibilité d’utiliser le World Parliament Experiment.',
+	'terms.2': 'World Parliament Experiment e. V. peut mettre fin au test bêta à tout moment.',
+	'terms.3':
+		'Vous reconnaissez et acceptez qu’en participant au test bêta ou en utilisant le logiciel bêta du World Parliament Experiment, World Parliament Experiment e. V. et Democracy Without Borders e. V. peuvent recevoir certaines informations vous concernant, y compris des données personnelles, et vous consentez à la collecte, à l’utilisation et à la divulgation de ces informations par World Parliament Experiment e. V. et Democracy Without Borders e. V.',
+	'terms.4': 'Pour toute question, veuillez écrire à :',
+	'terms.binding':
+		'Les traductions sont fournies à titre indicatif ; seule la version anglaise de ces conditions fait foi.',
+	'auth.terms': 'J’accepte les',
+	'about.rules.title': 'Règles fondamentales',
+	'about.rules.lead':
+		'Ensemble, tous les participants forment l’Assemblée générale, l’organe de décision suprême du World Parliament Experiment. Ses règles ne sont pas gravées dans le marbre : dans cette démocratie liquide, ce sont les participants qui décident de son fonctionnement.',
+	'about.rules.propose':
+		'Chaque participant peut proposer des initiatives sur n’importe quel sujet – contenus, procédures, règles ou personnes –, à condition qu’elles respectent les principes fondamentaux de la démocratie énoncés ci-dessus.',
+	'about.rules.change':
+		'Tout le reste peut être modifié par un vote. Chaque règle de la plateforme – procédures, délais, seuils de soutien et même les majorités requises pour une décision – peut être modifiée par une initiative qui obtient la majorité.',
+	'about.rules.limits':
+		'Seuls les principes fondamentaux eux-mêmes ne peuvent être abolis par un vote : les droits humains, le droit de chacun de participer et de voter, une personne – une voix, la subsidiarité, la laïcité, la liberté d’expression, le secret des votes personnels et l’anonymat des délégations – ainsi que ces règles fondamentales.',
+	'about.rules.founding':
+		'Phase de fondation : jusqu’à ce que 100 000 membres actifs aient participé aux votes du WPE pendant au moins un mois, World Parliament Experiment e. V. décide de ce qui est nécessaire à la conduite de l’expérience. Ensuite, l’association est appelée à modifier ses statuts en conséquence.',
 	'about.source': 'La plateforme est open source – vérifiez comment les votes sont décomptés.',
 	'error.title': 'Une erreur s’est produite',
 	'error.notFoundTitle': 'Page introuvable',

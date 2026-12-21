@@ -112,9 +112,15 @@
 			</label>
 			<label class="check">
 				<input type="checkbox" name="principles" required aria-invalid={!!err('principles')} />
-				<span>{t('auth.principles')} <a href="/about" target="_blank">{t('home.principles.title')}</a></span>
+				<span>{t('auth.principles')} <a href="/about#principles" target="_blank">{t('home.principles.title')}</a></span>
 			</label>
-			{#if err('oneHuman') || err('principles')}<span class="error-text">{t('error.confirm')}</span>{/if}
+			<label class="check">
+				<input type="checkbox" name="terms" required aria-invalid={!!err('terms')} />
+				<span>{t('auth.terms')} <a href="/disclaimer" target="_blank">{t('terms.short')}</a></span>
+			</label>
+			{#if err('oneHuman') || err('principles') || err('terms')}<span class="error-text">
+					{t('error.confirm')}
+				</span>{/if}
 		</div>
 
 		<button class="btn primary block lg" disabled={busy}>{t('auth.register.submit')}</button>

@@ -93,7 +93,8 @@ export const es: Record<MessageKey, string> = {
 	'principle.speech.title': 'Libertad de expresión',
 	'principle.speech.text': 'Debate abierto y respetuoso. La moderación combate los abusos, nunca las opiniones.',
 	'principle.rights.title': 'Derechos humanos',
-	'principle.rights.text': 'La Declaración Universal de Derechos Humanos es la base de todo lo que hacemos.',
+	'principle.rights.text':
+		'Los derechos humanos universales, que pertenecen a cada persona en todo el mundo, son la base de todo lo que hacemos.',
 
 	'card.supporters': '{count} de {needed} apoyos',
 	'card.closesIn': 'Cierra {when}',
@@ -414,7 +415,7 @@ export const es: Record<MessageKey, string> = {
 	'admin.updated': 'Actualizado.',
 	'admin.categoryInUse': 'Este tema todavía tiene iniciativas y no se puede eliminar.',
 
-	'footer.tagline': 'Un experimento de democracia global desde 1998.',
+	'footer.tagline': 'Un experimento de democracia global desde 1999.',
 	'footer.platform': 'Plataforma',
 	'footer.about': 'Acerca de',
 	'footer.source': 'Código fuente',
@@ -488,6 +489,42 @@ export const es: Record<MessageKey, string> = {
 	'about.public.title': 'Votos por otras personas: públicos',
 	'about.principles.title': 'Nuestros principios',
 	'about.join': 'Únete al experimento',
+	'principle.participation.title': 'Participación democrática',
+	'principle.participation.text':
+		'Toda persona tiene derecho a participar en las decisiones que la afectan y a votar, personalmente o a través de una persona delegada elegida libremente.',
+	'footer.legal': 'Legal',
+	'legal.title': 'Aviso legal',
+	'legal.tmg': 'Información conforme al § 5 TMG (Alemania)',
+	'legal.rstv': 'Responsable del contenido conforme al § 55, apdo. 2 RStV (Alemania)',
+	'legal.address': 'Dirección',
+	'legal.contact': 'Contacto',
+	'legal.email': 'Correo electrónico',
+	'legal.phone': 'Teléfono',
+	'legal.web': 'Web',
+	'terms.title': 'Términos y condiciones de la prueba beta del World Parliament Experiment',
+	'terms.short': 'Términos y condiciones',
+	'terms.lead':
+		'Al participar en este sitio web, reconoces que has leído, comprendido y aceptado los siguientes términos y condiciones.',
+	'terms.1':
+		'En ningún caso World Parliament Experiment e. V. y Democracy Without Borders e. V. o sus proveedores serán responsables de daños de ningún tipo derivados del uso o de la imposibilidad de uso del World Parliament Experiment.',
+	'terms.2': 'World Parliament Experiment e. V. puede finalizar la prueba beta en cualquier momento.',
+	'terms.3':
+		'Reconoces y aceptas que, al participar en la prueba beta o al utilizar el software beta del World Parliament Experiment, World Parliament Experiment e. V. y Democracy Without Borders e. V. pueden recibir determinada información sobre ti, incluidos datos de identificación personal, y consientes la recopilación, el uso y la divulgación de dicha información por parte de World Parliament Experiment e. V. y Democracy Without Borders e. V.',
+	'terms.4': 'Si tienes preguntas, escribe un correo electrónico a:',
+	'terms.binding':
+		'Las traducciones se ofrecen a título informativo; la versión inglesa de estos términos es la jurídicamente vinculante.',
+	'auth.terms': 'Acepto los',
+	'about.rules.title': 'Reglas básicas',
+	'about.rules.lead':
+		'Todas las personas participantes forman juntas la Asamblea General, el máximo órgano de decisión del World Parliament Experiment. Sus reglas no están escritas en piedra: en esta democracia líquida, son las personas participantes quienes deciden cómo funciona.',
+	'about.rules.propose':
+		'Toda persona participante puede proponer iniciativas sobre cualquier tema – contenidos, procedimientos, reglas o personas – siempre que respeten los principios fundamentales de la democracia expuestos arriba.',
+	'about.rules.change':
+		'Todo lo demás puede cambiarse mediante votación. Cualquier regla de la plataforma – procedimientos, plazos, umbrales de apoyo e incluso las mayorías necesarias para una decisión – puede modificarse con una iniciativa que obtenga la mayoría.',
+	'about.rules.limits':
+		'Lo único que no puede derogarse por votación son los propios principios fundamentales: los derechos humanos, el derecho de todas las personas a participar y votar, una persona – un voto, la subsidiariedad, la laicidad, la libertad de expresión, el secreto del voto personal y el anonimato de las delegaciones – y estas reglas básicas.',
+	'about.rules.founding':
+		'Fase fundacional: hasta que 100.000 miembros activos hayan participado en votaciones del WPE durante al menos un mes, World Parliament Experiment e. V. decide lo que sea necesario para llevar a cabo el experimento. Después, se espera que la asociación modifique sus estatutos en consecuencia.',
 	'about.source': 'La plataforma es de código abierto: comprueba cómo se cuentan los votos.',
 	'error.title': 'Algo salió mal',
 	'error.notFoundTitle': 'Página no encontrada',

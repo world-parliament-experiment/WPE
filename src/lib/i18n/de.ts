@@ -91,7 +91,8 @@ export const de: Record<MessageKey, string> = {
 	'principle.speech.text':
 		'Offene, respektvolle Debatte. Moderation richtet sich gegen Missbrauch, nie gegen Meinungen.',
 	'principle.rights.title': 'Menschenrechte',
-	'principle.rights.text': 'Die Allgemeine Erklärung der Menschenrechte ist die Grundlage unserer Arbeit.',
+	'principle.rights.text':
+		'Die universellen Menschenrechte, die jedem Menschen überall zustehen, sind die Grundlage unserer Arbeit.',
 
 	'card.supporters': '{count} von {needed} Unterstützer:innen',
 	'card.closesIn': 'Endet {when}',
@@ -412,7 +413,7 @@ export const de: Record<MessageKey, string> = {
 	'admin.updated': 'Aktualisiert.',
 	'admin.categoryInUse': 'Dieses Thema enthält noch Initiativen und kann nicht gelöscht werden.',
 
-	'footer.tagline': 'Ein Experiment globaler Demokratie seit 1998.',
+	'footer.tagline': 'Ein Experiment globaler Demokratie seit 1999.',
 	'footer.platform': 'Plattform',
 	'footer.about': 'Über uns',
 	'footer.source': 'Quellcode',
@@ -489,6 +490,42 @@ export const de: Record<MessageKey, string> = {
 	'about.public.title': 'Stimmen für andere: öffentlich',
 	'about.principles.title': 'Unsere Prinzipien',
 	'about.join': 'Mach mit',
+	'principle.participation.title': 'Demokratische Teilhabe',
+	'principle.participation.text':
+		'Alle haben das Recht, an den Entscheidungen mitzuwirken, die sie betreffen, und abzustimmen – selbst oder über eine frei gewählte Vertrauensperson.',
+	'footer.legal': 'Rechtliches',
+	'legal.title': 'Impressum',
+	'legal.tmg': 'Angaben gemäß § 5 TMG',
+	'legal.rstv': 'Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV',
+	'legal.address': 'Anschrift',
+	'legal.contact': 'Kontakt',
+	'legal.email': 'E-Mail',
+	'legal.phone': 'Telefon',
+	'legal.web': 'Web',
+	'terms.title': 'Nutzungsbedingungen für den Betatest des World Parliament Experiment',
+	'terms.short': 'Nutzungsbedingungen',
+	'terms.lead':
+		'Mit der Teilnahme an dieser Website bestätigst du, dass du die folgenden Nutzungsbedingungen gelesen und verstanden hast und sie akzeptierst.',
+	'terms.1':
+		'Der World Parliament Experiment e. V. und Democracy Without Borders e. V. sowie deren Zulieferer haften in keinem Fall für Schäden jeglicher Art, die aus der Nutzung oder der Unmöglichkeit der Nutzung des World Parliament Experiment entstehen.',
+	'terms.2': 'Der World Parliament Experiment e. V. kann den Betatest jederzeit beenden.',
+	'terms.3':
+		'Du nimmst zur Kenntnis und erklärst dich damit einverstanden, dass der World Parliament Experiment e. V. und Democracy Without Borders e. V. durch deine Teilnahme am Betatest bzw. die Nutzung der Beta-Software des World Parliament Experiment bestimmte Informationen über dich erhalten können, einschließlich personenbezogener Daten, und willigst in deren Erhebung, Nutzung und Weitergabe durch den World Parliament Experiment e. V. und Democracy Without Borders e. V. ein.',
+	'terms.4': 'Bei Fragen schreib bitte eine E-Mail an:',
+	'terms.binding':
+		'Übersetzungen dienen nur der Information; rechtlich verbindlich ist die englische Fassung dieser Bedingungen.',
+	'auth.terms': 'Ich akzeptiere die',
+	'about.rules.title': 'Grundregeln',
+	'about.rules.lead':
+		'Alle Teilnehmenden bilden gemeinsam die Generalversammlung, das höchste Entscheidungsgremium des World Parliament Experiment. Ihre Regeln sind nicht in Stein gemeißelt: In dieser Liquid Democracy entscheiden die Teilnehmenden selbst, wie sie funktioniert.',
+	'about.rules.propose':
+		'Alle Teilnehmenden können Initiativen zu jedem Thema einbringen – zu Inhalten, Verfahren, Regeln oder Personen –, solange diese die oben genannten Grundprinzipien der Demokratie achten.',
+	'about.rules.change':
+		'Alles andere kann per Abstimmung geändert werden. Jede Regel der Plattform – Verfahren, Fristen, Unterstützungsquoren und sogar die für eine Entscheidung nötigen Mehrheiten – kann durch eine Initiative geändert werden, die eine Mehrheit findet.',
+	'about.rules.limits':
+		'Nicht abstimmbar sind nur die Grundprinzipien selbst: die Menschenrechte, das Recht aller auf Teilhabe und Stimmabgabe, eine Person – eine Stimme, Subsidiarität, Säkularität, Meinungsfreiheit, das Wahlgeheimnis persönlicher Stimmen und die Anonymität von Delegationen – sowie diese Grundregeln.',
+	'about.rules.founding':
+		'Gründungsphase: Bis 100.000 aktive Mitglieder mindestens einen Monat lang an WPE-Abstimmungen teilgenommen haben, entscheidet der World Parliament Experiment e. V., was für die Durchführung des Experiments notwendig ist. Danach soll der Verein seine Satzung entsprechend ändern.',
 	'about.source': 'Die Plattform ist Open Source – prüfe selbst, wie Stimmen gezählt werden.',
 	'error.title': 'Etwas ist schiefgelaufen',
 	'error.notFoundTitle': 'Seite nicht gefunden',

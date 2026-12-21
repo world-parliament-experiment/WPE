@@ -31,7 +31,12 @@
 		</nav>
 	</div>
 	<div class="container legal xsmall muted">
-		<span>© 1998–{year} World Parliament Experiment · {t('footer.license')}</span>
+		<span>© 1999–{year} World Parliament Experiment e. V. · {t('footer.license')}</span>
+		<nav class="legal-links" aria-label={t('footer.legal')}>
+			<a href="/legal">{t('legal.title')}</a>
+			<a href="/disclaimer">{t('terms.short')}</a>
+			<a href="/about#rules">{t('about.rules.title')}</a>
+		</nav>
 		<span>{t('footer.credits')}</span>
 	</div>
 </footer>
@@ -81,6 +86,15 @@
 		gap: 0.5rem 1.5rem;
 		padding-block: 1.25rem 2rem;
 		border-top: 1px solid var(--line);
+	}
+	.legal-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 1rem;
+	}
+	.legal-links a {
+		font-size: inherit;
+		color: inherit;
 	}
 	@media (max-width: 720px) {
 		.grid-footer {
