@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin
+Disallow: /settings
+Disallow: /dashboard
+Disallow: /api/
+Disallow: /locale

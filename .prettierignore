@@ -1,0 +1,10 @@
+build
+.svelte-kit
+node_modules
+data
+drizzle/meta
+vendor
+var
+python
+package-lock.json
+static
