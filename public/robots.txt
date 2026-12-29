@@ -3,3 +3,5 @@
 
 User-agent: *
 Disallow:
+
+Sitemap: https://world-parliament.org/sitemap.xml
