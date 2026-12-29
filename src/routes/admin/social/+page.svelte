@@ -12,6 +12,7 @@
 
 	const li = $derived(data.status.linkedin);
 	const fb = $derived(data.status.facebook);
+	const dc = $derived(data.discord);
 	const counts = $derived({
 		pending: data.status.counts.pending ?? 0,
 		sent: data.status.counts.sent ?? 0,
@@ -104,6 +105,33 @@
 					</button>
 				</form>
 			</div>
+		{/if}
+	</section>
+
+	<section class="card" aria-labelledby="dc-h">
+		<h2 class="h4" id="dc-h">Discord</h2>
+		{#if !dc.login && !dc.bot}
+			<p class="muted">{t('admin.social.notConfigured')} (DISCORD_CLIENT_ID, DISCORD_BOT_TOKEN …)</p>
+		{:else}
+			<dl class="facts small">
+				<dt>{t('admin.discord.login')}</dt>
+				<dd class={{ warn: !dc.login }}>{dc.login ? t('admin.discord.on') : t('admin.discord.off')}</dd>
+				<dt>{t('admin.discord.forum')}</dt>
+				<dd class={{ warn: !dc.forum }}>
+					{dc.forum ? t('admin.discord.posts', { count: dc.posts }) : t('admin.discord.off')}
+				</dd>
+				<dt>{t('admin.discord.roles')}</dt>
+				<dd class={{ warn: !dc.roles || dc.failingAccounts > 0 }}>
+					{dc.roles ? t('admin.discord.linked', { count: dc.linked }) : t('admin.discord.off')}
+					{#if dc.failingAccounts}· {t('admin.discord.failing', { count: dc.failingAccounts })}{/if}
+				</dd>
+			</dl>
+			{#each dc.failures as f (f.id)}
+				<p class="error-text xsmall"><a href="/initiatives/{f.slug}">{f.title}</a>: {f.error}</p>
+			{/each}
+			{#if dc.login}
+				<p class="xsmall muted hint">{t('admin.social.redirectHint')} <code>{data.discordCallbackUrl}</code></p>
+			{/if}
 		{/if}
 	</section>
 </div>

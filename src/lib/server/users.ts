@@ -1,12 +1,13 @@
 import { and, count, desc, eq, ilike, ne, or, sql } from 'drizzle-orm';
 import { eligibleUserWhere } from './auth.js';
-import { hashPassword, randomToken, verifyPassword } from './crypto.js';
+import { hashPassword, hasPassword, NO_PASSWORD, randomToken, verifyPassword } from './crypto.js';
 import { db } from './db/index.js';
 import {
 	auditLog,
 	categories,
 	categorySubscriptions,
 	delegations,
+	discordAccounts,
 	follows,
 	initiatives,
 	phoneVerifications,
@@ -16,6 +17,7 @@ import {
 	users,
 	votings
 } from './db/schema.js';
+import { removeDiscordRoles } from './integrations/discord.js';
 import { subscribeCountry, subscribeDefaults } from './subscriptions.js';
 
 export const USERNAME_RE = /^[a-zA-Z0-9_.-]{3,32}$/;
@@ -29,17 +31,19 @@ export async function registerUser(
 		username: string;
 		displayName: string;
 		email: string;
-		password: string;
+		/** null: account without password (signed up with Discord); a password can be set later. */
+		password: string | null;
 		country?: string | null;
 		locale?: string;
 	},
-	{ validateOnly = false } = {}
+	/** `emailVerified`: Discord confirmed the address. Voting still needs the phone check (`isVerified`). */
+	{ validateOnly = false, emailVerified = false } = {}
 ) {
 	const errors: FieldErrors = {};
 	if (!USERNAME_RE.test(input.username)) errors.username = 'invalid_username';
 	if (input.displayName.trim().length < 2 || input.displayName.length > 60) errors.displayName = 'invalid_name';
 	if (!EMAIL_RE.test(input.email)) errors.email = 'invalid_email';
-	if (input.password.length < MIN_PASSWORD) errors.password = 'password_too_short';
+	if (input.password !== null && input.password.length < MIN_PASSWORD) errors.password = 'password_too_short';
 	if (Object.keys(errors).length) return { errors };
 
 	const [clash] = await db
@@ -54,7 +58,7 @@ export async function registerUser(
 
 	if (validateOnly) return { errors };
 
-	const passwordHash = await hashPassword(input.password);
+	const passwordHash = input.password === null ? NO_PASSWORD : await hashPassword(input.password);
 	const user = await db.transaction(async (tx) => {
 		const [user] = await tx
 			.insert(users)
@@ -63,6 +67,7 @@ export async function registerUser(
 				displayName: input.displayName.trim(),
 				email: input.email.trim(),
 				passwordHash,
+				emailVerifiedAt: emailVerified ? new Date() : null,
 				country: input.country || null,
 				locale: input.locale ?? 'en'
 			})
@@ -194,9 +199,15 @@ export async function updateProfile(userId: number, input: ProfileInput) {
 	if (input.country !== before?.country) await subscribeCountry(userId, input.country);
 }
 
+export async function userHasPassword(userId: number) {
+	const [row] = await db.select({ hash: users.passwordHash }).from(users).where(eq(users.id, userId));
+	return !!row && hasPassword(row.hash);
+}
+
 export async function changePassword(userId: number, current: string, next: string) {
 	const [row] = await db.select({ hash: users.passwordHash }).from(users).where(eq(users.id, userId));
-	if (!row || !(await verifyPassword(current, row.hash))) return 'wrong_password' as const;
+	// Accounts created with Discord have no password yet, so there is nothing to confirm.
+	if (!row || (hasPassword(row.hash) && !(await verifyPassword(current, row.hash)))) return 'wrong_password' as const;
 	if (next.length < MIN_PASSWORD) return 'password_too_short' as const;
 	await db
 		.update(users)
@@ -211,7 +222,13 @@ export async function changePassword(userId: number, current: string, next: stri
  * Public delegate records of past ballots remain, as they are part of the public record of those votes.
  */
 export async function deleteAccount(userId: number) {
+	const [discord] = await db
+		.select({ discordId: discordAccounts.discordId })
+		.from(discordAccounts)
+		.where(eq(discordAccounts.userId, userId));
+	if (discord) await removeDiscordRoles(discord.discordId);
 	await db.transaction(async (tx) => {
+		await tx.delete(discordAccounts).where(eq(discordAccounts.userId, userId));
 		await tx.delete(delegations).where(or(eq(delegations.delegatorId, userId), eq(delegations.delegateId, userId)));
 		await tx.delete(follows).where(eq(follows.userId, userId));
 		await tx.delete(categorySubscriptions).where(eq(categorySubscriptions.userId, userId));

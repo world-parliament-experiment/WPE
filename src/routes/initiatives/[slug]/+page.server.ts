@@ -2,11 +2,13 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 import { hasRole, isVerified } from '#lib/server/auth.js';
 import { addComment, deleteOwnComment, listComments, reportComment, setCommentState } from '#lib/server/comments.js';
+import { config } from '#lib/server/config.js';
 import { db } from '#lib/server/db/index.js';
 import { auditLog, delegations, initiatives } from '#lib/server/db/schema.js';
 import { setFlash } from '#lib/server/flash.js';
 import { int, requireRole, requireUser, str } from '#lib/server/forms.js';
 import { ContentRejected, countView, getInitiative, isFollowing, toggleFollow } from '#lib/server/initiatives.js';
+import { discordThreadUrl } from '#lib/server/integrations/discord.js';
 import { topDelegates } from '#lib/server/users.js';
 import { isChoice } from '#lib/server/voting/engine.js';
 import {
@@ -40,10 +42,11 @@ export const load: PageServerLoad = async ({ params, locals, request }) => {
 
 	if (!/bot|crawl|spider/i.test(request.headers.get('user-agent') ?? '')) void countView(initiative.id);
 
-	const [comments, records, me] = await Promise.all([
+	const [comments, records, me, discordUrl] = await Promise.all([
 		listComments(initiative.id, { includeHidden: moderator }),
 		Promise.all(closed.map(async (v) => [v.kind, await publicRecord(v.id)] as const)),
-		user ? personal(user.id, initiative.id, initiative.categoryId, active?.id ?? null) : null
+		user ? personal(user.id, initiative.id, initiative.categoryId, active?.id ?? null) : null,
+		discordThreadUrl(initiative.id)
 	]);
 
 	return {
@@ -70,7 +73,8 @@ export const load: PageServerLoad = async ({ params, locals, request }) => {
 		>,
 		comments,
 		me,
-		moderator
+		moderator,
+		discord: discordUrl ? { url: discordUrl, inviteUrl: config.discord.inviteUrl } : null
 	};
 };
 

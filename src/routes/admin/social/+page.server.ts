@@ -4,6 +4,7 @@ import { config } from '#lib/server/config.js';
 import { randomToken } from '#lib/server/crypto.js';
 import { setFlash } from '#lib/server/flash.js';
 import { requireRole } from '#lib/server/forms.js';
+import { discordCallbackUrl, discordStatus } from '#lib/server/integrations/discord.js';
 import { checkFacebookToken } from '#lib/server/integrations/facebook.js';
 import {
 	LINKEDIN_STATE_COOKIE,
@@ -16,7 +17,8 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
 	requireRole(event, 'superadmin');
-	return { status: await socialStatus(), callbackUrl: linkedInCallbackUrl() };
+	const [status, discord] = await Promise.all([socialStatus(), discordStatus()]);
+	return { status, callbackUrl: linkedInCallbackUrl(), discord, discordCallbackUrl: discordCallbackUrl() };
 };
 
 export const actions: Actions = {

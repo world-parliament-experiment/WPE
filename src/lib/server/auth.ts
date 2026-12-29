@@ -35,7 +35,10 @@ const sessionUserColumns = {
 	locale: users.locale
 };
 
-/** Eligible voter: confirmed e-mail and – unless PHONE_VERIFICATION=off – a verified mobile number. */
+/**
+ * Eligible voter: confirmed e-mail and – unless PHONE_VERIFICATION=off – a verified mobile number.
+ * This applies to every account: signing in with Discord can confirm the e-mail, never the phone check.
+ */
 export const isVerified = (user: Pick<User, 'emailVerifiedAt' | 'phoneVerifiedAt'>) =>
 	!!user.emailVerifiedAt && (!config.phone.required || !!user.phoneVerifiedAt);
 

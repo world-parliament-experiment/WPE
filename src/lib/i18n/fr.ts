@@ -667,5 +667,43 @@ export const fr: Record<MessageKey, string> = {
 	'topics.subscriptions':
 		'Vous êtes abonné à {count, plural, one {# thème} many {# de thèmes} other {# thèmes}}. Vos listes d’initiatives n’affichent que ces thèmes.',
 	'feed.subscribedOnly': 'Initiatives de vos thèmes abonnés.',
-	'feed.manage': 'Gérer les thèmes'
+	'feed.manage': 'Gérer les thèmes',
+	'auth.or': 'ou',
+	'auth.discord.continue': 'Continuer avec Discord',
+	'auth.discord.cancelled': 'La connexion avec Discord a été annulée.',
+	'auth.discord.failed': 'La connexion avec Discord n’a pas abouti. Veuillez réessayer.',
+	'auth.discord.emailExists':
+		'Un compte existe déjà avec cette adresse e-mail. Connectez-vous avec votre mot de passe, puis associez Discord dans vos paramètres.',
+	'auth.discord.as': 'Vous vous inscrivez avec le compte Discord {name}.',
+	'auth.discord.phoneNote':
+		'Pour voter, vous devez aussi vérifier votre numéro de mobile par SMS, comme tous les membres.',
+	'auth.discord.useEmail': 'S’inscrire plutôt avec un e-mail et un mot de passe',
+	'auth.discord.done': 'Bienvenue ! Votre compte est prêt et associé à Discord.',
+	'settings.noPassword':
+		'Votre compte n’a pas encore de mot de passe. Définissez-en un pour pouvoir aussi vous connecter avec votre nom d’utilisateur ou votre e-mail.',
+	'settings.discord.lead':
+		'Connectez-vous avec Discord et discutez de chaque proposition dans son propre fil sur le serveur du World Parliament Experiment.',
+	'settings.discord.connect': 'Associer Discord',
+	'settings.discord.connected': 'Associé en tant que {name}',
+	'settings.discord.disconnect': 'Dissocier',
+	'settings.discord.open': 'Ouvrir le serveur Discord du WPE',
+	'settings.discord.linked': 'Discord est maintenant associé à votre compte.',
+	'settings.discord.unlinked': 'Discord a été dissocié.',
+	'settings.discord.taken': 'Ce compte Discord est déjà associé à un autre compte.',
+	'settings.discord.otherLinked': 'Votre compte est associé à un autre compte Discord. Dissociez-le d’abord.',
+	'settings.discord.needPassword': 'Définissez d’abord un mot de passe, sinon vous ne pourriez plus vous connecter.',
+	'initiative.discord.title': 'Discuter sur Discord',
+	'initiative.discord.lead':
+		'Cette proposition a son propre fil sur le serveur Discord du World Parliament Experiment.',
+	'initiative.discord.open': 'Ouvrir la discussion',
+	'initiative.discord.join': 'Pas encore sur le serveur ? Rejoignez-le ici',
+	'admin.discord.login': 'Connexion avec Discord',
+	'admin.discord.forum': 'Publications du forum',
+	'admin.discord.roles': 'Rôles des membres',
+	'admin.discord.on': 'Activé',
+	'admin.discord.off': 'Désactivé',
+	'admin.discord.posts': '{count, plural, one {# publication} many {# de publications} other {# publications}}',
+	'admin.discord.linked':
+		'{count, plural, one {# compte associé} many {# de comptes associés} other {# comptes associés}}',
+	'admin.discord.failing': '{count, plural, one {# en erreur} many {# en erreur} other {# en erreur}}'
 };

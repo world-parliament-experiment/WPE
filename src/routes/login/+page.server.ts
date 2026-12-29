@@ -1,12 +1,13 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { authenticate, cookieOptions, createSession, SESSION_COOKIE } from '#lib/server/auth.js';
 import { safeNext, str } from '#lib/server/forms.js';
+import { discordLoginEnabled } from '#lib/server/integrations/discord.js';
 import { rateLimit } from '#lib/server/ratelimit.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals, url }) => {
 	if (locals.user) redirect(303, safeNext(url.searchParams.get('next')));
-	return { next: url.searchParams.get('next') ?? '' };
+	return { next: url.searchParams.get('next') ?? '', discordLogin: discordLoginEnabled() };
 };
 
 export const actions: Actions = {

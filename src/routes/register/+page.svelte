@@ -2,6 +2,7 @@
 	import { busySubmit, enhanced } from '#lib/forms.js';
 	import AuthShell from '#lib/components/AuthShell.svelte';
 	import Callout from '#lib/components/Callout.svelte';
+	import DiscordButton from '#lib/components/DiscordButton.svelte';
 	import { COUNTRY_CODES } from '#lib/countries.js';
 	import { flag, useI18n, type MessageKey } from '#lib/i18n/index.js';
 
@@ -24,9 +25,22 @@
 <svelte:head><title>{t('nav.register')} · {t('meta.title')}</title></svelte:head>
 
 <AuthShell title={t('auth.register.title')} lead={t('auth.register.lead')}>
+	{#if !data.discord && data.discordLogin}
+		<DiscordButton href="/auth/discord" />
+		<p class="or-divider"><span>{t('auth.or')}</span></p>
+	{/if}
 	<form method="POST" novalidate {@attach enhanced(busySubmit((b) => (busy = b)))}>
 		{#if form?.rateLimited}
 			<div class="gap"><Callout type="error">{t('auth.rateLimited')}</Callout></div>
+		{/if}
+		{#if data.discord}
+			<input type="hidden" name="discord" value="1" />
+			<div class="gap">
+				<Callout type="info">
+					{t('auth.discord.as', { name: data.discord.name })}
+					{t('auth.discord.phoneNote')}
+				</Callout>
+			</div>
 		{/if}
 
 		<div class="field">
@@ -37,7 +51,7 @@
 				autocomplete="name"
 				required
 				maxlength="60"
-				value={form?.values?.displayName ?? ''}
+				value={form?.values?.displayName ?? data.discord?.name ?? ''}
 				aria-invalid={!!err('displayName')}
 				aria-describedby="displayName-hint"
 			/>
@@ -55,7 +69,7 @@
 				spellcheck="false"
 				required
 				pattern="[a-zA-Z0-9_.\-]{'{3,32}'}"
-				value={form?.values?.username ?? ''}
+				value={form?.values?.username ?? data.discord?.username ?? ''}
 				aria-invalid={!!err('username')}
 				aria-describedby="username-hint"
 			/>
@@ -71,7 +85,7 @@
 				type="email"
 				autocomplete="email"
 				required
-				value={form?.values?.email ?? ''}
+				value={form?.values?.email ?? data.discord?.email ?? ''}
 				aria-invalid={!!err('email')}
 				aria-describedby="email-hint"
 			/>
@@ -79,21 +93,21 @@
 			<span class="hint" id="email-hint">{t('auth.emailHint')}</span>
 		</div>
 
-		<div class="field">
-			<label for="password">{t('auth.password')}</label>
-			<input
-				id="password"
-				name="password"
-				type="password"
-				autocomplete="new-password"
-				required
-				minlength="10"
-				aria-invalid={!!err('password')}
-				aria-describedby="password-hint"
-			/>
-			{#if err('password')}<span class="error-text">{err('password')}</span>{/if}
-			<span class="hint" id="password-hint">{t('auth.passwordHint')}</span>
-		</div>
+		{#if !data.discord}<div class="field">
+				<label for="password">{t('auth.password')}</label>
+				<input
+					id="password"
+					name="password"
+					type="password"
+					autocomplete="new-password"
+					required
+					minlength="10"
+					aria-invalid={!!err('password')}
+					aria-describedby="password-hint"
+				/>
+				{#if err('password')}<span class="error-text">{err('password')}</span>{/if}
+				<span class="hint" id="password-hint">{t('auth.passwordHint')}</span>
+			</div>{/if}
 
 		<div class="field">
 			<label for="country">{t('auth.country')}</label>
@@ -128,7 +142,11 @@
 	</form>
 
 	{#snippet footer()}
-		{t('auth.register.haveAccount')} <a href="/login">{t('nav.login')}</a>
+		{#if data.discord}
+			<a href="/auth/discord/cancel">{t('auth.discord.useEmail')}</a>
+		{:else}
+			{t('auth.register.haveAccount')} <a href="/login">{t('nav.login')}</a>
+		{/if}
 	{/snippet}
 </AuthShell>
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Callout from '#lib/components/Callout.svelte';
+	import DiscordButton from '#lib/components/DiscordButton.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { busySubmit, enhanced } from '#lib/forms.js';
 	import { COUNTRY_CODES } from '#lib/countries.js';
@@ -17,7 +18,7 @@
 			a.name.localeCompare(b.name, i18n().locale)
 		)
 	);
-	const formError = (section: 'profile' | 'password' | 'delete') => {
+	const formError = (section: 'profile' | 'password' | 'discord' | 'delete') => {
 		const value = form?.[section] as { error?: string } | undefined;
 		return value?.error ? t(value.error as MessageKey) : '';
 	};
@@ -90,11 +91,14 @@
 			<form method="POST" action="?/password" {@attach enhanced(submit)}>
 				{#if formError('password')}<div class="gap"><Callout type="error">{formError('password')}</Callout></div>{/if}
 				<input type="text" name="username" autocomplete="username" value={data.user?.username} hidden />
+				{#if !data.hasPassword}<p class="small">{t('settings.noPassword')}</p>{/if}
 				<div class="grid grid-2">
-					<div class="field">
-						<label for="current">{t('settings.currentPassword')}</label>
-						<input id="current" name="current" type="password" autocomplete="current-password" required />
-					</div>
+					{#if data.hasPassword}
+						<div class="field">
+							<label for="current">{t('settings.currentPassword')}</label>
+							<input id="current" name="current" type="password" autocomplete="current-password" required />
+						</div>
+					{/if}
 					<div class="field">
 						<label for="next">{t('settings.newPassword')}</label>
 						<input
@@ -112,6 +116,30 @@
 				<button class="btn" disabled={busy}>{t('settings.password')}</button>
 			</form>
 		</section>
+
+		{#if data.discord.enabled || data.discord.username}
+			<section class="card" aria-labelledby="discord-h">
+				<h2 class="h4" id="discord-h"><Icon name="message" size={18} /> Discord</h2>
+				{#if formError('discord')}<div class="gap"><Callout type="error">{formError('discord')}</Callout></div>{/if}
+				<p class="small">{t('settings.discord.lead')}</p>
+				{#if data.discord.username}
+					<form method="POST" action="?/discordUnlink" class="row discord-row" {@attach enhanced(submit)}>
+						<span>{t('settings.discord.connected', { name: data.discord.username })}</span>
+						<button class="btn sm" disabled={busy}>{t('settings.discord.disconnect')}</button>
+					</form>
+					{#if data.discord.inviteUrl}
+						<p class="small">
+							<a href={data.discord.inviteUrl} target="_blank" rel="noopener">{t('settings.discord.open')}</a>
+						</p>
+					{/if}
+				{:else}
+					<div class="discord-connect">
+						<DiscordButton href="/auth/discord?link=1" label={t('settings.discord.connect')} />
+					</div>
+				{/if}
+				<p class="xsmall muted">{t('auth.discord.phoneNote')}</p>
+			</section>
+		{/if}
 
 		<section class="card danger-zone" aria-labelledby="delete-h">
 			<h2 class="h4" id="delete-h"><Icon name="trash" size={18} /> {t('settings.danger')}</h2>
@@ -146,6 +174,16 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
+	}
+	.discord-row {
+		gap: 0.75rem;
+		flex-wrap: wrap;
+		align-items: center;
+		margin-bottom: 0.75rem;
+	}
+	.discord-connect {
+		max-width: 22rem;
+		margin-bottom: 0.75rem;
 	}
 	.danger-zone {
 		border-color: color-mix(in srgb, var(--no) 35%, var(--line));

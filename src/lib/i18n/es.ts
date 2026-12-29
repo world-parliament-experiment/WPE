@@ -653,5 +653,41 @@ export const es: Record<MessageKey, string> = {
 	'topics.subscriptions':
 		'Estás suscrito a {count, plural, one {# tema} other {# temas}}. Tus listas de iniciativas solo muestran estos temas.',
 	'feed.subscribedOnly': 'Se muestran iniciativas de tus temas suscritos.',
-	'feed.manage': 'Gestionar temas'
+	'feed.manage': 'Gestionar temas',
+	'auth.or': 'o',
+	'auth.discord.continue': 'Continuar con Discord',
+	'auth.discord.cancelled': 'Se canceló el inicio de sesión con Discord.',
+	'auth.discord.failed': 'No se pudo iniciar sesión con Discord. Inténtalo de nuevo.',
+	'auth.discord.emailExists':
+		'Ya existe una cuenta con este correo electrónico. Inicia sesión con tu contraseña y luego conecta Discord en tu configuración.',
+	'auth.discord.as': 'Te estás registrando con la cuenta de Discord {name}.',
+	'auth.discord.phoneNote': 'Para votar también debes verificar tu número de móvil por SMS, como todos los miembros.',
+	'auth.discord.useEmail': 'Registrarme con correo y contraseña en su lugar',
+	'auth.discord.done': '¡Te damos la bienvenida! Tu cuenta está lista y conectada a Discord.',
+	'settings.noPassword':
+		'Tu cuenta aún no tiene contraseña. Crea una para poder iniciar sesión también con tu nombre de usuario o correo.',
+	'settings.discord.lead':
+		'Inicia sesión con Discord y debate cada propuesta en su propio hilo en el servidor del World Parliament Experiment.',
+	'settings.discord.connect': 'Conectar Discord',
+	'settings.discord.connected': 'Conectado como {name}',
+	'settings.discord.disconnect': 'Desconectar',
+	'settings.discord.open': 'Abrir el servidor de Discord del WPE',
+	'settings.discord.linked': 'Discord ya está conectado a tu cuenta.',
+	'settings.discord.unlinked': 'Discord se desconectó.',
+	'settings.discord.taken': 'Esta cuenta de Discord ya está conectada a otra cuenta.',
+	'settings.discord.otherLinked': 'Tu cuenta está conectada a otra cuenta de Discord. Desconéctala primero.',
+	'settings.discord.needPassword': 'Primero crea una contraseña; de lo contrario, ya no podrías iniciar sesión.',
+	'initiative.discord.title': 'Debatir en Discord',
+	'initiative.discord.lead':
+		'Esta propuesta tiene su propio hilo en el servidor de Discord del World Parliament Experiment.',
+	'initiative.discord.open': 'Abrir el debate',
+	'initiative.discord.join': '¿Aún no estás en el servidor? Únete aquí',
+	'admin.discord.login': 'Inicio de sesión con Discord',
+	'admin.discord.forum': 'Publicaciones del foro',
+	'admin.discord.roles': 'Roles de miembros',
+	'admin.discord.on': 'Activado',
+	'admin.discord.off': 'Desactivado',
+	'admin.discord.posts': '{count, plural, one {# publicación} other {# publicaciones}}',
+	'admin.discord.linked': '{count, plural, one {# cuenta conectada} other {# cuentas conectadas}}',
+	'admin.discord.failing': '{count, plural, one {# con error} other {# con error}}'
 };

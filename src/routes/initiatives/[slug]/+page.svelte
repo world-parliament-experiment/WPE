@@ -184,6 +184,22 @@
 				</div>
 			{/if}
 
+			{#if data.discord}
+				<div class="card small">
+					<h2 class="card-title"><Icon name="message" size={16} /> {t('initiative.discord.title')}</h2>
+					<p>{t('initiative.discord.lead')}</p>
+					<a class="btn sm block" href={data.discord.url} target="_blank" rel="noopener">
+						{t('initiative.discord.open')}
+						<Icon name="external" size={14} />
+					</a>
+					{#if data.discord.inviteUrl}
+						<p class="xsmall muted invite">
+							<a href={data.discord.inviteUrl} target="_blank" rel="noopener">{t('initiative.discord.join')}</a>
+						</p>
+					{/if}
+				</div>
+			{/if}
+
 			{#if data.moderator}
 				<form method="POST" action="?/toggleHidden" {@attach enhanced()} class="card small">
 					<h2 class="card-title"><Icon name="shield" size={16} /> {t('nav.admin')}</h2>
@@ -195,6 +211,10 @@
 </div>
 
 <style>
+	.invite {
+		margin: 0.6rem 0 0;
+		text-align: center;
+	}
 	.crumbs {
 		display: flex;
 		align-items: center;

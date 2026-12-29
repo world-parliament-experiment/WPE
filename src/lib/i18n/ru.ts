@@ -662,5 +662,45 @@ export const ru: Record<MessageKey, string> = {
 	'topics.subscriptions':
 		'Вы подписаны на {count, plural, one {# тему} few {# темы} many {# тем} other {# темы}}. В ваших списках инициатив показываются только эти темы.',
 	'feed.subscribedOnly': 'Показаны инициативы из тем, на которые вы подписаны.',
-	'feed.manage': 'Управлять темами'
+	'feed.manage': 'Управлять темами',
+	'auth.or': 'или',
+	'auth.discord.continue': 'Продолжить через Discord',
+	'auth.discord.cancelled': 'Вход через Discord отменён.',
+	'auth.discord.failed': 'Не удалось войти через Discord. Попробуйте ещё раз.',
+	'auth.discord.emailExists':
+		'Учётная запись с этим адресом электронной почты уже существует. Войдите с паролем, а затем подключите Discord в настройках.',
+	'auth.discord.as': 'Вы регистрируетесь с учётной записью Discord {name}.',
+	'auth.discord.phoneNote':
+		'Чтобы голосовать, вам, как и всем участникам, нужно также подтвердить номер мобильного телефона по SMS.',
+	'auth.discord.useEmail': 'Зарегистрироваться с почтой и паролем',
+	'auth.discord.done': 'Добро пожаловать! Ваша учётная запись создана и подключена к Discord.',
+	'settings.noPassword':
+		'У вашей учётной записи пока нет пароля. Задайте его, чтобы входить также по имени пользователя или почте.',
+	'settings.discord.lead':
+		'Входите через Discord и обсуждайте каждое предложение в отдельной ветке на сервере World Parliament Experiment.',
+	'settings.discord.connect': 'Подключить Discord',
+	'settings.discord.connected': 'Подключено: {name}',
+	'settings.discord.disconnect': 'Отключить',
+	'settings.discord.open': 'Открыть сервер WPE в Discord',
+	'settings.discord.linked': 'Discord подключён к вашей учётной записи.',
+	'settings.discord.unlinked': 'Discord отключён.',
+	'settings.discord.taken': 'Эта учётная запись Discord уже подключена к другой учётной записи.',
+	'settings.discord.otherLinked':
+		'Ваша учётная запись подключена к другой учётной записи Discord. Сначала отключите её.',
+	'settings.discord.needPassword': 'Сначала задайте пароль — иначе вы больше не сможете войти.',
+	'initiative.discord.title': 'Обсудить в Discord',
+	'initiative.discord.lead':
+		'У этого предложения есть отдельная ветка на сервере World Parliament Experiment в Discord.',
+	'initiative.discord.open': 'Открыть обсуждение',
+	'initiative.discord.join': 'Ещё не на сервере? Присоединяйтесь',
+	'admin.discord.login': 'Вход через Discord',
+	'admin.discord.forum': 'Публикации на форуме',
+	'admin.discord.roles': 'Роли участников',
+	'admin.discord.on': 'Вкл.',
+	'admin.discord.off': 'Выкл.',
+	'admin.discord.posts':
+		'{count, plural, one {# публикация} few {# публикации} many {# публикаций} other {# публикации}}',
+	'admin.discord.linked':
+		'{count, plural, one {# подключённая учётная запись} few {# подключённые учётные записи} many {# подключённых учётных записей} other {# подключённой учётной записи}}',
+	'admin.discord.failing': '{count, plural, one {# с ошибкой} few {# с ошибкой} many {# с ошибкой} other {# с ошибкой}}'
 };

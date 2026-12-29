@@ -644,5 +644,43 @@ export const ar: Record<MessageKey, string> = {
 	'topics.subscriptions':
 		'أنت مشترك في {count, plural, zero {لا مواضيع} one {موضوع واحد} two {موضوعين} few {# مواضيع} many {# موضوعًا} other {# موضوع}}. تعرض قوائم المبادرات الخاصة بك هذه المواضيع فقط.',
 	'feed.subscribedOnly': 'تُعرض المبادرات من المواضيع التي اشتركت فيها.',
-	'feed.manage': 'إدارة المواضيع'
+	'feed.manage': 'إدارة المواضيع',
+	'auth.or': 'أو',
+	'auth.discord.continue': 'المتابعة عبر Discord',
+	'auth.discord.cancelled': 'أُلغي تسجيل الدخول عبر Discord.',
+	'auth.discord.failed': 'تعذّر تسجيل الدخول عبر Discord. يُرجى المحاولة مرة أخرى.',
+	'auth.discord.emailExists':
+		'يوجد حساب بهذا البريد الإلكتروني بالفعل. سجّل الدخول بكلمة المرور، ثم اربط Discord من الإعدادات.',
+	'auth.discord.as': 'أنت تسجّل باستخدام حساب Discord‏ {name}.',
+	'auth.discord.phoneNote': 'للتصويت، عليك أيضًا التحقق من رقم هاتفك المحمول عبر رسالة SMS، مثل جميع الأعضاء.',
+	'auth.discord.useEmail': 'التسجيل بالبريد الإلكتروني وكلمة المرور بدلًا من ذلك',
+	'auth.discord.done': 'أهلًا بك! حسابك جاهز ومرتبط بـ Discord.',
+	'settings.noPassword':
+		'لا توجد كلمة مرور لحسابك بعد. عيّن واحدة لتتمكن أيضًا من تسجيل الدخول باسم المستخدم أو البريد الإلكتروني.',
+	'settings.discord.lead':
+		'سجّل الدخول عبر Discord وناقش كل مقترح في سلسلته الخاصة على خادم World Parliament Experiment.',
+	'settings.discord.connect': 'ربط Discord',
+	'settings.discord.connected': 'مرتبط باسم {name}',
+	'settings.discord.disconnect': 'إلغاء الربط',
+	'settings.discord.open': 'فتح خادم WPE على Discord',
+	'settings.discord.linked': 'تم ربط Discord بحسابك.',
+	'settings.discord.unlinked': 'تم إلغاء ربط Discord.',
+	'settings.discord.taken': 'حساب Discord هذا مرتبط بحساب آخر بالفعل.',
+	'settings.discord.otherLinked': 'حسابك مرتبط بحساب Discord آخر. ألغِ ربطه أولًا.',
+	'settings.discord.needPassword': 'عيّن كلمة مرور أولًا، وإلا فلن تتمكن من تسجيل الدخول بعد ذلك.',
+	'initiative.discord.title': 'ناقش على Discord',
+	'initiative.discord.lead': 'لهذا المقترح سلسلة خاصة به على خادم Discord التابع لـ World Parliament Experiment.',
+	'initiative.discord.open': 'فتح النقاش',
+	'initiative.discord.join': 'لست على الخادم بعد؟ انضم من هنا',
+	'admin.discord.login': 'تسجيل الدخول عبر Discord',
+	'admin.discord.forum': 'منشورات المنتدى',
+	'admin.discord.roles': 'أدوار الأعضاء',
+	'admin.discord.on': 'مفعّل',
+	'admin.discord.off': 'معطّل',
+	'admin.discord.posts':
+		'{count, plural, zero {لا منشورات} one {منشور واحد} two {منشوران} few {# منشورات} many {# منشورًا} other {# منشور}}',
+	'admin.discord.linked':
+		'{count, plural, zero {لا حسابات مرتبطة} one {حساب مرتبط واحد} two {حسابان مرتبطان} few {# حسابات مرتبطة} many {# حسابًا مرتبطًا} other {# حساب مرتبط}}',
+	'admin.discord.failing':
+		'{count, plural, zero {لا أخطاء} one {خطأ واحد} two {خطآن} few {# أخطاء} many {# خطأً} other {# خطأ}}'
 };

@@ -641,7 +641,42 @@ export const en = {
 	'topics.subscriptions':
 		'You’re subscribed to {count, plural, one {# topic} other {# topics}}. Your lists of initiatives only show these topics.',
 	'feed.subscribedOnly': 'Showing initiatives from your subscribed topics.',
-	'feed.manage': 'Manage topics'
+	'feed.manage': 'Manage topics',
+	'auth.or': 'or',
+	'auth.discord.continue': 'Continue with Discord',
+	'auth.discord.cancelled': 'Signing in with Discord was cancelled.',
+	'auth.discord.failed': 'Signing in with Discord didn’t work. Please try again.',
+	'auth.discord.emailExists':
+		'An account with this email address already exists. Sign in with your password, then connect Discord in your settings.',
+	'auth.discord.as': 'You’re signing up with the Discord account {name}.',
+	'auth.discord.phoneNote': 'To vote, you also need to verify your mobile number by SMS, like every member.',
+	'auth.discord.useEmail': 'Sign up with email and password instead',
+	'auth.discord.done': 'Welcome! Your account is ready and connected to Discord.',
+	'settings.noPassword':
+		'Your account doesn’t have a password yet. Set one to also sign in with your username or email.',
+	'settings.discord.lead':
+		'Sign in with Discord and discuss every proposal in its own thread on the World Parliament Experiment server.',
+	'settings.discord.connect': 'Connect Discord',
+	'settings.discord.connected': 'Connected as {name}',
+	'settings.discord.disconnect': 'Disconnect',
+	'settings.discord.open': 'Open the WPE Discord server',
+	'settings.discord.linked': 'Discord is now connected to your account.',
+	'settings.discord.unlinked': 'Discord was disconnected.',
+	'settings.discord.taken': 'This Discord account is already connected to another account.',
+	'settings.discord.otherLinked': 'Your account is connected to a different Discord account. Disconnect it first.',
+	'settings.discord.needPassword': 'Set a password first – otherwise you couldn’t sign in any more.',
+	'initiative.discord.title': 'Discuss on Discord',
+	'initiative.discord.lead': 'This proposal has its own thread on the World Parliament Experiment Discord server.',
+	'initiative.discord.open': 'Open the discussion',
+	'initiative.discord.join': 'Not on the server yet? Join here',
+	'admin.discord.login': 'Sign in with Discord',
+	'admin.discord.forum': 'Forum posts',
+	'admin.discord.roles': 'Member roles',
+	'admin.discord.on': 'On',
+	'admin.discord.off': 'Off',
+	'admin.discord.posts': '{count, plural, one {# post} other {# posts}}',
+	'admin.discord.linked': '{count, plural, one {# linked account} other {# linked accounts}}',
+	'admin.discord.failing': '{count, plural, one {# failing} other {# failing}}'
 } as const;
 
 export type MessageKey = keyof typeof en;

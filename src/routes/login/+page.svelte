@@ -2,6 +2,7 @@
 	import { busySubmit, enhanced } from '#lib/forms.js';
 	import AuthShell from '#lib/components/AuthShell.svelte';
 	import Callout from '#lib/components/Callout.svelte';
+	import DiscordButton from '#lib/components/DiscordButton.svelte';
 	import { useI18n } from '#lib/i18n/index.js';
 
 	let { data, form } = $props();
@@ -39,6 +40,10 @@
 		</div>
 		<button class="btn primary block lg" disabled={busy}>{t('auth.login.submit')}</button>
 	</form>
+	{#if data.discordLogin}
+		<p class="or-divider"><span>{t('auth.or')}</span></p>
+		<DiscordButton href={`/auth/discord?next=${encodeURIComponent(data.next || '/dashboard')}`} />
+	{/if}
 
 	{#snippet footer()}
 		{t('auth.login.noAccount')} <a href="/register">{t('nav.register')}</a>

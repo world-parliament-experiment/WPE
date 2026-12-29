@@ -13,6 +13,7 @@ export const GET: RequestHandler = ({ url }) => {
 				'Disallow: /dashboard',
 				'Disallow: /api/',
 				'Disallow: /locale',
+				'Disallow: /auth/',
 				'',
 				`Sitemap: ${url.origin}/sitemap.xml`,
 				''

@@ -120,7 +120,24 @@ export const config = {
 		}
 	},
 
-	pythonBin: env.PYTHON_BIN || 'python3'
+	pythonBin: env.PYTHON_BIN || 'python3',
+
+	/** Sign in with Discord and the WPE Discord server (see deploy/DISCORD.md). Use a separate test server on staging. */
+	discord: {
+		/** OAuth2 app (Developer Portal › OAuth2); enables "Continue with Discord". */
+		clientId: env.DISCORD_CLIENT_ID || '',
+		clientSecret: env.DISCORD_CLIENT_SECRET || '',
+		/** Bot of the same app; must be on the server with Manage Roles, Create Invite and forum permissions. */
+		botToken: env.DISCORD_BOT_TOKEN || '',
+		guildId: env.DISCORD_GUILD_ID || '',
+		/** Forum channel that gets one post (thread) per proposal. */
+		forumChannelId: env.DISCORD_FORUM_CHANNEL_ID || '',
+		/** Given to everyone who signs in with Discord, and once they may vote. */
+		memberRoleId: env.DISCORD_MEMBER_ROLE_ID || '',
+		verifiedRoleId: env.DISCORD_VERIFIED_ROLE_ID || '',
+		/** Public invite link, for people who left the server or haven't signed in with Discord. */
+		inviteUrl: env.DISCORD_INVITE_URL || ''
+	}
 };
 
 /** Fail at server start, not on the first vote, if production secrets are missing. */

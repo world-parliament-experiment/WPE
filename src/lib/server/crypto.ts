@@ -26,6 +26,10 @@ export async function hashPassword(password: string): Promise<string> {
 	return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${salt.toString('base64url')}$${key.toString('base64url')}`;
 }
 
+/** Stored for accounts created with "Continue with Discord": no password matches it until one is set. */
+export const NO_PASSWORD = '!';
+export const hasPassword = (stored: string) => stored !== NO_PASSWORD;
+
 /** Hashes imported from the legacy Symfony app (bcrypt) are accepted and upgraded on the next login. */
 export const isLegacyHash = (stored: string) => /^\$2[abxy]\$/.test(stored);
 

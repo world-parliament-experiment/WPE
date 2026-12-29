@@ -4,14 +4,31 @@ import { isLocale } from '#lib/i18n/index.js';
 import { cookieOptions, createSession, invalidateUserSessions, SESSION_COOKIE } from '#lib/server/auth.js';
 import { setFlash } from '#lib/server/flash.js';
 import { requireUser, str } from '#lib/server/forms.js';
+import { config } from '#lib/server/config.js';
+import { discordLinkOf, unlinkDiscord } from '#lib/server/discordauth.js';
+import { discordLoginEnabled } from '#lib/server/integrations/discord.js';
 import { phoneStatus } from '#lib/server/phone.js';
 import { rateLimit } from '#lib/server/ratelimit.js';
-import { changePassword, deleteAccount, getSettings, updateProfile } from '#lib/server/users.js';
+import { changePassword, deleteAccount, getSettings, updateProfile, userHasPassword } from '#lib/server/users.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
 	const user = requireUser(event);
-	return { settings: await getSettings(user.id), phone: await phoneStatus(user.id) };
+	const [settings, phone, discord] = await Promise.all([
+		getSettings(user.id),
+		phoneStatus(user.id),
+		discordLinkOf(user.id)
+	]);
+	return {
+		settings,
+		phone,
+		hasPassword: await userHasPassword(user.id),
+		discord: {
+			enabled: discordLoginEnabled(),
+			username: discord?.username ?? null,
+			inviteUrl: config.discord.inviteUrl
+		}
+	};
 };
 
 export const actions: Actions = {
@@ -53,6 +70,14 @@ export const actions: Actions = {
 		event.cookies.set(SESSION_COOKIE, session.token, cookieOptions(session.expiresAt));
 		setFlash(event.cookies, { type: 'success', key: 'settings.passwordChanged' });
 		return { password: { ok: true } };
+	},
+	discordUnlink: async (event) => {
+		const user = requireUser(event);
+		// Without a password, unlinking would leave no way to sign in.
+		if (!(await userHasPassword(user.id))) return fail(400, { discord: { error: 'settings.discord.needPassword' } });
+		await unlinkDiscord(user.id);
+		setFlash(event.cookies, { type: 'success', key: 'settings.discord.unlinked' });
+		return { discord: { ok: true } };
 	},
 	delete: async (event) => {
 		const user = requireUser(event);

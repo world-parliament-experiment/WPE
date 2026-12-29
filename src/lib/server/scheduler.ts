@@ -1,5 +1,6 @@
 import { purgeExpired } from './auth.js';
 import { config } from './config.js';
+import { maintainDiscord } from './integrations/discord.js';
 import { maintainSocial } from './integrations/social.js';
 import { runLifecycle } from './voting/service.js';
 
@@ -18,6 +19,11 @@ async function tick() {
 		await maintainSocial();
 	} catch (err) {
 		console.error('[scheduler] social media failed', err);
+	}
+	try {
+		await maintainDiscord();
+	} catch (err) {
+		console.error('[scheduler] discord failed', err);
 	}
 }
 

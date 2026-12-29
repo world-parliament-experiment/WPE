@@ -58,11 +58,11 @@ Copy `.env.example` to `.env`. Every variable is documented there. In production
 
 ## Registration and eligibility
 
-1. **Sign up** with username, e-mail and password, then confirm the e-mail link.
+1. **Sign up** with username, e-mail and password, then confirm the e-mail link. Or use **Continue with Discord** (see below): an e-mail address verified by Discord counts as confirmed.
 2. **Verify a mobile number** at `/verify/phone`: the app sends a 6-digit code by SMS (Twilio). It is valid for 10 minutes, with 5 attempts.
 3. Only then is the member an **eligible voter**: they can vote, delegate, receive delegations, propose and comment. Signing in, browsing and editing the profile work before.
 
-Each number can belong to one account only (one person, one vote).
+The phone check applies to every account, including those created with Discord. Each number can belong to one account only (one person, one vote).
 
 - The number is stored AES-GCM encrypted.
 - Uniqueness is checked through a keyed hash (blind index), so the database never contains numbers in clear text.
@@ -133,6 +133,14 @@ As in the old `SocialmediaPoster`, every new proposal in a **global** topic and 
 - Facebook page tokens made from a long-lived user token do not expire. _Admin › Social media_ can check the token.
 - The Graph API version is pinned with `FB_GRAPH_VERSION` (default `v25.0`, supported until July 2028). The old app called the unversioned URL, i.e. the app's default version (v21.0, retired on 21 January 2027). When Meta sends an upgrade reminder, raise `FB_GRAPH_VERSION` and restart.
 - `npm run wpe -- social status` shows tokens and the queue; `social refresh` forces a rotation; `social send` sends due posts; `social retry` re-queues failed posts.
+
+### Discord
+
+Optional: "Continue with Discord" for sign-in and sign-up, automatic membership of the WPE Discord server with _Member_ and _Verified voter_ roles, and one forum post per proposal (linked from the initiative page as "Discuss on Discord"). Setup, permissions and behaviour: [`deploy/DISCORD.md`](deploy/DISCORD.md).
+
+- Everything runs from the in-process scheduler through Discord's REST API; there is no separate bot process. Each minute it creates missing posts (3 at most), announces stage changes, locks posts of hidden proposals and brings roles in line with each account (10 at most), with retries.
+- Discord confirms at most the e-mail address. Voting still needs the SMS-verified mobile number, and the _Verified voter_ role is only given after that check.
+- _Admin › Social media_ shows the Discord status and recent errors.
 
 ### Share your local version (tunnel)
 

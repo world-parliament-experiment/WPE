@@ -341,6 +341,41 @@ export const integrationTokens = pgTable('integration_tokens', {
 	updatedAt: ts('updated_at').notNull().defaultNow()
 });
 
+/**
+ * A WPE account's linked Discord account (one each way). `syncedRoles` is what the scheduler last applied
+ * on the WPE server ("member", "member,verified" or "" when disabled); it re-syncs whenever that differs.
+ */
+export const discordAccounts = pgTable('discord_accounts', {
+	userId: integer('user_id')
+		.primaryKey()
+		.references(() => users.id, { onDelete: 'cascade' }),
+	discordId: text('discord_id').notNull().unique(),
+	discordUsername: text('discord_username').notNull(),
+	linkedAt: ts('linked_at').notNull().defaultNow(),
+	syncedRoles: text('synced_roles'),
+	syncedAt: ts('synced_at'),
+	syncAttempts: integer('sync_attempts').notNull().default(0),
+	nextSyncAt: ts('next_sync_at'),
+	syncError: text('sync_error')
+});
+
+/**
+ * The Discord forum post of an initiative. `announced` is the stage last posted there, or `locked` while the
+ * initiative is hidden; the scheduler posts or locks whenever it differs from the initiative.
+ */
+export const discordThreads = pgTable('discord_threads', {
+	initiativeId: integer('initiative_id')
+		.primaryKey()
+		.references(() => initiatives.id, { onDelete: 'cascade' }),
+	threadId: text('thread_id'),
+	announced: text('announced'),
+	attempts: integer('attempts').notNull().default(0),
+	nextAttemptAt: ts('next_attempt_at'),
+	error: text('error'),
+	createdAt: ts('created_at').notNull().defaultNow(),
+	updatedAt: ts('updated_at').notNull().defaultNow()
+});
+
 export type User = typeof users.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Initiative = typeof initiatives.$inferSelect;
