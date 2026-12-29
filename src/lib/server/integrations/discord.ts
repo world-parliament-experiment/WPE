@@ -1,11 +1,13 @@
 import { and, desc, eq, inArray, isNotNull, isNull, lte, ne, or, sql } from 'drizzle-orm';
 import { excerpt } from '../../text.js';
 import { config } from '../config.js';
+import { sha256 } from '../crypto.js';
 import { db } from '../db/index.js';
-import { categories, discordAccounts, discordThreads, initiatives, users } from '../db/schema.js';
+import { categories, discordAccounts, discordChannels, discordThreads, initiatives, users } from '../db/schema.js';
 
 /**
- * Discord: "Continue with Discord", the WPE server membership and roles, and one forum post per proposal.
+ * Discord: "Continue with Discord", the WPE server membership and roles, one forum channel per topic and
+ * one post per proposal in it.
  * Only the REST API is used (no gateway connection), so everything runs from the in-process scheduler:
  * each run compares what Discord should show with what was last applied and fixes the difference.
  */
@@ -25,7 +27,7 @@ const UNKNOWN_MEMBER = 10007;
 
 export const discordLoginEnabled = () => !!(config.discord.clientId && config.discord.clientSecret);
 const botEnabled = () => !!(config.discord.botToken && config.discord.guildId);
-export const discordThreadsEnabled = () => botEnabled() && !!config.discord.forumChannelId;
+export const discordThreadsEnabled = botEnabled;
 const rolesEnabled = () => botEnabled() && !!(config.discord.memberRoleId || config.discord.verifiedRoleId);
 
 export class DiscordError extends Error {
@@ -238,7 +240,159 @@ export async function removeDiscordRoles(discordId: string) {
 	}
 }
 
-// ---------------------------------------------------------------- forum posts
+// ---------------------------------------------------------------- topic channels
+
+const GUILD_CATEGORY = 4;
+const GUILD_FORUM = 15;
+/** Discord allows 50 channels per category; a full one is continued as "National topics 2" etc. */
+const CHANNELS_PER_CATEGORY = 50;
+const CHANNELS_PER_RUN = 5;
+
+const SCOPE_TITLES: Record<(typeof categories.scope.enumValues)[number], string> = {
+	global: 'Global topics',
+	supranational: 'Supranational topics',
+	national: 'National topics',
+	regional: 'Regional topics',
+	local: 'Local topics'
+};
+
+type GuildChannel = {
+	id: string;
+	type: number;
+	name: string;
+	parent_id?: string | null;
+	permission_overwrites?: unknown[];
+};
+
+type Topic = {
+	id: number;
+	slug: string;
+	scope: keyof typeof SCOPE_TITLES;
+	description: string;
+	channelId: string | null;
+	synced: string | null;
+	attempts: number | null;
+};
+
+/** What a topic's channel should reflect; any change is applied on the next run. */
+const channelState = (t: Pick<Topic, 'slug' | 'scope' | 'description'>) =>
+	`${t.slug}|${t.scope}|${sha256(t.description)}`;
+
+const channelTopic = (description: string) => (description ? excerpt(description, 1000) : undefined);
+
+/** The Discord category for a scope with room left, created if there is none. */
+async function parentFor(scope: Topic['scope'], channels: GuildChannel[]) {
+	const base = SCOPE_TITLES[scope].toLowerCase();
+	const candidates = channels
+		.filter(
+			(c) => c.type === GUILD_CATEGORY && (c.name.toLowerCase() === base || c.name.toLowerCase().startsWith(`${base} `))
+		)
+		.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+	const free = candidates.find((c) => channels.filter((ch) => ch.parent_id === c.id).length < CHANNELS_PER_CATEGORY);
+	if (free) return free;
+	const name = candidates.length ? `${SCOPE_TITLES[scope]} ${candidates.length + 1}` : SCOPE_TITLES[scope];
+	const created = await request<GuildChannel>(`/guilds/${config.discord.guildId}/channels`, {
+		method: 'POST',
+		json: { name, type: GUILD_CATEGORY }
+	});
+	channels.push(created);
+	return created;
+}
+
+/**
+ * One forum channel per topic. A forum channel named like the topic's slug is adopted as it is; otherwise
+ * the bot creates one in the category of the topic's scope, with that category's permissions.
+ */
+export async function syncDiscordChannels(now = new Date()) {
+	const report = { created: 0, adopted: 0, updated: 0, failed: 0 };
+	if (!discordThreadsEnabled()) return report;
+	const topics: Topic[] = await db
+		.select({
+			id: categories.id,
+			slug: categories.slug,
+			scope: categories.scope,
+			description: categories.description,
+			channelId: discordChannels.channelId,
+			synced: discordChannels.synced,
+			attempts: discordChannels.attempts
+		})
+		.from(categories)
+		.leftJoin(discordChannels, eq(discordChannels.categoryId, categories.id))
+		.where(or(isNull(discordChannels.nextAttemptAt), lte(discordChannels.nextAttemptAt, now)))
+		.orderBy(categories.id);
+	const todo = topics.filter((t) => !t.channelId || t.synced !== channelState(t)).slice(0, CHANNELS_PER_RUN);
+	if (!todo.length) return report;
+
+	const channels = await request<GuildChannel[]>(`/guilds/${config.discord.guildId}/channels`);
+	for (const t of todo) {
+		try {
+			if (!t.channelId) {
+				const existing = channels.find((c) => c.type === GUILD_FORUM && c.name.toLowerCase() === t.slug);
+				if (existing) {
+					await saveChannel(t.id, {
+						channelId: existing.id,
+						synced: channelState(t),
+						attempts: 0,
+						nextAttemptAt: null,
+						error: null
+					});
+					report.adopted++;
+					continue;
+				}
+				const parent = await parentFor(t.scope, channels);
+				const created = await request<GuildChannel>(`/guilds/${config.discord.guildId}/channels`, {
+					method: 'POST',
+					json: {
+						name: t.slug,
+						type: GUILD_FORUM,
+						parent_id: parent.id,
+						topic: channelTopic(t.description),
+						permission_overwrites: parent.permission_overwrites ?? []
+					}
+				});
+				channels.push(created);
+				await saveChannel(t.id, {
+					channelId: created.id,
+					synced: channelState(t),
+					attempts: 0,
+					nextAttemptAt: null,
+					error: null
+				});
+				report.created++;
+			} else {
+				const movedScope = t.synced?.split('|')[1] !== t.scope;
+				const parent = movedScope ? await parentFor(t.scope, channels) : null;
+				await request(`/channels/${t.channelId}`, {
+					method: 'PATCH',
+					json: { name: t.slug, topic: channelTopic(t.description) ?? '', ...(parent ? { parent_id: parent.id } : {}) }
+				});
+				await saveChannel(t.id, { synced: channelState(t), attempts: 0, nextAttemptAt: null, error: null });
+				report.updated++;
+			}
+		} catch (err) {
+			if (err instanceof DiscordError && err.code === UNKNOWN_CHANNEL && t.channelId) {
+				// Deleted on Discord: every topic has a channel, so it is created again on the next run.
+				await saveChannel(t.id, { channelId: null, synced: null, error: null });
+				continue;
+			}
+			const message = (err as Error).message.slice(0, 500);
+			const attempts = (t.attempts ?? 0) + 1;
+			console.error(`[discord] channel for topic ${t.slug} failed (attempt ${attempts}):`, message);
+			await saveChannel(t.id, { attempts, nextAttemptAt: backoff(attempts, now), error: message });
+			report.failed++;
+		}
+	}
+	return report;
+}
+
+async function saveChannel(categoryId: number, patch: Partial<typeof discordChannels.$inferInsert>) {
+	await db
+		.insert(discordChannels)
+		.values({ categoryId, ...patch })
+		.onConflictDoUpdate({ target: discordChannels.categoryId, set: { ...patch, updatedAt: new Date() } });
+}
+
+// ---------------------------------------------------------------- one post per proposal
 
 const OPEN_STAGES = ['proposal', 'ballot'] as const;
 const LOCKED = 'locked';
@@ -267,42 +421,25 @@ export async function discordThreadUrl(initiativeId: number): Promise<string | n
 
 type ThreadWork = {
 	id: number;
+	categoryId: number;
 	slug: string;
 	title: string;
 	summary: string;
 	stage: string;
 	hidden: boolean;
 	category: string;
-	scope: string;
+	channelId: string | null;
 	threadId: string | null;
 	announced: string | null;
 	attempts: number | null;
 };
 
-let forumTags: { at: number; tags: { id: string; name: string }[] } | undefined;
-
-/** Forum tags whose name matches the topic or its scope (e.g. "Climate", "global") are applied to new posts. */
-async function tagsFor(category: string, scope: string) {
-	if (!forumTags || Date.now() - forumTags.at > 60 * MINUTE) {
-		const channel = await request<{ available_tags?: { id: string; name: string }[] }>(
-			`/channels/${config.discord.forumChannelId}`
-		);
-		forumTags = { at: Date.now(), tags: channel.available_tags ?? [] };
-	}
-	const names = [category.toLowerCase(), scope.toLowerCase()];
-	return forumTags.tags
-		.filter((t) => names.includes(t.name.toLowerCase()))
-		.map((t) => t.id)
-		.slice(0, 5);
-}
-
 async function createThread(w: ThreadWork) {
 	const url = initiativeUrl(w.slug);
-	const thread = await request<{ id: string }>(`/channels/${config.discord.forumChannelId}/threads`, {
+	const thread = await request<{ id: string }>(`/channels/${w.channelId}/threads`, {
 		method: 'POST',
 		json: {
 			name: w.title.length > 100 ? `${w.title.slice(0, 99)}…` : w.title,
-			applied_tags: await tagsFor(w.category, w.scope),
 			message: {
 				content:
 					w.stage === 'ballot'
@@ -343,7 +480,7 @@ async function updateThread(w: ThreadWork, wanted: string) {
 	}
 }
 
-/** Create forum posts for open proposals and keep them in line with stage changes and moderation. */
+/** Open a post for each open proposal in its topic's channel and follow stage changes and moderation. */
 export async function syncDiscordThreads(now = new Date()) {
 	const report = { created: 0, updated: 0, failed: 0 };
 	if (!discordThreadsEnabled()) return report;
@@ -351,27 +488,30 @@ export async function syncDiscordThreads(now = new Date()) {
 	const work: ThreadWork[] = await db
 		.select({
 			id: initiatives.id,
+			categoryId: initiatives.categoryId,
 			slug: initiatives.slug,
 			title: initiatives.title,
 			summary: initiatives.summary,
 			stage: initiatives.stage,
 			hidden: initiatives.hidden,
 			category: categories.name,
-			scope: categories.scope,
+			channelId: discordChannels.channelId,
 			threadId: discordThreads.threadId,
 			announced: discordThreads.announced,
 			attempts: discordThreads.attempts
 		})
 		.from(initiatives)
 		.innerJoin(categories, eq(categories.id, initiatives.categoryId))
+		.leftJoin(discordChannels, eq(discordChannels.categoryId, initiatives.categoryId))
 		.leftJoin(discordThreads, eq(discordThreads.initiativeId, initiatives.id))
 		.where(
 			and(
 				or(isNull(discordThreads.nextAttemptAt), lte(discordThreads.nextAttemptAt, now)),
 				or(
-					// no post yet: only open, visible proposals get one
+					// no post yet: open, visible proposals whose topic channel exists
 					and(
 						isNull(discordThreads.threadId),
+						isNotNull(discordChannels.channelId),
 						eq(initiatives.hidden, false),
 						inArray(initiatives.stage, [...OPEN_STAGES])
 					),
@@ -399,8 +539,13 @@ export async function syncDiscordThreads(now = new Date()) {
 				report.updated++;
 			}
 		} catch (err) {
-			if (err instanceof DiscordError && err.code === UNKNOWN_CHANNEL && w.threadId) {
-				await saveThread(w.id, { announced: DELETED, error: 'The post was deleted on Discord.' });
+			if (err instanceof DiscordError && err.code === UNKNOWN_CHANNEL) {
+				if (w.threadId) {
+					await saveThread(w.id, { announced: DELETED, error: 'The post was deleted on Discord.' });
+				} else {
+					// The topic's channel is gone: recreate it, then post there.
+					await saveChannel(w.categoryId, { channelId: null, synced: null, error: null });
+				}
 				continue;
 			}
 			const message = (err as Error).message.slice(0, 500);
@@ -423,8 +568,11 @@ async function saveThread(initiativeId: number, patch: Partial<typeof discordThr
 // ---------------------------------------------------------------- scheduler and admin
 
 export async function maintainDiscord(now = new Date()) {
+	const channels = await syncDiscordChannels(now);
+	if (channels.created || channels.adopted || channels.updated || channels.failed)
+		console.info('[discord] channels', channels);
 	const threads = await syncDiscordThreads(now);
-	if (threads.created || threads.updated || threads.failed) console.info('[discord] forum', threads);
+	if (threads.created || threads.updated || threads.failed) console.info('[discord] posts', threads);
 	const roles = await syncDiscordRoles(now);
 	if (roles.failed) console.info('[discord] roles', roles);
 }
@@ -432,7 +580,7 @@ export async function maintainDiscord(now = new Date()) {
 /** Overview for Admin › Social media. */
 export async function discordStatus() {
 	const { discord } = config;
-	const [[accounts], [threads], failures] = await Promise.all([
+	const [[accounts], [threads], [channels], postFailures, channelFailures] = await Promise.all([
 		db
 			.select({
 				linked: sql<number>`count(*)::int`,
@@ -441,11 +589,24 @@ export async function discordStatus() {
 			.from(discordAccounts),
 		db.select({ posts: sql<number>`count(${discordThreads.threadId})::int` }).from(discordThreads),
 		db
-			.select({ id: initiatives.id, slug: initiatives.slug, title: initiatives.title, error: discordThreads.error })
+			.select({
+				linked: sql<number>`count(${discordChannels.channelId})::int`,
+				topics: sql<number>`count(*)::int`
+			})
+			.from(categories)
+			.leftJoin(discordChannels, eq(discordChannels.categoryId, categories.id)),
+		db
+			.select({ slug: initiatives.slug, title: initiatives.title, error: discordThreads.error })
 			.from(discordThreads)
 			.innerJoin(initiatives, eq(initiatives.id, discordThreads.initiativeId))
 			.where(and(isNotNull(discordThreads.error), ne(discordThreads.announced, DELETED)))
 			.orderBy(desc(discordThreads.updatedAt))
+			.limit(10),
+		db
+			.select({ slug: categories.slug, title: categories.name, error: discordChannels.error })
+			.from(discordChannels)
+			.innerJoin(categories, eq(categories.id, discordChannels.categoryId))
+			.where(isNotNull(discordChannels.error))
 			.limit(10)
 	]);
 	return {
@@ -456,7 +617,12 @@ export async function discordStatus() {
 		inviteUrl: discord.inviteUrl,
 		linked: accounts?.linked ?? 0,
 		failingAccounts: accounts?.failing ?? 0,
+		channels: channels?.linked ?? 0,
+		topics: channels?.topics ?? 0,
 		posts: threads?.posts ?? 0,
-		failures
+		failures: [
+			...channelFailures.map((f) => ({ href: `/topics/${f.slug}`, title: f.title, error: f.error })),
+			...postFailures.map((f) => ({ href: `/initiatives/${f.slug}`, title: f.title, error: f.error }))
+		]
 	};
 }

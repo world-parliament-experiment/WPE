@@ -43,6 +43,13 @@
       "when": 1798557147057,
       "tag": "0005_discord",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798562416279,
+      "tag": "0006_discord_channels",
+      "breakpoints": true
     }
   ]
 }

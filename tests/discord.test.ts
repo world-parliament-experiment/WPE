@@ -3,10 +3,22 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { authenticate, isVerified } from '../src/lib/server/auth.js';
 import { config } from '../src/lib/server/config.js';
 import { closeDatabase, db, runMigrations } from '../src/lib/server/db/index.js';
-import { categories, discordAccounts, discordThreads, initiatives, users } from '../src/lib/server/db/schema.js';
+import {
+	categories,
+	discordAccounts,
+	discordChannels,
+	discordThreads,
+	initiatives,
+	users
+} from '../src/lib/server/db/schema.js';
 import { linkDiscord, suggestUsername, unlinkDiscord, userByDiscordId } from '../src/lib/server/discordauth.js';
 import { createInitiative } from '../src/lib/server/initiatives.js';
-import { discordThreadUrl, syncDiscordRoles, syncDiscordThreads } from '../src/lib/server/integrations/discord.js';
+import {
+	discordThreadUrl,
+	syncDiscordChannels,
+	syncDiscordRoles,
+	syncDiscordThreads
+} from '../src/lib/server/integrations/discord.js';
 import { changePassword, registerUser, userHasPassword } from '../src/lib/server/users.js';
 
 type Call = { method: string; path: string; body: unknown };
@@ -18,10 +30,21 @@ const MINUTE = 60_000;
 const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
+type FakeChannel = {
+	id: string;
+	type: number;
+	name: string;
+	parent_id?: string | null;
+	permission_overwrites?: unknown[];
+};
+/** The channels on the fake server; new ones are numbered chan-1, chan-2, … across the whole file. */
+let guild: FakeChannel[] = [];
+let channelSeq = 0;
+let threadSeq = 0;
+
 /** Fake Discord API; `overrides` answer single requests by "METHOD path-fragment". */
 function stubDiscord(overrides: Record<string, () => Response> = {}) {
 	calls = [];
-	let thread = 0;
 	vi.stubGlobal('fetch', async (input: string | URL, init: RequestInit = {}) => {
 		const url = new URL(String(input));
 		const method = init.method ?? 'GET';
@@ -36,15 +59,22 @@ function stubDiscord(overrides: Record<string, () => Response> = {}) {
 			const [m, fragment] = key.split(' ');
 			if (m === method && path.includes(fragment)) return respond();
 		}
-		if (method === 'GET' && path === '/channels/forum') {
-			return json({
-				available_tags: [
-					{ id: 'tag-global', name: 'Global' },
-					{ id: 'tag-x', name: 'Other' }
-				]
-			});
+		if (path === '/guilds/guild/channels') {
+			if (method === 'GET') return json(guild);
+			const channel = { id: `chan-${++channelSeq}`, ...(calls.at(-1)!.body as Omit<FakeChannel, 'id'>) };
+			guild.push(channel);
+			return json(channel, 201);
 		}
-		if (method === 'POST' && path === '/channels/forum/threads') return json({ id: `thread-${++thread}` }, 201);
+		const known = (id: string) => guild.some((c) => c.id === id);
+		const [, , channelId] = path.split('/');
+		if (method === 'PATCH' && path.startsWith('/channels/') && !path.startsWith('/channels/thread-')) {
+			return known(channelId) ? json({}) : json({ code: 10003, message: 'Unknown Channel' }, 404);
+		}
+		if (method === 'POST' && path.endsWith('/threads')) {
+			return known(channelId)
+				? json({ id: `thread-${++threadSeq}` }, 201)
+				: json({ code: 10003, message: 'Unknown Channel' }, 404);
+		}
 		if (method === 'POST' && /\/channels\/thread-\d+\/messages$/.test(path)) return json({ id: 'msg' });
 		if (method === 'PATCH' && path.startsWith('/channels/thread-')) return json({});
 		if (path.includes('/roles/')) return new Response(null, { status: 204 });
@@ -73,7 +103,6 @@ beforeAll(async () => {
 		clientSecret: 'secret',
 		botToken: 'bot',
 		guildId: 'guild',
-		forumChannelId: 'forum',
 		memberRoleId: 'role-member',
 		verifiedRoleId: 'role-verified'
 	});
@@ -176,10 +205,88 @@ describe('Discord roles', () => {
 	});
 });
 
-describe('Discord forum posts', () => {
+describe('Discord topic channels', () => {
+	const overwrites = [{ id: 'everyone', type: 0, allow: '0', deny: '2048' }];
+	let germanyId: number;
+	let franceId: number;
+	const channelOf = async (id: number) =>
+		(await db.select().from(discordChannels).where(eq(discordChannels.categoryId, id)))[0];
+
+	it('gives every topic a forum channel, grouped by scope, adopting existing ones', async () => {
+		[{ id: germanyId }, { id: franceId }] = await db
+			.insert(categories)
+			.values([
+				{ name: 'Germany', slug: 'germany', scope: 'national', countryCode: 'DE' },
+				{ name: 'France', slug: 'france', scope: 'national', countryCode: 'FR', description: 'Topics about France.' }
+			])
+			.returning();
+		guild = [
+			{ id: 'cat-global', type: 4, name: 'Global topics', permission_overwrites: overwrites },
+			{ id: 'old-germany', type: 15, name: 'germany', parent_id: null }
+		];
+		stubDiscord();
+		expect(await syncDiscordChannels()).toEqual({ created: 2, adopted: 1, updated: 0, failed: 0 });
+
+		const created = calls.filter((c) => c.method === 'POST').map((c) => c.body);
+		expect(created).toEqual([
+			{ name: 'climate', type: 15, parent_id: 'cat-global', permission_overwrites: overwrites },
+			{ name: 'National topics', type: 4 },
+			{ name: 'france', type: 15, parent_id: 'chan-2', topic: 'Topics about France.', permission_overwrites: [] }
+		]);
+		expect((await channelOf(categoryId)).channelId).toBe('chan-1');
+		expect((await channelOf(germanyId)).channelId).toBe('old-germany');
+		expect((await channelOf(franceId)).channelId).toBe('chan-3');
+
+		stubDiscord();
+		await syncDiscordChannels();
+		expect(calls).toHaveLength(0); // nothing changed, not even a lookup
+	});
+
+	it('follows changes to the topic and moves the channel when its scope changes', async () => {
+		await db.update(categories).set({ description: 'Warming.' }).where(eq(categories.id, categoryId));
+		await db.update(categories).set({ scope: 'supranational' }).where(eq(categories.id, franceId));
+		stubDiscord();
+		expect((await syncDiscordChannels()).updated).toBe(2);
+		expect(calls.filter((c) => c.method !== 'GET').map((c) => [c.method, c.path, c.body])).toEqual([
+			['PATCH', '/channels/chan-1', { name: 'climate', topic: 'Warming.' }],
+			['POST', '/guilds/guild/channels', { name: 'Supranational topics', type: 4 }],
+			['PATCH', '/channels/chan-3', { name: 'france', topic: 'Topics about France.', parent_id: 'chan-4' }]
+		]);
+	});
+
+	it('continues in a new category when one is full', async () => {
+		for (let i = guild.filter((c) => c.parent_id === 'chan-2').length; i < 50; i++) {
+			guild.push({ id: `filler-${i}`, type: 15, name: `filler-${i}`, parent_id: 'chan-2' });
+		}
+		const [{ id: italyId }] = await db
+			.insert(categories)
+			.values({ name: 'Italy', slug: 'italy', scope: 'national', countryCode: 'IT' })
+			.returning();
+		stubDiscord();
+		await syncDiscordChannels();
+		expect(calls.filter((c) => c.method === 'POST').map((c) => c.body)).toEqual([
+			{ name: 'National topics 2', type: 4 },
+			{ name: 'italy', type: 15, parent_id: 'chan-5', permission_overwrites: [] }
+		]);
+		expect((await channelOf(italyId)).channelId).toBe('chan-6');
+	});
+
+	it('creates a channel again that was deleted on Discord', async () => {
+		await db.update(categories).set({ description: 'Climate change.' }).where(eq(categories.id, categoryId));
+		guild = guild.filter((c) => c.id !== 'chan-1');
+		stubDiscord();
+		await syncDiscordChannels();
+		expect((await channelOf(categoryId)).channelId).toBeNull();
+		stubDiscord();
+		await syncDiscordChannels();
+		expect((await channelOf(categoryId)).channelId).toBe('chan-7');
+	});
+});
+
+describe('Discord posts per proposal', () => {
 	let id: number;
 
-	it('opens one post per proposal, tagged with its topic or scope', async () => {
+	it('opens one post per proposal in its topic channel', async () => {
 		({ id } = await createInitiative({
 			authorId,
 			categoryId,
@@ -190,12 +297,28 @@ describe('Discord forum posts', () => {
 		}));
 		stubDiscord();
 		expect(await syncDiscordThreads()).toEqual({ created: 1, updated: 0, failed: 0 });
-		const post = calls.find((c) => c.path === '/channels/forum/threads')!;
-		expect(post.body).toMatchObject({ name: 'A global carbon price', applied_tags: ['tag-global'] });
+		const post = calls.find((c) => c.path.endsWith('/threads'))!;
+		expect(post.path).toBe('/channels/chan-7/threads');
+		expect(post.body).toMatchObject({ name: 'A global carbon price' });
 		expect(await discordThreadUrl(id)).toBe('https://discord.com/channels/guild/thread-1');
 
 		stubDiscord();
 		expect(await syncDiscordThreads()).toEqual({ created: 0, updated: 0, failed: 0 });
+	});
+
+	it('does the same for national topics', async () => {
+		const [germany] = await db.select().from(categories).where(eq(categories.slug, 'germany'));
+		await createInitiative({
+			authorId,
+			categoryId: germany.id,
+			title: 'Speed limit on motorways',
+			summary: '',
+			body: 'Body',
+			skipModeration: true
+		});
+		stubDiscord();
+		await syncDiscordThreads();
+		expect(calls.map((c) => c.path)).toEqual(['/channels/old-germany/threads']);
 	});
 
 	it('announces stage changes in the post', async () => {

@@ -127,11 +127,12 @@ export const config = {
 		/** OAuth2 app (Developer Portal › OAuth2); enables "Continue with Discord". */
 		clientId: env.DISCORD_CLIENT_ID || '',
 		clientSecret: env.DISCORD_CLIENT_SECRET || '',
-		/** Bot of the same app; must be on the server with Manage Roles, Create Invite and forum permissions. */
+		/**
+		 * Bot of the same app. It keeps one forum channel per topic (creating missing ones), opens a post
+		 * per proposal there and assigns the roles; see deploy/DISCORD.md for its permissions.
+		 */
 		botToken: env.DISCORD_BOT_TOKEN || '',
 		guildId: env.DISCORD_GUILD_ID || '',
-		/** Forum channel that gets one post (thread) per proposal. */
-		forumChannelId: env.DISCORD_FORUM_CHANNEL_ID || '',
 		/** Given to everyone who signs in with Discord, and once they may vote. */
 		memberRoleId: env.DISCORD_MEMBER_ROLE_ID || '',
 		verifiedRoleId: env.DISCORD_VERIFIED_ROLE_ID || '',

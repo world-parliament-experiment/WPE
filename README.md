@@ -136,9 +136,9 @@ As in the old `SocialmediaPoster`, every new proposal in a **global** topic and 
 
 ### Discord
 
-Optional: "Continue with Discord" for sign-in and sign-up, automatic membership of the WPE Discord server with _Member_ and _Verified voter_ roles, and one forum post per proposal (linked from the initiative page as "Discuss on Discord"). Setup, permissions and behaviour: [`deploy/DISCORD.md`](deploy/DISCORD.md).
+Optional: "Continue with Discord" for sign-in and sign-up, automatic membership of the WPE Discord server with _Member_ and _Verified voter_ roles, one forum channel per topic (created by the bot if missing) and one post per proposal in it (linked from the initiative page as "Discuss on Discord"). Setup, permissions and behaviour: [`deploy/DISCORD.md`](deploy/DISCORD.md).
 
-- Everything runs from the in-process scheduler through Discord's REST API; there is no separate bot process. Each minute it creates missing posts (3 at most), announces stage changes, locks posts of hidden proposals and brings roles in line with each account (10 at most), with retries.
+- Everything runs from the in-process scheduler through Discord's REST API; there is no separate bot process. Each minute it creates missing topic channels (5 at most) and posts (3 at most), announces stage changes, locks posts of hidden proposals and brings roles in line with each account (10 at most), with retries.
 - Discord confirms at most the e-mail address. Voting still needs the SMS-verified mobile number, and the _Verified voter_ role is only given after that check.
 - _Admin › Social media_ shows the Discord status and recent errors.
 

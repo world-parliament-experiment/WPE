@@ -117,8 +117,10 @@
 				<dt>{t('admin.discord.login')}</dt>
 				<dd class={{ warn: !dc.login }}>{dc.login ? t('admin.discord.on') : t('admin.discord.off')}</dd>
 				<dt>{t('admin.discord.forum')}</dt>
-				<dd class={{ warn: !dc.forum }}>
-					{dc.forum ? t('admin.discord.posts', { count: dc.posts }) : t('admin.discord.off')}
+				<dd class={{ warn: !dc.forum || dc.channels < dc.topics }}>
+					{dc.forum
+						? `${t('admin.discord.channels', { count: dc.channels, total: dc.topics })} · ${t('admin.discord.posts', { count: dc.posts })}`
+						: t('admin.discord.off')}
 				</dd>
 				<dt>{t('admin.discord.roles')}</dt>
 				<dd class={{ warn: !dc.roles || dc.failingAccounts > 0 }}>
@@ -126,8 +128,8 @@
 					{#if dc.failingAccounts}· {t('admin.discord.failing', { count: dc.failingAccounts })}{/if}
 				</dd>
 			</dl>
-			{#each dc.failures as f (f.id)}
-				<p class="error-text xsmall"><a href="/initiatives/{f.slug}">{f.title}</a>: {f.error}</p>
+			{#each dc.failures as f (f.href)}
+				<p class="error-text xsmall"><a href={f.href}>{f.title}</a>: {f.error}</p>
 			{/each}
 			{#if dc.login}
 				<p class="xsmall muted hint">{t('admin.social.redirectHint')} <code>{data.discordCallbackUrl}</code></p>

@@ -360,6 +360,22 @@ export const discordAccounts = pgTable('discord_accounts', {
 });
 
 /**
+ * The Discord forum channel of a topic: one per topic, created by the bot unless a forum channel named like
+ * the topic's slug already exists. `synced` is the slug, scope and description last applied to it.
+ */
+export const discordChannels = pgTable('discord_channels', {
+	categoryId: integer('category_id')
+		.primaryKey()
+		.references(() => categories.id, { onDelete: 'cascade' }),
+	channelId: text('channel_id'),
+	synced: text('synced'),
+	attempts: integer('attempts').notNull().default(0),
+	nextAttemptAt: ts('next_attempt_at'),
+	error: text('error'),
+	updatedAt: ts('updated_at').notNull().defaultNow()
+});
+
+/**
  * The Discord forum post of an initiative. `announced` is the stage last posted there, or `locked` while the
  * initiative is hidden; the scheduler posts or locks whenever it differs from the initiative.
  */
