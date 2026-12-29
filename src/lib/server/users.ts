@@ -5,6 +5,7 @@ import { db } from './db/index.js';
 import {
 	auditLog,
 	categories,
+	categorySubscriptions,
 	delegations,
 	follows,
 	initiatives,
@@ -15,6 +16,7 @@ import {
 	users,
 	votings
 } from './db/schema.js';
+import { subscribeCountry, subscribeDefaults } from './subscriptions.js';
 
 export const USERNAME_RE = /^[a-zA-Z0-9_.-]{3,32}$/;
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -52,17 +54,22 @@ export async function registerUser(
 
 	if (validateOnly) return { errors };
 
-	const [user] = await db
-		.insert(users)
-		.values({
-			username: input.username,
-			displayName: input.displayName.trim(),
-			email: input.email.trim(),
-			passwordHash: await hashPassword(input.password),
-			country: input.country || null,
-			locale: input.locale ?? 'en'
-		})
-		.returning();
+	const passwordHash = await hashPassword(input.password);
+	const user = await db.transaction(async (tx) => {
+		const [user] = await tx
+			.insert(users)
+			.values({
+				username: input.username,
+				displayName: input.displayName.trim(),
+				email: input.email.trim(),
+				passwordHash,
+				country: input.country || null,
+				locale: input.locale ?? 'en'
+			})
+			.returning();
+		await subscribeDefaults(user.id, user.country, tx);
+		return user;
+	});
 	return { user };
 }
 
@@ -182,7 +189,9 @@ export async function getSettings(userId: number) {
 }
 
 export async function updateProfile(userId: number, input: ProfileInput) {
+	const [before] = await db.select({ country: users.country }).from(users).where(eq(users.id, userId));
 	await db.update(users).set(input).where(eq(users.id, userId));
+	if (input.country !== before?.country) await subscribeCountry(userId, input.country);
 }
 
 export async function changePassword(userId: number, current: string, next: string) {
@@ -205,6 +214,7 @@ export async function deleteAccount(userId: number) {
 	await db.transaction(async (tx) => {
 		await tx.delete(delegations).where(or(eq(delegations.delegatorId, userId), eq(delegations.delegateId, userId)));
 		await tx.delete(follows).where(eq(follows.userId, userId));
+		await tx.delete(categorySubscriptions).where(eq(categorySubscriptions.userId, userId));
 		await tx.delete(tokens).where(eq(tokens.userId, userId));
 		await tx.delete(phoneVerifications).where(eq(phoneVerifications.userId, userId));
 		await tx.delete(sessions).where(eq(sessions.userId, userId));

@@ -5,6 +5,7 @@ import { db } from './db/index.js';
 import { categories, initiatives, users, votings } from './db/schema.js';
 import { createInitiative } from './initiatives.js';
 import { addComment } from './comments.js';
+import { subscribeDefaults } from './subscriptions.js';
 import { castBallot, setDelegation, tallyVoting } from './voting/service.js';
 import type { Choice } from './voting/engine.js';
 
@@ -287,6 +288,7 @@ export async function seed({ log = console.info } = {}) {
 		])
 		.returning();
 	const uid = (username: string) => people.find((p) => p.username === username)!.id;
+	for (const p of people) await subscribeDefaults(p.id, p.country);
 
 	log('Seeding delegations…');
 	for (const [from, to, scope, target] of [

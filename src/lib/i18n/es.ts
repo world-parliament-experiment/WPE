@@ -644,5 +644,14 @@ export const es: Record<MessageKey, string> = {
 	'admin.social.retried': 'Publicaciones reencoladas: {count}',
 	'admin.social.processed': 'Enviadas: {sent} · fallidas: {failed} · omitidas: {skipped}',
 	'staging.banner':
-		'Versión de prueba: los datos pueden restablecerse en cualquier momento y los votos aquí no cuentan.'
+		'Versión de prueba: los datos pueden restablecerse en cualquier momento y los votos aquí no cuentan.',
+	'topics.subscribe': 'Suscribirse',
+	'topics.subscribedLabel': 'Suscrito',
+	'topics.unsubscribe': 'Cancelar suscripción',
+	'topics.subscribed': 'Suscripción guardada. Las iniciativas de este tema aparecen ahora en tus listas.',
+	'topics.unsubscribed': 'Suscripción cancelada. Las iniciativas de este tema ya no aparecen en tus listas.',
+	'topics.subscriptions':
+		'Estás suscrito a {count, plural, one {# tema} other {# temas}}. Tus listas de iniciativas solo muestran estos temas.',
+	'feed.subscribedOnly': 'Se muestran iniciativas de tus temas suscritos.',
+	'feed.manage': 'Gestionar temas'
 };

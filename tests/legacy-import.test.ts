@@ -8,6 +8,7 @@ import { decrypt } from '../src/lib/server/crypto.js';
 import { createDatabase, db, runMigrations, useDatabase } from '../src/lib/server/db/index.js';
 import {
 	categories,
+	categorySubscriptions,
 	comments,
 	delegations,
 	follows,
@@ -73,6 +74,7 @@ beforeAll(async () => {
 		create table comment (id int primary key, parent_id int, initiative_id int, message text, state smallint, reported int,
 			created_by int, created_at timestamp, updated_at timestamp);
 		create table favourite (id int primary key, user_id int, type smallint, friend_id int, initiative_id int);
+		create table user_category_subscription (user_id int, category_id int, primary key (user_id, category_id));
 	`);
 	const q = (text: string, params: unknown[]) => legacy.query(text, params);
 	const user = (id: number, username: string, email: string, roles: string, enabled = true, ai = false) =>
@@ -119,6 +121,7 @@ beforeAll(async () => {
 			(2, 99, 12, 'Reply to a deleted comment', 0, 0, 2, '2024-05-22 00:00:00', '2024-05-22 00:00:00'),
 			(3, null, 13, 'On an article', 0, 0, 2, '2024-05-22 00:00:00', '2024-05-22 00:00:00');
 		insert into favourite values (1, 2, 1, null, 12), (2, 2, 0, 3, null);
+		insert into user_category_subscription values (3, 1), (3, 99);
 		insert into voter values (104, 2, 1, 2, null, null), (104, 3, 2, 1, 'a:1:{i:0;i:2;}', null), (104, 4, 1, 1, null, null);
 	`);
 	const vote = (votingId: number, userId: number, value: number) =>
@@ -273,6 +276,20 @@ describe('importLegacy', () => {
 			[2, 'Reply to a deleted comment', null, 0]
 		]);
 		expect(await db.select({ u: follows.userId, i: follows.initiativeId }).from(follows)).toEqual([{ u: 2, i: 12 }]);
+	});
+
+	it('keeps topic subscriptions and gives everyone else the defaults', async () => {
+		const rows = await db
+			.select({ u: categorySubscriptions.userId, c: categorySubscriptions.categoryId })
+			.from(categorySubscriptions)
+			.orderBy(categorySubscriptions.userId, categorySubscriptions.categoryId);
+		// Bob chose only "Human rights"; all others are German, so they get the global topic and Germany.
+		expect(rows.filter((r) => r.u === 3)).toEqual([{ u: 3, c: 1 }]);
+		expect(rows.filter((r) => r.u === 2)).toEqual([
+			{ u: 2, c: 1 },
+			{ u: 2, c: 2 }
+		]);
+		expect(report.subscriptions).toBe(9);
 	});
 
 	it('continues ids after the imported ones and refuses a second import', async () => {

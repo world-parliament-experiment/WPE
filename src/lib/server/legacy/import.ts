@@ -19,7 +19,8 @@ import { createProposalVoting } from '../voting/service.js';
  * - Votes that delegates cast on behalf of others stay publicly traceable.
  * - Verified mobile numbers are re-encrypted, so members stay eligible voters without a new SMS code.
  * - Gender, birthday, OTPs, avatars and "friends" are dropped (data minimisation).
- * - With `fresh`, only users and topics are copied and the platform starts without any initiatives.
+ * - Topic subscriptions are kept; members without any get the defaults (global topics + own country).
+ * - With `fresh`, only users, topics and subscriptions are copied and the platform starts without any initiatives.
  */
 
 export type LegacyRow = Record<string, unknown>;
@@ -48,6 +49,7 @@ export interface LegacyImportReport {
 	delegations: number;
 	comments: number;
 	follows: number;
+	subscriptions: number;
 	skipped: Record<string, number>;
 	warnings: string[];
 }
@@ -207,6 +209,7 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 		delegations: 0,
 		comments: 0,
 		follows: 0,
+		subscriptions: 0,
 		skipped: {},
 		warnings: []
 	};
@@ -330,6 +333,34 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 			countryCode(c.country)
 		]);
 		categoryIds.add(id);
+	}
+
+	// ---------------- topic subscriptions (table added in 2026; older databases don't have it)
+	let lSubscriptions: LegacyRow[] = [];
+	try {
+		lSubscriptions = await opts.source('select user_id, category_id from user_category_subscription');
+	} catch {
+		report.warnings.push('No user_category_subscription table – every member gets the default topics.');
+	}
+	const subscriptionRows = new Map<string, unknown[]>();
+	for (const s of lSubscriptions) {
+		const userId = Number(s.user_id);
+		const categoryId = Number(s.category_id);
+		if (userIds.has(userId) && categoryIds.has(categoryId)) {
+			subscriptionRows.set(`${userId}:${categoryId}`, [userId, categoryId]);
+		}
+	}
+	// As in the legacy app, members without subscriptions see their default topics: global + own country.
+	const subscribed = new Set([...subscriptionRows.values()].map(([userId]) => userId as number));
+	for (const u of userRows) {
+		const [userId, country] = [u[0] as number, u[11] as string | null];
+		if (subscribed.has(userId)) continue;
+		for (const c of categoryRows) {
+			const [categoryId, scope, countryCode] = [c[0] as number, c[4], c[5]];
+			if (scope === 'global' || (scope === 'national' && country && countryCode === country)) {
+				subscriptionRows.set(`${userId}:${categoryId}`, [userId, categoryId]);
+			}
+		}
 	}
 
 	// ---------------- initiatives (type: 0 future, 1 current, 2 past, 3 program, 4 article; state: 0 draft … 4 deleted)
@@ -698,6 +729,15 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 			],
 			[...followRows.values()]
 		);
+		await insertRows(
+			tx,
+			'category_subscriptions',
+			[
+				['user_id', 'int'],
+				['category_id', 'int']
+			],
+			[...subscriptionRows.values()]
+		);
 
 		for (const table of ['users', 'categories', 'initiatives', 'votings', 'comments']) {
 			await tx.execute(
@@ -731,7 +771,8 @@ export async function importLegacy(opts: LegacyImportOptions): Promise<LegacyImp
 		publicVotes: publicRows.length,
 		delegations: delegationRows.size,
 		comments: commentRows.length,
-		follows: followRows.size
+		follows: followRows.size,
+		subscriptions: subscriptionRows.size
 	});
 	return report;
 }

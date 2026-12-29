@@ -614,5 +614,13 @@ export const zh: Record<MessageKey, string> = {
 	'admin.social.error': '操作失败：{message}',
 	'admin.social.retried': '重新排队的帖子：{count}',
 	'admin.social.processed': '已发送：{sent} · 失败：{failed} · 已跳过：{skipped}',
-	'staging.banner': '测试版本——数据可能随时被重置，此处的投票不计入结果。'
+	'staging.banner': '测试版本——数据可能随时被重置，此处的投票不计入结果。',
+	'topics.subscribe': '订阅',
+	'topics.subscribedLabel': '已订阅',
+	'topics.unsubscribe': '取消订阅',
+	'topics.subscribed': '已订阅。该议题的倡议现在会出现在你的列表中。',
+	'topics.unsubscribed': '已取消订阅。该议题的倡议将不再出现在你的列表中。',
+	'topics.subscriptions': '你已订阅 {count, plural, other {# 个议题}}。你的倡议列表只显示这些议题。',
+	'feed.subscribedOnly': '正在显示你订阅议题中的倡议。',
+	'feed.manage': '管理议题'
 };

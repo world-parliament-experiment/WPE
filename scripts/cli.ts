@@ -14,6 +14,7 @@ import { processSocialQueue, retryFailedPosts, socialStatus } from '../src/lib/s
 import { importLegacy } from '../src/lib/server/legacy/import.js';
 import { normalizePhone } from '../src/lib/server/phone.js';
 import { seed } from '../src/lib/server/seed.js';
+import { subscribeDefaults, subscribeToNewCategory } from '../src/lib/server/subscriptions.js';
 import { runLifecycle, tallyVoting } from '../src/lib/server/voting/service.js';
 import { slugify } from '../src/lib/text.js';
 
@@ -103,6 +104,7 @@ async function main() {
 					phoneVerifiedAt: new Date()
 				})
 				.returning({ id: users.id });
+			await subscribeDefaults(user.id, null);
 			console.info(`Created user #${user.id} (${role}).`);
 			break;
 		}
@@ -116,7 +118,11 @@ async function main() {
 				.from(categories)
 				.where(sql`lower(${categories.name}) = lower(${name})`);
 			if (existing) throw new Error('Category exists.');
-			await db.insert(categories).values({ name, slug: slugify(name), scope, countryCode: values.country ?? null });
+			const [created] = await db
+				.insert(categories)
+				.values({ name, slug: slugify(name), scope, countryCode: values.country ?? null })
+				.returning({ id: categories.id });
+			await subscribeToNewCategory(created.id);
 			console.info(`Created category "${name}".`);
 			break;
 		}

@@ -24,6 +24,18 @@
 			{c.name}
 		</h1>
 		{#if c.description}<p class="lead">{c.description}</p>{/if}
+		{#if data.user}
+			<form method="POST" action="?/subscribe" {@attach enhanced()}>
+				<input type="hidden" name="on" value={data.subscribed ? '0' : '1'} />
+				<button
+					class={['btn', 'sm', data.subscribed && 'primary']}
+					title={data.subscribed ? t('topics.unsubscribe') : undefined}
+				>
+					<Icon name={data.subscribed ? 'check' : 'bell'} size={16} />
+					{data.subscribed ? t('topics.subscribedLabel') : t('topics.subscribe')}
+				</button>
+			</form>
+		{/if}
 	</header>
 
 	<div class="layout-aside">

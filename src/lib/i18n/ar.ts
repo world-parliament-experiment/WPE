@@ -635,5 +635,14 @@ export const ar: Record<MessageKey, string> = {
 	'admin.social.error': 'لم ينجح ذلك: {message}',
 	'admin.social.retried': 'المنشورات المعاد جدولتها: {count}',
 	'admin.social.processed': 'أُرسلت: {sent} · فشلت: {failed} · تم تخطيها: {skipped}',
-	'staging.banner': 'نسخة تجريبية – قد تُحذف البيانات في أي وقت، والأصوات هنا لا تُحتسب.'
+	'staging.banner': 'نسخة تجريبية – قد تُحذف البيانات في أي وقت، والأصوات هنا لا تُحتسب.',
+	'topics.subscribe': 'اشترك',
+	'topics.subscribedLabel': 'مشترك',
+	'topics.unsubscribe': 'إلغاء الاشتراك',
+	'topics.subscribed': 'تم الاشتراك. ستظهر مبادرات هذا الموضوع الآن في قوائمك.',
+	'topics.unsubscribed': 'تم إلغاء الاشتراك. لن تظهر مبادرات هذا الموضوع في قوائمك بعد الآن.',
+	'topics.subscriptions':
+		'أنت مشترك في {count, plural, zero {لا مواضيع} one {موضوع واحد} two {موضوعين} few {# مواضيع} many {# موضوعًا} other {# موضوع}}. تعرض قوائم المبادرات الخاصة بك هذه المواضيع فقط.',
+	'feed.subscribedOnly': 'تُعرض المبادرات من المواضيع التي اشتركت فيها.',
+	'feed.manage': 'إدارة المواضيع'
 };

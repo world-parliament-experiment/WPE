@@ -4,6 +4,7 @@ import { db } from './db/index.js';
 import { auditLog, categories, comments, follows, initiatives, users, votings, type Voting } from './db/schema.js';
 import { aiAssistant } from './integrations/ai.js';
 import { queueSocialPosts } from './integrations/social.js';
+import { subscribedTopics } from './subscriptions.js';
 import { createProposalVoting } from './voting/service.js';
 
 export type Stage = (typeof initiatives.stage.enumValues)[number];
@@ -79,6 +80,8 @@ export interface ListOptions {
 	includeHidden?: boolean;
 	onlyHidden?: boolean;
 	ids?: number[];
+	/** Only initiatives in topics this member subscribed to. */
+	subscriberId?: number;
 }
 
 const commentCount = sql<number>`(select count(*)::int from ${comments} c where c.initiative_id = ${initiatives.id} and c.state = 'visible')`;
@@ -96,6 +99,7 @@ export async function listInitiatives(opts: ListOptions = {}) {
 	}
 	if (opts.categoryId) where.push(eq(initiatives.categoryId, opts.categoryId));
 	if (opts.authorId) where.push(eq(initiatives.authorId, opts.authorId));
+	if (opts.subscriberId) where.push(inArray(initiatives.categoryId, subscribedTopics(opts.subscriberId)));
 	if (opts.ids) where.push(opts.ids.length ? inArray(initiatives.id, opts.ids) : sql`false`);
 	if (opts.q?.trim()) {
 		const term = `%${opts.q.trim().replace(/[%_\\]/g, (c) => `\\${c}`)}%`;

@@ -653,5 +653,14 @@ export const ru: Record<MessageKey, string> = {
 	'admin.social.error': 'Не получилось: {message}',
 	'admin.social.retried': 'Публикаций снова в очереди: {count}',
 	'admin.social.processed': 'Отправлено: {sent} · ошибки: {failed} · пропущено: {skipped}',
-	'staging.banner': 'Тестовая версия – данные могут быть сброшены в любой момент, голоса здесь не учитываются.'
+	'staging.banner': 'Тестовая версия – данные могут быть сброшены в любой момент, голоса здесь не учитываются.',
+	'topics.subscribe': 'Подписаться',
+	'topics.subscribedLabel': 'Вы подписаны',
+	'topics.unsubscribe': 'Отписаться',
+	'topics.subscribed': 'Подписка оформлена. Инициативы этой темы теперь появляются в ваших списках.',
+	'topics.unsubscribed': 'Подписка отменена. Инициативы этой темы больше не появляются в ваших списках.',
+	'topics.subscriptions':
+		'Вы подписаны на {count, plural, one {# тему} few {# темы} many {# тем} other {# темы}}. В ваших списках инициатив показываются только эти темы.',
+	'feed.subscribedOnly': 'Показаны инициативы из тем, на которые вы подписаны.',
+	'feed.manage': 'Управлять темами'
 };

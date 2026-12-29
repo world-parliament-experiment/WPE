@@ -62,6 +62,11 @@
 			<div>
 				<h2>{t('dashboard.openBallots')}</h2>
 				<p class="xsmall muted row" style="gap:.3rem"><Icon name="lock" size={13} /> {t('dashboard.privateStatus')}</p>
+				<p class="xsmall muted row" style="gap:.3rem">
+					<Icon name="bell" size={13} />
+					{t('feed.subscribedOnly')}
+					<a href="/topics">{t('feed.manage')}</a>
+				</p>
 			</div>
 			<a href="/initiatives?stage=open">{t('dashboard.allOpen')} →</a>
 		</div>

@@ -105,6 +105,13 @@
 		<span aria-live="polite">{t('explore.results', { count: i18n().number(data.total) })}</span>
 		{#if filtered}<a href="/initiatives">{t('explore.reset')}</a>{/if}
 	</div>
+	{#if data.subscribedOnly}
+		<p class="xsmall muted row" style="gap:.3rem">
+			<Icon name="bell" size={13} />
+			{t('feed.subscribedOnly')}
+			<a href="/topics">{t('feed.manage')}</a>
+		</p>
+	{/if}
 
 	{#if data.items.length}
 		<div class="grid grid-3">

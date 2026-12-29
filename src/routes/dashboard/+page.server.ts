@@ -13,7 +13,7 @@ type BallotStatus = { kind: 'voted' } | { kind: 'delegated'; name: string } | { 
 export const load: PageServerLoad = async (event) => {
 	const user = requireUser(event);
 	const [open, followed, mine] = await Promise.all([
-		listInitiatives({ stage: ['ballot', 'proposal'], sort: 'closing', pageSize: 9 }),
+		listInitiatives({ stage: ['ballot', 'proposal'], sort: 'closing', pageSize: 9, subscriberId: user.id }),
 		followedIds(user.id).then((ids) => listInitiatives({ ids, sort: 'new', pageSize: 12 })),
 		listInitiatives({ authorId: user.id, sort: 'new', pageSize: 12, includeHidden: true })
 	]);

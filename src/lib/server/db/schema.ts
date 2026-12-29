@@ -265,6 +265,24 @@ export const follows = pgTable(
 	(t) => [primaryKey({ columns: [t.userId, t.initiativeId] })]
 );
 
+/** Topics a member is subscribed to; logged-in lists only show initiatives from these topics. */
+export const categorySubscriptions = pgTable(
+	'category_subscriptions',
+	{
+		userId: integer('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		categoryId: integer('category_id')
+			.notNull()
+			.references(() => categories.id, { onDelete: 'cascade' }),
+		createdAt: ts('created_at').notNull().defaultNow()
+	},
+	(t) => [
+		primaryKey({ columns: [t.userId, t.categoryId] }),
+		index('category_subscriptions_category_idx').on(t.categoryId)
+	]
+);
+
 export const auditLog = pgTable(
 	'audit_log',
 	{

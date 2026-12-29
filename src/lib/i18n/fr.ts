@@ -658,5 +658,14 @@ export const fr: Record<MessageKey, string> = {
 	'admin.social.retried': 'Publications remises en file : {count}',
 	'admin.social.processed': 'Envoyées : {sent} · échouées : {failed} · ignorées : {skipped}',
 	'staging.banner':
-		'Version de test – les données peuvent être réinitialisées à tout moment et les votes ici ne comptent pas.'
+		'Version de test – les données peuvent être réinitialisées à tout moment et les votes ici ne comptent pas.',
+	'topics.subscribe': 'S’abonner',
+	'topics.subscribedLabel': 'Abonné',
+	'topics.unsubscribe': 'Se désabonner',
+	'topics.subscribed': 'Abonnement enregistré. Les initiatives de ce thème apparaissent désormais dans vos listes.',
+	'topics.unsubscribed': 'Désabonnement enregistré. Les initiatives de ce thème n’apparaissent plus dans vos listes.',
+	'topics.subscriptions':
+		'Vous êtes abonné à {count, plural, one {# thème} many {# de thèmes} other {# thèmes}}. Vos listes d’initiatives n’affichent que ces thèmes.',
+	'feed.subscribedOnly': 'Initiatives de vos thèmes abonnés.',
+	'feed.manage': 'Gérer les thèmes'
 };

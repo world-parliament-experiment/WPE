@@ -125,6 +125,13 @@
 				<div>
 					<h2>{t('home.ballots.title')}</h2>
 					<p>{t('home.ballots.lead')}</p>
+					{#if data.user}
+						<p class="xsmall muted row" style="gap:.3rem">
+							<Icon name="bell" size={13} />
+							{t('feed.subscribedOnly')}
+							<a href="/topics">{t('feed.manage')}</a>
+						</p>
+					{/if}
 				</div>
 				<a class="btn sm" href="/initiatives?stage=ballot">{t('home.viewAll')} <Icon name="arrowRight" size={16} /></a>
 			</div>

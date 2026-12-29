@@ -642,5 +642,14 @@ export const de: Record<MessageKey, string> = {
 	'admin.social.error': 'Das hat nicht geklappt: {message}',
 	'admin.social.retried': 'Erneut eingereihte Beiträge: {count}',
 	'admin.social.processed': 'Gesendet: {sent} · fehlgeschlagen: {failed} · übersprungen: {skipped}',
-	'staging.banner': 'Testversion – Daten können jederzeit zurückgesetzt werden, Abstimmungen hier zählen nicht.'
+	'staging.banner': 'Testversion – Daten können jederzeit zurückgesetzt werden, Abstimmungen hier zählen nicht.',
+	'topics.subscribe': 'Abonnieren',
+	'topics.subscribedLabel': 'Abonniert',
+	'topics.unsubscribe': 'Abo beenden',
+	'topics.subscribed': 'Abonniert. Initiativen aus diesem Thema erscheinen jetzt in deinen Listen.',
+	'topics.unsubscribed': 'Abo beendet. Initiativen aus diesem Thema erscheinen nicht mehr in deinen Listen.',
+	'topics.subscriptions':
+		'Du hast {count, plural, one {# Thema} other {# Themen}} abonniert. Deine Initiativlisten zeigen nur diese Themen.',
+	'feed.subscribedOnly': 'Es werden Initiativen aus deinen abonnierten Themen angezeigt.',
+	'feed.manage': 'Themen verwalten'
 };

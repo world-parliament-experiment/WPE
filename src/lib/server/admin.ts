@@ -2,6 +2,7 @@ import { and, count, desc, eq, gt, ilike, or, sql } from 'drizzle-orm';
 import { slugify } from '../text.js';
 import { db } from './db/index.js';
 import { auditLog, categories, comments, initiatives, users } from './db/schema.js';
+import { subscribeToNewCategory } from './subscriptions.js';
 
 export type Role = (typeof users.role.enumValues)[number];
 export const ROLES = users.role.enumValues;
@@ -87,6 +88,7 @@ export async function createCategory(input: {
 		.insert(categories)
 		.values({ ...input, slug: slugify(input.name) })
 		.returning({ id: categories.id });
+	await subscribeToNewCategory(row.id);
 	return row.id;
 }
 

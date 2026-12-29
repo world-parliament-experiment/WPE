@@ -632,7 +632,16 @@ export const en = {
 	'admin.social.error': 'That did not work: {message}',
 	'admin.social.retried': 'Failed posts queued again: {count}',
 	'admin.social.processed': 'Sent: {sent} · failed: {failed} · skipped: {skipped}',
-	'staging.banner': 'Test version – data may be reset at any time and votes here do not count.'
+	'staging.banner': 'Test version – data may be reset at any time and votes here do not count.',
+	'topics.subscribe': 'Subscribe',
+	'topics.subscribedLabel': 'Subscribed',
+	'topics.unsubscribe': 'Unsubscribe',
+	'topics.subscribed': 'Subscribed. Initiatives from this topic now appear in your lists.',
+	'topics.unsubscribed': 'Unsubscribed. Initiatives from this topic no longer appear in your lists.',
+	'topics.subscriptions':
+		'You’re subscribed to {count, plural, one {# topic} other {# topics}}. Your lists of initiatives only show these topics.',
+	'feed.subscribedOnly': 'Showing initiatives from your subscribed topics.',
+	'feed.manage': 'Manage topics'
 } as const;
 
 export type MessageKey = keyof typeof en;
