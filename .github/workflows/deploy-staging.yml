@@ -1,0 +1,43 @@
+name: Deploy staging
+
+# Updates the test copy at beta.digitalrepublic.world (deploy/STAGING.md) whenever the revamp branch is pushed.
+on:
+  push:
+    branches:
+      - wpe_revamp_2026
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to the staging directory
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          script: |
+            set -e
+            cd /data/httpd/beta.digitalrepublic.world
+
+            BEFORE=$(git rev-parse HEAD)
+            git pull --ff-only origin wpe_revamp_2026
+            AFTER=$(git rev-parse HEAD)
+            if [ "$BEFORE" = "$AFTER" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+              echo "No new commits - nothing to deploy."
+              exit 0
+            fi
+
+            if [ "$BEFORE" != "$AFTER" ] && git diff --name-only "$BEFORE" "$AFTER" | grep -q "package-lock.json"; then
+              npm ci
+            fi
+
+            npm run build
+            NODE_ENV=production npm run db:migrate
+
+            sudo systemctl restart wpe-staging
+            sleep 3
+            systemctl is-active --quiet wpe-staging
+            echo "Staging deployment complete."

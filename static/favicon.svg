@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<g fill="none" stroke-width="11" transform="rotate(-81 32 32)">
+		<circle cx="32" cy="32" r="22" stroke="#e30613" stroke-dasharray="11.61 126.62" stroke-dashoffset="0.00"/>
+		<circle cx="32" cy="32" r="22" stroke="#f39200" stroke-dasharray="11.61 126.62" stroke-dashoffset="-13.82"/>
+		<circle cx="32" cy="32" r="22" stroke="#ffcc00" stroke-dasharray="11.61 126.62" stroke-dashoffset="-27.65"/>
+		<circle cx="32" cy="32" r="22" stroke="#95c11f" stroke-dasharray="11.61 126.62" stroke-dashoffset="-41.47"/>
+		<circle cx="32" cy="32" r="22" stroke="#00a19a" stroke-dasharray="11.61 126.62" stroke-dashoffset="-55.29"/>
+		<circle cx="32" cy="32" r="22" stroke="#009fe3" stroke-dasharray="11.61 126.62" stroke-dashoffset="-69.12"/>
+		<circle cx="32" cy="32" r="22" stroke="#1d63b0" stroke-dasharray="11.61 126.62" stroke-dashoffset="-82.94"/>
+		<circle cx="32" cy="32" r="22" stroke="#2c2a87" stroke-dasharray="11.61 126.62" stroke-dashoffset="-96.76"/>
+		<circle cx="32" cy="32" r="22" stroke="#8e1b7f" stroke-dasharray="11.61 126.62" stroke-dashoffset="-110.58"/>
+		<circle cx="32" cy="32" r="22" stroke="#e6007e" stroke-dasharray="11.61 126.62" stroke-dashoffset="-124.41"/>
+	</g>
+</svg>

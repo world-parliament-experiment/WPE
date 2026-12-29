@@ -1,38 +1,32 @@
-###> symfony/framework-bundle ###
-# Symfony / PHP
-/vendor/
-/var/
-/public/bundles/
-/node_modules/
-/bin/
+node_modules
 
+# SvelteKit / Vite output
+/.svelte-kit
+/build
+.output
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
 
-# Symfony Flex recipes lock files
-.env.local
-.env.*.local
-.env.test
-.env.dev
-.env.prod.local
+# Local data (PGlite dev database, uploads)
+/data/
+/static/uploads/
 
-config/secrets/
-/config/secrets/prod/prod.decrypt.private.php
-#/config/packages/
-/public/bundles/
-/var/
-
-# Logs & cache
-var/*
-!var/.gitkeep
-/vendor/
-###< symfony/framework-bundle ###
-
-###> phpunit/phpunit ###
-.symfony/*
-/phpunit.xml
-.phpunit.result.cache
-coverage/
-###< phpunit/phpunit ###
-
-git
-git.pub
+# Env
 .env
+.env.*
+!.env.example
+
+# Tests / coverage
+coverage/
+
+# Python
+__pycache__/
+.venv/
+
+# Legacy PHP leftovers (pre-2026 Symfony app lives on the develop branch)
+/vendor/
+/var/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,14 +1,18 @@
-/.github/ @RoPhSe1978 @cylusion
+/.github/               @RoPhSe1978 @cylusion
 docker-compose.yml      @RoPhSe1978 @cylusion
 Dockerfile              @RoPhSe1978 @cylusion
-
-# Symfony config
-/config/                @RoPhSe1978 @cylusion
+/deploy/                @RoPhSe1978 @cylusion
 .env*                   @RoPhSe1978 @cylusion
 
-# Database migrations (extra eyes!)
-/migrations/            @RoPhSe1978 @cylusion
+# Database schema and migrations (extra eyes!)
+/drizzle/                         @RoPhSe1978 @cylusion
+/src/lib/server/db/               @RoPhSe1978 @cylusion
+/src/lib/server/legacy/           @RoPhSe1978 @cylusion
 
-# Composer dependencies
-composer.json           @RoPhSe1978 @cylusion
-composer.lock           @RoPhSe1978 @cylusion
+# Vote secrecy and tallying (extra eyes!)
+/src/lib/server/voting/           @RoPhSe1978 @cylusion
+/src/lib/server/crypto.ts         @RoPhSe1978 @cylusion
+
+# Dependencies
+package.json            @RoPhSe1978 @cylusion
+package-lock.json       @RoPhSe1978 @cylusion
