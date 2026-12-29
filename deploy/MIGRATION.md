@@ -276,7 +276,7 @@ The SSH user (`SERVER_USER`) needs:
 <deploy-user> ALL=(root) NOPASSWD: /usr/bin/systemctl restart wpe
 ```
 
-The workflow pulls `develop`. Until `wpe_revamp_2026` is merged into `develop`, either merge it first or change the branch in the workflow and on the server (`git checkout develop` after the merge).
+The workflow pulls `develop`. Until `wpe_revamp_2026` is merged into `develop`, `.github/workflows/deploy-revamp.yml` does the same on every push to `wpe_revamp_2026`. After the merge, switch the server checkout (`git checkout develop`) and delete `deploy-revamp.yml`, so only one workflow deploys to `/srv/html/wpe`.
 
 ## 11. Tell the users
 

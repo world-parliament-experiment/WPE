@@ -123,7 +123,7 @@ Add more testers with `sudo htpasswd /etc/apache2/wpe-staging.htpasswd <name>` (
 
 ## 7. Automatic updates (optional)
 
-`.github/workflows/deploy-staging.yml` updates staging on every push to `wpe_revamp_2026`, so fixes reach the testers within minutes. It uses the same repository secrets as the live deployment. Allow the SSH user to restart the service (`sudo visudo -f /etc/sudoers.d/wpe`):
+Pushes to `wpe_revamp_2026` are deployed automatically to `/srv/html/wpe` (the `wpe` service) by `.github/workflows/deploy-revamp.yml`, not to this test copy. To update staging automatically as well, add a second job to that workflow with the commands below. It uses the same repository secrets as the live deployment. Allow the SSH user to restart the services (`sudo visudo -f /etc/sudoers.d/wpe`):
 
 ```
 <deploy-user> ALL=(root) NOPASSWD: /usr/bin/systemctl restart wpe, /usr/bin/systemctl restart wpe-staging
