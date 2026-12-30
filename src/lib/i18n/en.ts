@@ -408,8 +408,9 @@ export const en = {
 	'admin.categoryInUse': 'This topic still has initiatives and can’t be deleted.',
 
 	'footer.tagline': 'An experiment in global democracy since 1999.',
-	'footer.original': 'The original project can still be accessed at demo.tgde.org',
-	'footer.paper': 'Working paper “United Humans” (PDF)',
+	'footer.original': 'The original project can still be accessed {link}.',
+	'footer.here': 'here',
+	'footer.paper': 'Discussion Paper “United Humans” (PDF)',
 	'footer.platform': 'Platform',
 	'footer.about': 'About',
 	'footer.source': 'Source code',

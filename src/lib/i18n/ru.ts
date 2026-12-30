@@ -421,8 +421,9 @@ export const ru: Record<MessageKey, string> = {
 	'admin.categoryInUse': 'В этой теме ещё есть инициативы, поэтому её нельзя удалить.',
 
 	'footer.tagline': 'Эксперимент в области глобальной демократии с 1999 года.',
-	'footer.original': 'Исходный проект по-прежнему доступен на demo.tgde.org',
-	'footer.paper': 'Рабочий документ «United Humans» (PDF)',
+	'footer.original': 'Исходный проект по-прежнему доступен {link}.',
+	'footer.here': 'здесь',
+	'footer.paper': 'Дискуссионный документ «United Humans» (PDF)',
 	'footer.platform': 'Платформа',
 	'footer.about': 'О проекте',
 	'footer.source': 'Исходный код',

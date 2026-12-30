@@ -3,6 +3,7 @@
 
 	const i18n = useI18n();
 	const t = $derived(i18n().t);
+	const original = $derived(t('footer.original', { link: '\u0000' }).split('\u0000'));
 	const year = new Date().getFullYear();
 </script>
 
@@ -13,7 +14,11 @@
 			<img src="/logo.png" alt={t('meta.title')} width="190" height="85" loading="lazy" />
 			<p class="small muted">{t('footer.tagline')}</p>
 			<p class="small external">
-				<a href="https://demo.tgde.org" rel="noopener" target="_blank">{t('footer.original')}</a>
+				<span>
+					{original[0]}<a href="https://demo.tgde.org" rel="noopener" target="_blank">
+						{t('footer.here')}
+					</a>{original[1]}
+				</span>
 				<a href="https://www.democracywithoutborders.org/files/DWBDPRT2018.pdf" rel="noopener" target="_blank">
 					{t('footer.paper')}
 				</a>

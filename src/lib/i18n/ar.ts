@@ -413,8 +413,9 @@ export const ar: Record<MessageKey, string> = {
 	'admin.categoryInUse': 'لا يزال هذا الموضوع يحتوي على مبادرات ولا يمكن حذفه.',
 
 	'footer.tagline': 'تجربة في الديمقراطية العالمية منذ عام 1999.',
-	'footer.original': 'لا يزال المشروع الأصلي متاحًا على demo.tgde.org',
-	'footer.paper': 'ورقة عمل «\u2068United Humans\u2069» (\u2068PDF\u2069)',
+	'footer.original': 'لا يزال المشروع الأصلي متاحًا {link}.',
+	'footer.here': 'هنا',
+	'footer.paper': 'ورقة نقاش «\u2068United Humans\u2069» (\u2068PDF\u2069)',
 	'footer.platform': 'المنصة',
 	'footer.about': 'حول',
 	'footer.source': 'الشفرة المصدرية',

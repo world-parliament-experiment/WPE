@@ -423,8 +423,9 @@ export const fr: Record<MessageKey, string> = {
 	'admin.categoryInUse': 'Ce thème contient encore des initiatives et ne peut pas être supprimé.',
 
 	'footer.tagline': 'Une expérience de démocratie mondiale depuis 1999.',
-	'footer.original': 'Le projet d’origine reste accessible sur demo.tgde.org',
-	'footer.paper': 'Document de travail « United Humans » (PDF)',
+	'footer.original': 'Le projet d’origine reste accessible {link}.',
+	'footer.here': 'ici',
+	'footer.paper': 'Document de discussion « United Humans » (PDF)',
 	'footer.platform': 'Plateforme',
 	'footer.about': 'À propos',
 	'footer.source': 'Code source',
