@@ -133,7 +133,7 @@ There are no cron jobs for votings. A scheduler inside the app runs every minute
 
 **Scrapers.**
 
-- `scrape` runs `python/scrape_<CC>.py` with `PYTHON_BIN` (default `python3`, needs `pip install -r python/requirements.txt` or the Debian packages `python3-requests python3-lxml`).
+- `scrape` runs `python/scrape_<CC>.py` with `PYTHON_BIN` (default `python3`, needs `pip install -r python/requirements.txt` or the Debian packages `python3-requests python3-lxml python3-bs4`).
 - It imports new titles as proposals by `<user>` in `<category>`.
 - `--delete` first removes that user's proposals in the category that nobody has voted on yet.
 - Schedule it with cron; see [`deploy/crontab.example`](deploy/crontab.example).
@@ -181,7 +181,7 @@ This starts a free [Cloudflare quick tunnel](https://developers.cloudflare.com/c
 The deployment files are in `deploy/`. Moving the existing Symfony server is covered in [`deploy/MIGRATION.md`](deploy/MIGRATION.md). A password-protected test copy for collaborators (`STAGING=true`, e.g. `beta.digitalrepublic.world`) is described in [`deploy/STAGING.md`](deploy/STAGING.md). One-time setup for a new server:
 
 ```bash
-# Node.js 22 (e.g. from NodeSource), python3-requests, python3-lxml, PostgreSQL
+# Node.js 22 (e.g. from NodeSource), python3-requests, python3-lxml, python3-bs4, PostgreSQL
 git clone --branch wpe_revamp_2026 https://github.com/world-parliament-experiment/WPE.git /srv/html/wpe   # or develop once merged
 cd /srv/html/wpe
 cp .env.example .env && $EDITOR .env

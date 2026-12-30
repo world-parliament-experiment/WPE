@@ -23,8 +23,9 @@ Expect about an hour, including a short downtime (steps 7–8). All commands run
 ```bash
 # Node.js 22 LTS
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt-get install -y nodejs python3-requests python3-lxml
+sudo apt-get install -y nodejs python3-requests python3-lxml python3-bs4
 node -v                                     # v22.x
+sudo -u www-data python3 -c "import bs4, lxml, requests; print('ok')"   # scraper dependencies
 
 sudo a2enmod proxy proxy_http headers       # Apache reverse proxy
 ```
