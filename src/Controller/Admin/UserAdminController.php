@@ -8,7 +8,6 @@ use JMS\Serializer\SerializerInterface;
 use App\Entity\User;
 use App\Entity\Category;
 use Doctrine\ORM\Mapping\Id;
-use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 use FOS\UserBundle\FOSUserEvents;
@@ -81,14 +80,16 @@ class UserAdminController extends BaseController
 
 
     /**
-     * Deletes a product entity.
+     * "Delete" anonymises the account (right to erasure): personal data is overwritten and personal links are
+     * removed, while initiatives, comments and voting records stay attributed to "Deleted user #<id>".
+     * A hard delete is not possible for active members, as other records reference them.
      *
      * @Route("/{id}/delete", name="admin_user_delete", methods={"POST"})
      * @param Request $request
-     * @param User $user
+     * @param UserManager $userManager
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
      */
-    public function deleteAction(Request $request, int $id)
+    public function deleteAction(Request $request, int $id, UserManager $userManager)
     {
         $em = $this->managerRegistry->getManager();
         $user = $em->getRepository(User::class)->find($id);
@@ -101,19 +102,12 @@ class UserAdminController extends BaseController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            try {
-                $em->remove($user);
-                $em->flush();
-
-                $this->addFlash(
-                    'success',
-                    'user.flash.delete'
-                );
-            } catch (ForeignKeyConstraintViolationException $e) {
-                $this->addFlash(
-                    'danger',
-                    'user.flash.foreign_key_constraint'
-                );
+            if ($user === $this->getUser()) {
+                $this->addFlash('danger', 'user.flash.delete_self');
+            } elseif ($userManager->anonymizeUser($user)) {
+                $this->addFlash('success', 'user.flash.delete');
+            } else {
+                $this->addFlash('info', 'user.flash.already_anonymized');
             }
         }
 

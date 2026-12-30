@@ -109,14 +109,18 @@ user:
         submit: Save Preferences
         success: Your feed preferences have been saved.
     button:
-        delete: Delete
+        delete: Delete (anonymise)
         overview: Overview
         save: Save
     flash:
-        delete: User successfully deleted
+        delete: The account was anonymised. Personal data is erased; contributions now show "Deleted user".
+        delete_self: You cannot delete your own account here.
+        already_anonymized: This account has already been anonymised.
         update: User successfully updated
         foreign_key_constraint: This user is still referenced by other records (such as initiatives, comments, or votes) and cannot be deleted.
 
+    delete:
+        confirm: Erase all personal data of this person? Name, e-mail, phone, avatar, delegations, favourites and votes in running votings are removed; initiatives and comments stay as "Deleted user". This cannot be undone.
     label:
         roles: All roles
         groups: Groups

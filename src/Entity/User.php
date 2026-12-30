@@ -34,6 +34,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     const DEFAULT_ROLE = 'ROLE_USER';
 
+    /** Username of accounts anonymised on request (right to erasure), followed by the user id. */
+    const ANONYMIZED_PREFIX = 'Deleted user #';
+
     const ROLE_SUPER_ADMIN = 'ROLE_SUPERADMIN';
 
     /**
@@ -779,6 +782,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setAiPersona(?string $aiPersona): void
     {
         $this->aiPersona = $aiPersona;
+    }
+
+    public function setLastLogin(?\DateTime $lastLogin = null)
+    {
+        $this->lastLogin = $lastLogin;
+
+        return $this;
+    }
+
+    /** True for accounts anonymised by UserManager::anonymizeUser(). */
+    public function isAnonymized(): bool
+    {
+        return strpos((string) $this->username, self::ANONYMIZED_PREFIX) === 0;
     }
 
     public function __toString() 

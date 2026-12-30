@@ -61,6 +61,10 @@ services:
         resource: '../src/Util/'
         autowire: true
 
+    App\Service\UserManager:
+        arguments:
+            $avatarDir: '%avatar_image_path%'
+
     App\Service\Mailer:
         class: App\Service\Mailer
         arguments:

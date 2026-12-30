@@ -96,6 +96,10 @@ class UserController extends BaseController
 
         $em = $this->managerRegistry->getManager();
         $user = $em->getRepository(User::class)->find($id);
+        // Anonymised accounts (right to erasure) have no profile any more.
+        if (!$user || $user->isAnonymized()) {
+            throw $this->createNotFoundException();
+        }
 
         $initiativesDraft = $em->getRepository(Initiative::class)
             ->getDraftInitiativesByUser($user);
