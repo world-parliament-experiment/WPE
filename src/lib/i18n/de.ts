@@ -293,8 +293,7 @@ export const de: Record<MessageKey, string> = {
 	'settings.passwordChanged': 'Passwort geändert.',
 	'settings.danger': 'Konto löschen',
 	'settings.dangerText':
-		'Beim Löschen werden deine persönlichen Daten und alle Delegationen von und an dich entfernt. Deine Vorschläge und Kommentare bleiben, einem gelöschten Konto zugeordnet. Geheime Stimmen waren nie mit dir verknüpft; Ergebnisse abgeschlossener Abstimmungen bleiben unverändert.',
-	'settings.deleteConfirm': 'Gib zur Bestätigung deinen Benutzernamen ein',
+		'Beim Löschen werden deine persönlichen Daten gelöscht und alle Delegationen von und an dich entfernt. Deine Vorschläge bleiben, einem gelöschten Konto zugeordnet; ebenso deine Kommentare, außer du lässt sie unten mitlöschen. Geheime Stimmen waren nie mit dir verknüpft, und Ergebnisse abgeschlossener Abstimmungen bleiben unverändert.',
 	'settings.delete': 'Mein Konto löschen',
 
 	'auth.login.title': 'Willkommen zurück',
@@ -481,7 +480,6 @@ export const de: Record<MessageKey, string> = {
 	'settings.bioHint':
 		'Erzähle, wofür du stehst – das hilft anderen zu entscheiden, ob sie dir ihre Stimme anvertrauen.',
 	'settings.noCountry': 'Keine Angabe',
-	'settings.deleteMismatch': 'Der Benutzername stimmt nicht überein.',
 	'settings.deleted': 'Dein Konto wurde gelöscht. Danke fürs Mitmachen.',
 	'about.toc': 'Auf dieser Seite',
 	'about.secrecy.lead':
@@ -689,5 +687,31 @@ export const de: Record<MessageKey, string> = {
 	'admin.discord.off': 'Aus',
 	'admin.discord.posts': '{count, plural, one {# Beitrag} other {# Beiträge}}',
 	'admin.discord.linked': '{count, plural, one {# verbundenes Konto} other {# verbundene Konten}}',
-	'admin.discord.failing': '{count, plural, one {# mit Fehler} other {# mit Fehler}}'
+	'admin.discord.failing': '{count, plural, one {# mit Fehler} other {# mit Fehler}}',
+	'mail.deleteSubject': 'Bestätige das Löschen deines Kontos – World Parliament Experiment',
+	'mail.deleteBody':
+		'Hallo {name},\n\njemand (hoffentlich du) möchte dein Konto löschen. Öffne zur Bestätigung diesen Link und wähle, ob auch deine Kommentare entfernt werden sollen:\n\n{link}\n\nDer Link ist 2 Stunden gültig. Falls du das nicht angefordert hast, ignoriere diese E-Mail; dein Konto bleibt bestehen.',
+	'mail.deletedSubject': 'Dein Konto wurde gelöscht – World Parliament Experiment',
+	'mail.deletedBody':
+		'Hallo {name},\n\ndein Konto beim World Parliament Experiment wurde gelöscht und deine persönlichen Daten wurden entfernt. Dies ist die letzte E-Mail, die du von uns erhältst.\n\nFalls du dein Konto nicht selbst gelöscht hast, schreib bitte an team@world-parliament.org.\n\nDanke, dass du mitgemacht hast.',
+	'settings.data': 'Deine Daten',
+	'settings.dataText':
+		'Lade alles, was über dich gespeichert ist, als Datei (JSON) herunter. Wie wir mit deinen Daten umgehen:',
+	'settings.export': 'Meine Daten herunterladen',
+	'settings.deletePassword': 'Gib zur Bestätigung dein Passwort ein',
+	'settings.removeComments': 'Auch den Text aller meiner Kommentare löschen',
+	'settings.deleteByMail':
+		'Dein Konto hat kein Passwort, daher bestätigen wir das Löschen per E-Mail. Du erhältst einen Link, der 2 Stunden gültig ist.',
+	'settings.deleteSendMail': 'Bestätigungslink senden',
+	'settings.deleteMailSent':
+		'Wir haben einen Bestätigungslink an {email} geschickt. Dein Konto wird erst gelöscht, wenn du ihn öffnest und bestätigst.',
+	'admin.anonymize': 'Löschen (anonymisieren)',
+	'admin.anonymizeText':
+		'Löscht alle persönlichen Daten von {name}, wie „Konto löschen“ in den Einstellungen. Vorschläge bleiben als „Gelöschtes Konto“. Das lässt sich nicht rückgängig machen.',
+	'admin.anonymizeComments': 'Auch den Text ihrer Kommentare löschen',
+	'admin.anonymizeConfirm': 'Ich habe geprüft, dass die Person das verlangt hat',
+	'admin.anonymized': 'Das Konto wurde anonymisiert.',
+	'privacy.title': 'Datenschutzerklärung',
+	'privacy.draft': 'Entwurf: Diese Datenschutzerklärung wird noch geprüft und ist noch nicht endgültig.',
+	'privacy.englishOnly': 'Diese Seite ist derzeit nur auf Englisch verfügbar.'
 };

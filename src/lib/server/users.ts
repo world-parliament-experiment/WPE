@@ -1,11 +1,12 @@
 import { and, count, desc, eq, ilike, ne, or, sql } from 'drizzle-orm';
 import { eligibleUserWhere } from './auth.js';
-import { hashPassword, hasPassword, NO_PASSWORD, randomToken, verifyPassword } from './crypto.js';
+import { decrypt, hashPassword, hasPassword, NO_PASSWORD, randomToken, verifyPassword } from './crypto.js';
 import { db } from './db/index.js';
 import {
 	auditLog,
 	categories,
 	categorySubscriptions,
+	comments,
 	delegations,
 	discordAccounts,
 	follows,
@@ -204,6 +205,12 @@ export async function userHasPassword(userId: number) {
 	return !!row && hasPassword(row.hash);
 }
 
+/** Re-authentication before sensitive actions such as deleting the account. */
+export async function checkPassword(userId: number, password: string) {
+	const [row] = await db.select({ hash: users.passwordHash }).from(users).where(eq(users.id, userId));
+	return !!row && hasPassword(row.hash) && (await verifyPassword(password, row.hash));
+}
+
 export async function changePassword(userId: number, current: string, next: string) {
 	const [row] = await db.select({ hash: users.passwordHash }).from(users).where(eq(users.id, userId));
 	// Accounts created with Discord have no password yet, so there is nothing to confirm.
@@ -216,12 +223,27 @@ export async function changePassword(userId: number, current: string, next: stri
 	return null;
 }
 
+/** Accounts anonymised by `deleteAccount` keep only this placeholder name. */
+export const isDeletedAccount = (user: { username: string }) => /^deleted-\d+$/.test(user.username);
+
 /**
- * Deleting an account anonymises it: personal data is wiped, the person's delegations (both directions)
- * are removed so delegators get their vote back, and authored content stays attributed to "deleted".
- * Public delegate records of past ballots remain, as they are part of the public record of those votes.
+ * Deleting an account anonymises it (right to erasure, GDPR Art. 17): personal data is wiped, the person's
+ * delegations (both directions) are removed so delegators get their vote back, and authored proposals stay
+ * attributed to "Deleted user", as other members discussed and voted on them. With `removeComments` the
+ * text of their comments is erased as well. Public delegate records of past ballots remain, as they are
+ * part of the public record of those votes; secret ballots were never linked to the person.
+ * Returns the old contact details (for the confirmation e-mail), or null if there was nothing to delete.
  */
-export async function deleteAccount(userId: number) {
+export async function deleteAccount(
+	userId: number,
+	{ removeComments = false, actorId = null }: { removeComments?: boolean; actorId?: number | null } = {}
+) {
+	const [before] = await db
+		.select({ username: users.username, email: users.email, displayName: users.displayName, locale: users.locale })
+		.from(users)
+		.where(eq(users.id, userId));
+	if (!before || isDeletedAccount(before)) return null;
+
 	const [discord] = await db
 		.select({ discordId: discordAccounts.discordId })
 		.from(discordAccounts)
@@ -235,6 +257,12 @@ export async function deleteAccount(userId: number) {
 		await tx.delete(tokens).where(eq(tokens.userId, userId));
 		await tx.delete(phoneVerifications).where(eq(phoneVerifications.userId, userId));
 		await tx.delete(sessions).where(eq(sessions.userId, userId));
+		if (removeComments) {
+			await tx
+				.update(comments)
+				.set({ body: '', state: 'deleted', updatedAt: new Date() })
+				.where(eq(comments.authorId, userId));
+		}
 		await tx
 			.update(users)
 			.set({
@@ -247,13 +275,134 @@ export async function deleteAccount(userId: number) {
 				country: null,
 				city: null,
 				legalNameEnc: null,
+				aiPersona: null,
+				locale: 'en',
 				phoneEnc: null,
 				phoneHash: null,
 				phoneVerifiedAt: null,
+				lastLoginAt: null,
 				disabled: true,
 				role: 'user'
 			})
 			.where(eq(users.id, userId));
-		await tx.insert(auditLog).values({ actorId: null, action: 'user.deleted', entity: 'user', entityId: userId });
+		await tx.insert(auditLog).values({
+			actorId,
+			action: 'user.deleted',
+			entity: 'user',
+			entityId: userId,
+			details: { removeComments }
+		});
 	});
+	return { email: before.email, displayName: before.displayName, locale: before.locale };
+}
+
+/**
+ * Everything stored about a person, for "Download my data" (GDPR Art. 15 and 20). Delegations received are
+ * only counted: who delegated is the delegators' data and deliberately not shown to delegates.
+ */
+export async function exportUserData(userId: number) {
+	const [user] = await db.select().from(users).where(eq(users.id, userId));
+	if (!user) return null;
+	const reveal = (value: string | null) => {
+		if (!value) return null;
+		try {
+			return decrypt(value);
+		} catch {
+			return null;
+		}
+	};
+	const [discord, given, [received], followed, subscribed, authored, written, records] = await Promise.all([
+		db
+			.select({
+				id: discordAccounts.discordId,
+				username: discordAccounts.discordUsername,
+				linkedAt: discordAccounts.linkedAt
+			})
+			.from(discordAccounts)
+			.where(eq(discordAccounts.userId, userId)),
+		db
+			.select({
+				to: users.username,
+				scope: delegations.scope,
+				topic: categories.slug,
+				initiative: initiatives.slug,
+				since: delegations.createdAt
+			})
+			.from(delegations)
+			.innerJoin(users, eq(users.id, delegations.delegateId))
+			.leftJoin(categories, eq(categories.id, delegations.categoryId))
+			.leftJoin(initiatives, eq(initiatives.id, delegations.initiativeId))
+			.where(eq(delegations.delegatorId, userId)),
+		db.select({ n: count() }).from(delegations).where(eq(delegations.delegateId, userId)),
+		db
+			.select({ initiative: initiatives.slug, since: follows.createdAt })
+			.from(follows)
+			.innerJoin(initiatives, eq(initiatives.id, follows.initiativeId))
+			.where(eq(follows.userId, userId)),
+		db
+			.select({ topic: categories.slug, since: categorySubscriptions.createdAt })
+			.from(categorySubscriptions)
+			.innerJoin(categories, eq(categories.id, categorySubscriptions.categoryId))
+			.where(eq(categorySubscriptions.userId, userId)),
+		db
+			.select({
+				slug: initiatives.slug,
+				title: initiatives.title,
+				summary: initiatives.summary,
+				body: initiatives.body,
+				stage: initiatives.stage,
+				createdAt: initiatives.createdAt
+			})
+			.from(initiatives)
+			.where(eq(initiatives.authorId, userId)),
+		db
+			.select({
+				initiative: initiatives.slug,
+				body: comments.body,
+				state: comments.state,
+				createdAt: comments.createdAt
+			})
+			.from(comments)
+			.innerJoin(initiatives, eq(initiatives.id, comments.initiativeId))
+			.where(eq(comments.authorId, userId)),
+		db
+			.select({
+				initiative: initiatives.slug,
+				kind: votings.kind,
+				choice: publicVotes.choice,
+				weight: publicVotes.weight
+			})
+			.from(publicVotes)
+			.innerJoin(votings, eq(votings.id, publicVotes.votingId))
+			.innerJoin(initiatives, eq(initiatives.id, votings.initiativeId))
+			.where(eq(publicVotes.userId, userId))
+	]);
+	return {
+		exportedAt: new Date().toISOString(),
+		account: {
+			username: user.username,
+			displayName: user.displayName,
+			email: user.email,
+			emailVerifiedAt: user.emailVerifiedAt,
+			mobileNumber: reveal(user.phoneEnc),
+			mobileVerifiedAt: user.phoneVerifiedAt,
+			legalName: reveal(user.legalNameEnc),
+			bio: user.bio,
+			country: user.country,
+			city: user.city,
+			language: user.locale,
+			role: user.role,
+			registeredAt: user.createdAt,
+			lastLoginAt: user.lastLoginAt
+		},
+		discord: discord[0] ?? null,
+		delegationsGiven: given,
+		delegationsReceived: received?.n ?? 0,
+		followedInitiatives: followed,
+		subscribedTopics: subscribed,
+		proposals: authored,
+		comments: written,
+		publicVoteRecords: records,
+		note: 'Secret ballots are never linked to a person, so they cannot be part of this export.'
+	};
 }

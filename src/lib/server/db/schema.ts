@@ -26,7 +26,7 @@ export const votingStateEnum = pgEnum('voting_state', ['scheduled', 'open', 'clo
 export const votingOutcomeEnum = pgEnum('voting_outcome', ['pending', 'accepted', 'rejected', 'no_quorum']);
 export const delegationScopeEnum = pgEnum('delegation_scope', ['platform', 'category', 'initiative']);
 export const commentStateEnum = pgEnum('comment_state', ['visible', 'hidden', 'deleted']);
-export const tokenPurposeEnum = pgEnum('token_purpose', ['verify_email', 'reset_password']);
+export const tokenPurposeEnum = pgEnum('token_purpose', ['verify_email', 'reset_password', 'delete_account']);
 
 export const users = pgTable(
 	'users',

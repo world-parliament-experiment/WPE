@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { COUNTRY_CODES } from '#lib/countries.js';
 import { isLocale } from '#lib/i18n/index.js';
+import { sendAccountDeletedMail, sendDeleteConfirmationMail } from '#lib/server/account.js';
 import { cookieOptions, createSession, invalidateUserSessions, SESSION_COOKIE } from '#lib/server/auth.js';
 import { setFlash } from '#lib/server/flash.js';
 import { requireUser, str } from '#lib/server/forms.js';
@@ -9,7 +10,14 @@ import { discordLinkOf, unlinkDiscord } from '#lib/server/discordauth.js';
 import { discordLoginEnabled } from '#lib/server/integrations/discord.js';
 import { phoneStatus } from '#lib/server/phone.js';
 import { rateLimit } from '#lib/server/ratelimit.js';
-import { changePassword, deleteAccount, getSettings, updateProfile, userHasPassword } from '#lib/server/users.js';
+import {
+	changePassword,
+	checkPassword,
+	deleteAccount,
+	getSettings,
+	updateProfile,
+	userHasPassword
+} from '#lib/server/users.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -79,15 +87,26 @@ export const actions: Actions = {
 		setFlash(event.cookies, { type: 'success', key: 'settings.discord.unlinked' });
 		return { discord: { ok: true } };
 	},
+	/** Accounts with a password confirm the deletion with it. */
 	delete: async (event) => {
 		const user = requireUser(event);
+		if (!rateLimit(`delete:${user.id}`, 5, 15 * 60_000)) return fail(429, { delete: { error: 'auth.rateLimited' } });
 		const form = await event.request.formData();
-		if (str(form, 'confirm', 64).toLowerCase() !== user.username.toLowerCase()) {
-			return fail(400, { delete: { error: 'settings.deleteMismatch' } });
+		if (!(await checkPassword(user.id, str(form, 'password', 500)))) {
+			return fail(400, { delete: { error: 'error.wrong_password' } });
 		}
-		await deleteAccount(user.id);
+		const contact = await deleteAccount(user.id, { removeComments: form.get('removeComments') === 'on' });
+		if (contact) await sendAccountDeletedMail(contact);
 		event.cookies.delete(SESSION_COOKIE, { path: '/' });
 		setFlash(event.cookies, { type: 'info', key: 'settings.deleted' });
 		redirect(303, '/');
+	},
+	/** Accounts without a password (created with Discord) confirm through a link sent by e-mail. */
+	deleteRequest: async (event) => {
+		const user = requireUser(event);
+		if (!rateLimit(`delete-mail:${user.id}`, 3, 60 * 60_000))
+			return fail(429, { delete: { error: 'auth.rateLimited' } });
+		await sendDeleteConfirmationMail(user);
+		return { delete: { mailSent: true } };
 	}
 };

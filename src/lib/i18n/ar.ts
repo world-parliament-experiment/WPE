@@ -293,8 +293,7 @@ export const ar: Record<MessageKey, string> = {
 	'settings.passwordChanged': 'تم تغيير كلمة المرور.',
 	'settings.danger': 'حذف الحساب',
 	'settings.dangerText':
-		'يؤدي حذف حسابك إلى إزالة بياناتك الشخصية وجميع التفويضات منك وإليك. تبقى مقترحاتك وتعليقاتك منسوبةً إلى مستخدم محذوف. لم تُربط أصواتك السرية بك قط، وتبقى نتائج التصويتات المنتهية دون تغيير.',
-	'settings.deleteConfirm': 'اكتب اسم المستخدم الخاص بك للتأكيد',
+		'يؤدي حذف حسابك إلى مسح بياناتك الشخصية وإزالة جميع التفويضات منك وإليك. تبقى مقترحاتك منسوبةً إلى مستخدم محذوف، وكذلك تعليقاتك ما لم تختر حذفها أدناه. لم تُربط الأصوات السرية بك قط، وتبقى نتائج التصويتات المنتهية دون تغيير.',
 	'settings.delete': 'احذف حسابي',
 
 	'auth.login.title': 'مرحبًا بعودتك',
@@ -479,7 +478,6 @@ export const ar: Record<MessageKey, string> = {
 	'settings.emailHint': 'لا يظهر للعموم أبدًا.',
 	'settings.bioHint': 'أخبر الآخرين بما تدافع عنه – فهذا يساعدهم على أن يقرروا ما إذا كانوا سيأتمنونك على أصواتهم.',
 	'settings.noCountry': 'أفضّل عدم الإفصاح',
-	'settings.deleteMismatch': 'اسم المستخدم غير مطابق.',
 	'settings.deleted': 'تم حذف حسابك. شكرًا لمشاركتك.',
 	'about.toc': 'في هذه الصفحة',
 	'about.secrecy.lead':
@@ -683,5 +681,29 @@ export const ar: Record<MessageKey, string> = {
 	'admin.discord.linked':
 		'{count, plural, zero {لا حسابات مرتبطة} one {حساب مرتبط واحد} two {حسابان مرتبطان} few {# حسابات مرتبطة} many {# حسابًا مرتبطًا} other {# حساب مرتبط}}',
 	'admin.discord.failing':
-		'{count, plural, zero {لا أخطاء} one {خطأ واحد} two {خطآن} few {# أخطاء} many {# خطأً} other {# خطأ}}'
+		'{count, plural, zero {لا أخطاء} one {خطأ واحد} two {خطآن} few {# أخطاء} many {# خطأً} other {# خطأ}}',
+	'mail.deleteSubject': 'أكّد حذف حسابك – World Parliament Experiment',
+	'mail.deleteBody':
+		'مرحبًا {name}،\n\nطلب أحدهم (نأمل أن تكون أنت) حذف حسابك. للتأكيد، افتح هذا الرابط واختر ما إذا كان يجب حذف تعليقاتك أيضًا:\n\n{link}\n\nالرابط صالح لمدة ساعتين. إذا لم تطلب ذلك، فتجاهل هذه الرسالة؛ سيبقى حسابك كما هو.',
+	'mail.deletedSubject': 'تم حذف حسابك – World Parliament Experiment',
+	'mail.deletedBody':
+		'مرحبًا {name}،\n\nتم حذف حسابك في World Parliament Experiment ومسح بياناتك الشخصية. هذه آخر رسالة تتلقاها منا.\n\nإذا لم تحذف حسابك بنفسك، فيُرجى مراسلة team@world-parliament.org.\n\nشكرًا لمشاركتك.',
+	'settings.data': 'بياناتك',
+	'settings.dataText': 'نزّل كل ما هو مخزّن عنك في ملف (JSON). كيف نتعامل مع بياناتك:',
+	'settings.export': 'تنزيل بياناتي',
+	'settings.deletePassword': 'أدخل كلمة المرور للتأكيد',
+	'settings.removeComments': 'احذف أيضًا نص جميع تعليقاتي',
+	'settings.deleteByMail':
+		'لا توجد كلمة مرور لحسابك، لذا نؤكّد الحذف عبر البريد الإلكتروني. ستتلقى رابطًا صالحًا لمدة ساعتين.',
+	'settings.deleteSendMail': 'إرسال رابط التأكيد',
+	'settings.deleteMailSent': 'أرسلنا رابط تأكيد إلى {email}. لن يُحذف حسابك إلا بعد فتحه والتأكيد.',
+	'admin.anonymize': 'حذف (إخفاء الهوية)',
+	'admin.anonymizeText':
+		'يمسح جميع البيانات الشخصية لـ {name}، مثل «حذف الحساب» في الإعدادات. تبقى المقترحات باسم «مستخدم محذوف». لا يمكن التراجع عن ذلك.',
+	'admin.anonymizeComments': 'احذف أيضًا نص تعليقاته',
+	'admin.anonymizeConfirm': 'تحققتُ من أن هذا الشخص طلب ذلك',
+	'admin.anonymized': 'تم إخفاء هوية الحساب.',
+	'privacy.title': 'سياسة الخصوصية',
+	'privacy.draft': 'مسودة: سياسة الخصوصية هذه لا تزال قيد المراجعة وليست نهائية بعد.',
+	'privacy.englishOnly': 'هذه الصفحة متاحة حاليًا باللغة الإنجليزية فقط.'
 };

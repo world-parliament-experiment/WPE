@@ -10,7 +10,6 @@
 	const i18n = useI18n();
 	const t = $derived(i18n().t);
 	let busy = $state(false);
-	let confirmName = $state('');
 
 	const s = $derived(form?.profile && 'values' in form.profile ? form.profile.values : data.settings);
 	const countries = $derived(
@@ -141,26 +140,38 @@
 			</section>
 		{/if}
 
+		<section class="card" aria-labelledby="data-h">
+			<h2 class="h4" id="data-h"><Icon name="shield" size={18} /> {t('settings.data')}</h2>
+			<p class="small">{t('settings.dataText')} <a href="/privacy">{t('privacy.title')}</a></p>
+			<a class="btn" href="/settings/export" download>{t('settings.export')}</a>
+		</section>
+
 		<section class="card danger-zone" aria-labelledby="delete-h">
 			<h2 class="h4" id="delete-h"><Icon name="trash" size={18} /> {t('settings.danger')}</h2>
 			<p class="small">{t('settings.dangerText')}</p>
-			<form method="POST" action="?/delete">
-				{#if formError('delete')}<div class="gap"><Callout type="error">{formError('delete')}</Callout></div>{/if}
-				<div class="field">
-					<label for="confirm">{t('settings.deleteConfirm')}: <code>{data.user?.username}</code></label>
-					<input
-						id="confirm"
-						name="confirm"
-						autocomplete="off"
-						autocapitalize="none"
-						spellcheck="false"
-						bind:value={confirmName}
-					/>
-				</div>
-				<button class="btn danger" disabled={confirmName.toLowerCase() !== data.user?.username.toLowerCase()}>
-					{t('settings.delete')}
-				</button>
-			</form>
+			{#if formError('delete')}<div class="gap"><Callout type="error">{formError('delete')}</Callout></div>{/if}
+			{#if data.hasPassword}
+				<!-- No enhancement: the deletion signs the person out and redirects to the home page. -->
+				<form method="POST" action="?/delete">
+					<input type="text" name="username" autocomplete="username" value={data.user?.username} hidden />
+					<div class="field">
+						<label for="delete-password">{t('settings.deletePassword')}</label>
+						<input id="delete-password" name="password" type="password" autocomplete="current-password" required />
+					</div>
+					<label class="check field">
+						<input type="checkbox" name="removeComments" />
+						<span>{t('settings.removeComments')}</span>
+					</label>
+					<button class="btn danger">{t('settings.delete')}</button>
+				</form>
+			{:else if form?.delete && 'mailSent' in form.delete}
+				<Callout type="success">{t('settings.deleteMailSent', { email: data.settings.email })}</Callout>
+			{:else}
+				<form method="POST" action="?/deleteRequest" {@attach enhanced(submit)}>
+					<p class="small">{t('settings.deleteByMail')}</p>
+					<button class="btn danger" disabled={busy}>{t('settings.deleteSendMail')}</button>
+				</form>
+			{/if}
 		</section>
 	</div>
 </div>

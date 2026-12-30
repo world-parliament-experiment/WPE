@@ -128,7 +128,9 @@ export async function authenticate(login: string, password: string) {
 	return user;
 }
 
-export async function issueToken(userId: number, purpose: 'verify_email' | 'reset_password') {
+export type TokenPurpose = (typeof tokens.purpose.enumValues)[number];
+
+export async function issueToken(userId: number, purpose: TokenPurpose) {
 	const token = randomToken();
 	const hours = purpose === 'verify_email' ? 72 : 2;
 	await db.delete(tokens).where(and(eq(tokens.userId, userId), eq(tokens.purpose, purpose)));
@@ -138,8 +140,17 @@ export async function issueToken(userId: number, purpose: 'verify_email' | 'rese
 	return token;
 }
 
+/** The user id a still valid token belongs to, without using it up (e.g. to show a confirmation page). */
+export async function peekToken(token: string, purpose: TokenPurpose) {
+	const [row] = await db
+		.select({ userId: tokens.userId })
+		.from(tokens)
+		.where(and(eq(tokens.id, sha256(token)), eq(tokens.purpose, purpose), gt(tokens.expiresAt, new Date())));
+	return row?.userId ?? null;
+}
+
 /** Consume a single-use token; returns the user id or null. */
-export async function consumeToken(token: string, purpose: 'verify_email' | 'reset_password') {
+export async function consumeToken(token: string, purpose: TokenPurpose) {
 	const [row] = await db
 		.delete(tokens)
 		.where(and(eq(tokens.id, sha256(token)), eq(tokens.purpose, purpose), gt(tokens.expiresAt, new Date())))

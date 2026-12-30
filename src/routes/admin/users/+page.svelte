@@ -93,7 +93,7 @@
 					</td>
 					<td class="small muted">{i18n().date(u.createdAt)}</td>
 					<td>
-						{#if u.manageable}
+						{#if u.manageable && !u.deleted}
 							<form method="POST" action="?/disable" {@attach enhanced()}>
 								<input type="hidden" name="userId" value={u.id} />
 								<input type="hidden" name="disabled" value={u.disabled ? '0' : '1'} />
@@ -101,6 +101,23 @@
 									{u.disabled ? t('admin.enable') : t('admin.disable')}
 								</button>
 							</form>
+							<!-- Erasure requests by e-mail: same anonymisation as "Delete account" in the settings. -->
+							<details class="anonymize">
+								<summary class="btn sm ghost">{t('admin.anonymize')}</summary>
+								<form method="POST" action="?/anonymize" class="stack" {@attach enhanced()}>
+									<input type="hidden" name="userId" value={u.id} />
+									<p class="xsmall">{t('admin.anonymizeText', { name: u.username })}</p>
+									<label class="check xsmall">
+										<input type="checkbox" name="removeComments" />
+										<span>{t('admin.anonymizeComments')}</span>
+									</label>
+									<label class="check xsmall">
+										<input type="checkbox" name="confirm" required />
+										<span>{t('admin.anonymizeConfirm')}</span>
+									</label>
+									<button class="btn sm danger">{t('admin.anonymize')}</button>
+								</form>
+							</details>
 						{/if}
 					</td>
 				</tr>
@@ -138,6 +155,18 @@
 	}
 	.inline {
 		display: inline;
+	}
+	.anonymize {
+		margin-top: 0.4rem;
+		max-width: 16rem;
+	}
+	.anonymize summary {
+		list-style: none;
+		cursor: pointer;
+	}
+	.anonymize form {
+		margin-top: 0.5rem;
+		gap: 0.5rem;
 	}
 	tr.disabled td {
 		opacity: 0.6;

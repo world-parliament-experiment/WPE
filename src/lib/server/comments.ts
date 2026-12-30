@@ -75,9 +75,10 @@ export async function setCommentState(id: number, state: 'visible' | 'hidden' | 
 	await db.update(comments).set({ state, updatedAt: new Date() }).where(eq(comments.id, id));
 }
 
+/** Authors erase their own comment: unlike a moderator's "delete", the text is gone for good. */
 export async function deleteOwnComment(id: number, userId: number) {
 	await db
 		.update(comments)
-		.set({ state: 'deleted', updatedAt: new Date() })
+		.set({ state: 'deleted', body: '', updatedAt: new Date() })
 		.where(and(eq(comments.id, id), eq(comments.authorId, userId)));
 }

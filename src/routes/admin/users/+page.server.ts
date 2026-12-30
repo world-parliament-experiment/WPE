@@ -1,8 +1,10 @@
 import { fail } from '@sveltejs/kit';
+import { sendAccountDeletedMail } from '#lib/server/account.js';
 import { audit, getUserBrief, listUsers, ROLES, updateUser, type Role } from '#lib/server/admin.js';
 import { hasRole, invalidateUserSessions, type SessionUser } from '#lib/server/auth.js';
 import { setFlash } from '#lib/server/flash.js';
 import { int, requireRole, str } from '#lib/server/forms.js';
+import { deleteAccount, isDeletedAccount } from '#lib/server/users.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const rank = (role: Role) => ROLES.indexOf(role);
@@ -19,7 +21,7 @@ export const load: PageServerLoad = async (event) => {
 	return {
 		...result,
 		q,
-		rows: result.rows.map((r) => ({ ...r, manageable: canManage(actor, r) })),
+		rows: result.rows.map((r) => ({ ...r, manageable: canManage(actor, r), deleted: isDeletedAccount(r) })),
 		assignableRoles: ROLES.filter((r) => actor.role === 'superadmin' || rank(r) < rank(actor.role))
 	};
 };
@@ -60,6 +62,18 @@ export const actions: Actions = {
 		await updateUser(user.id, { emailVerifiedAt: new Date() });
 		await audit(actor.id, 'user.verified', 'user', user.id);
 		setFlash(event.cookies, { type: 'success', key: 'admin.updated' });
+		return { ok: true };
+	},
+	/** Right to erasure for requests that arrive by e-mail: the same anonymisation as in the settings. */
+	anonymize: async (event) => {
+		const { actor, form, user } = await target(event);
+		if (!user || form.get('confirm') !== 'on') return fail(403, { error: 'admin.notAllowed' });
+		const contact = await deleteAccount(user.id, {
+			removeComments: form.get('removeComments') === 'on',
+			actorId: actor.id
+		});
+		if (contact) await sendAccountDeletedMail(contact);
+		setFlash(event.cookies, { type: 'success', key: 'admin.anonymized' });
 		return { ok: true };
 	},
 	/** Manual override, e.g. for people verified in person who cannot receive SMS. */

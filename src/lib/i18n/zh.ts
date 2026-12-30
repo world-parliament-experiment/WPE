@@ -285,8 +285,7 @@ export const zh: Record<MessageKey, string> = {
 	'settings.passwordChanged': '密码已修改。',
 	'settings.danger': '删除账户',
 	'settings.dangerText':
-		'删除账户将移除你的个人数据以及所有你发出和收到的委托。你的提案和评论将保留，并显示为已删除用户。无记名投票从未与你关联，已结束投票的结果也不会改变。',
-	'settings.deleteConfirm': '输入你的用户名以确认',
+		'删除账户将清除你的个人数据，并移除所有你发出和收到的委托。你的提案将保留，并显示为已删除用户；你的评论也会保留，除非你在下方选择将其删除。无记名投票从未与你关联，已结束投票的结果保持不变。',
 	'settings.delete': '删除我的账户',
 
 	'auth.login.title': '欢迎回来',
@@ -464,7 +463,6 @@ export const zh: Record<MessageKey, string> = {
 	'settings.emailHint': '绝不公开显示。',
 	'settings.bioHint': '告诉大家你的立场——这有助于他们决定是否把投票托付给你。',
 	'settings.noCountry': '不愿透露',
-	'settings.deleteMismatch': '用户名不匹配。',
 	'settings.deleted': '你的账户已删除。感谢你的参与。',
 	'about.toc': '本页内容',
 	'about.secrecy.lead': '两项必须同时兑现的承诺：没有人能知道你投了什么票——而每个人都能看到委托投票是如何使用的。',
@@ -656,5 +654,28 @@ export const zh: Record<MessageKey, string> = {
 	'admin.discord.off': '已关闭',
 	'admin.discord.posts': '{count, plural, other {# 个帖子}}',
 	'admin.discord.linked': '{count, plural, other {# 个已连接账户}}',
-	'admin.discord.failing': '{count, plural, other {# 个出错}}'
+	'admin.discord.failing': '{count, plural, other {# 个出错}}',
+	'mail.deleteSubject': '确认删除你的账户 – World Parliament Experiment',
+	'mail.deleteBody':
+		'{name}，你好：\n\n有人（希望是你本人）请求删除你的账户。如需确认，请打开以下链接，并选择是否同时删除你的评论：\n\n{link}\n\n该链接 2 小时内有效。如果这不是你的操作，请忽略此邮件，你的账户不会有任何变化。',
+	'mail.deletedSubject': '你的账户已删除 – World Parliament Experiment',
+	'mail.deletedBody':
+		'{name}，你好：\n\n你在 World Parliament Experiment 的账户已删除，你的个人数据已被清除。这是你收到的我们的最后一封邮件。\n\n如果不是你本人删除的账户，请联系 team@world-parliament.org。\n\n感谢你的参与。',
+	'settings.data': '你的数据',
+	'settings.dataText': '将我们保存的关于你的所有数据下载为文件（JSON）。我们如何处理你的数据：',
+	'settings.export': '下载我的数据',
+	'settings.deletePassword': '输入密码以确认',
+	'settings.removeComments': '同时删除我所有评论的内容',
+	'settings.deleteByMail': '你的账户没有密码，因此我们会通过电子邮件确认删除。你将收到一个 2 小时内有效的链接。',
+	'settings.deleteSendMail': '发送确认链接',
+	'settings.deleteMailSent': '我们已向 {email} 发送确认链接。只有在你打开链接并确认后，账户才会被删除。',
+	'admin.anonymize': '删除（匿名化）',
+	'admin.anonymizeText':
+		'清除 {name} 的所有个人数据，与设置中的“删除账户”相同。提案将保留为“已删除用户”。此操作无法撤销。',
+	'admin.anonymizeComments': '同时删除其评论内容',
+	'admin.anonymizeConfirm': '我已确认此人提出了该请求',
+	'admin.anonymized': '该账户已匿名化。',
+	'privacy.title': '隐私政策',
+	'privacy.draft': '草稿：本隐私政策仍在审核中，尚未定稿。',
+	'privacy.englishOnly': '本页面目前仅提供英文版本。'
 };

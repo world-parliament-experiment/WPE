@@ -39,6 +39,32 @@ export async function sendResetMail(user: { id: number; email: string; displayNa
 	});
 }
 
+/** For accounts without a password: deleting them is confirmed through a link sent by e-mail. */
+export async function sendDeleteConfirmationMail(user: {
+	id: number;
+	email: string;
+	displayName: string;
+	locale: string;
+}) {
+	const token = await issueToken(user.id, 'delete_account');
+	const { t } = mailI18n(user.locale);
+	return deliver({
+		to: user.email,
+		subject: t('mail.deleteSubject'),
+		text: t('mail.deleteBody', { name: user.displayName, link: `${config.publicUrl}/delete-account/${token}` })
+	});
+}
+
+/** Sent to the old address right after deleting, so a deletion by someone else would not go unnoticed. */
+export async function sendAccountDeletedMail(contact: { email: string; displayName: string; locale: string }) {
+	const { t } = mailI18n(contact.locale);
+	return deliver({
+		to: contact.email,
+		subject: t('mail.deletedSubject'),
+		text: t('mail.deletedBody', { name: contact.displayName })
+	});
+}
+
 export async function markVerified(userId: number) {
 	await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.id, userId));
 }

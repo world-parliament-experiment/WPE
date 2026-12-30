@@ -302,8 +302,7 @@ export const fr: Record<MessageKey, string> = {
 	'settings.passwordChanged': 'Mot de passe modifié.',
 	'settings.danger': 'Supprimer le compte',
 	'settings.dangerText':
-		'La suppression de votre compte efface vos données personnelles ainsi que toutes les délégations que vous avez données ou reçues. Vos propositions et commentaires restent visibles, attribués à un utilisateur supprimé. Vos bulletins secrets n’ont jamais été liés à vous, et les résultats des votes clos restent inchangés.',
-	'settings.deleteConfirm': 'Saisissez votre nom d’utilisateur pour confirmer',
+		'La suppression de votre compte efface vos données personnelles ainsi que toutes les délégations que vous avez données ou reçues. Vos propositions restent visibles, attribuées à un utilisateur supprimé ; vos commentaires aussi, sauf si vous choisissez ci-dessous de les effacer. Les votes secrets n’ont jamais été liés à vous et les résultats des votes clos restent inchangés.',
 	'settings.delete': 'Supprimer mon compte',
 
 	'auth.login.title': 'Bon retour parmi nous',
@@ -493,7 +492,6 @@ export const fr: Record<MessageKey, string> = {
 	'settings.emailHint': 'Jamais affichée publiquement.',
 	'settings.bioHint': 'Dites aux autres ce que vous défendez – cela les aide à décider s’ils vous confient leur voix.',
 	'settings.noCountry': 'Je préfère ne pas le dire',
-	'settings.deleteMismatch': 'Le nom d’utilisateur ne correspond pas.',
 	'settings.deleted': 'Votre compte a été supprimé. Merci de votre participation.',
 	'about.toc': 'Sur cette page',
 	'about.secrecy.lead':
@@ -706,5 +704,32 @@ export const fr: Record<MessageKey, string> = {
 	'admin.discord.posts': '{count, plural, one {# publication} many {# de publications} other {# publications}}',
 	'admin.discord.linked':
 		'{count, plural, one {# compte associé} many {# de comptes associés} other {# comptes associés}}',
-	'admin.discord.failing': '{count, plural, one {# en erreur} many {# en erreur} other {# en erreur}}'
+	'admin.discord.failing': '{count, plural, one {# en erreur} many {# en erreur} other {# en erreur}}',
+	'mail.deleteSubject': 'Confirmez la suppression de votre compte – World Parliament Experiment',
+	'mail.deleteBody':
+		'Bonjour {name},\n\nquelqu’un (vous, nous l’espérons) a demandé la suppression de votre compte. Pour confirmer, ouvrez ce lien et indiquez si vos commentaires doivent également être supprimés :\n\n{link}\n\nLe lien est valable 2 heures. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail ; votre compte reste inchangé.',
+	'mail.deletedSubject': 'Votre compte a été supprimé – World Parliament Experiment',
+	'mail.deletedBody':
+		'Bonjour {name},\n\nvotre compte au World Parliament Experiment a été supprimé et vos données personnelles effacées. Ceci est le dernier e-mail que vous recevrez de notre part.\n\nSi vous n’avez pas supprimé votre compte vous-même, écrivez à team@world-parliament.org.\n\nMerci de votre participation.',
+	'settings.data': 'Vos données',
+	'settings.dataText':
+		'Téléchargez toutes les données enregistrées à votre sujet sous forme de fichier (JSON). Comment nous traitons vos données :',
+	'settings.export': 'Télécharger mes données',
+	'settings.deletePassword': 'Saisissez votre mot de passe pour confirmer',
+	'settings.removeComments': 'Effacer aussi le texte de tous mes commentaires',
+	'settings.deleteByMail':
+		'Votre compte n’a pas de mot de passe ; nous confirmons donc la suppression par e-mail. Vous recevrez un lien valable 2 heures.',
+	'settings.deleteSendMail': 'Envoyer le lien de confirmation',
+	'settings.deleteMailSent':
+		'Nous avons envoyé un lien de confirmation à {email}. Votre compte ne sera supprimé qu’après l’avoir ouvert et confirmé.',
+	'admin.anonymize': 'Supprimer (anonymiser)',
+	'admin.anonymizeText':
+		'Efface toutes les données personnelles de {name}, comme « Supprimer le compte » dans les paramètres. Les propositions restent sous « Utilisateur supprimé ». Action irréversible.',
+	'admin.anonymizeComments': 'Effacer aussi le texte de ses commentaires',
+	'admin.anonymizeConfirm': 'J’ai vérifié que cette personne l’a demandé',
+	'admin.anonymized': 'Le compte a été anonymisé.',
+	'privacy.title': 'Politique de confidentialité',
+	'privacy.draft':
+		'Projet : cette politique de confidentialité est encore en cours de relecture et n’est pas définitive.',
+	'privacy.englishOnly': 'Cette page n’est actuellement disponible qu’en anglais.'
 };

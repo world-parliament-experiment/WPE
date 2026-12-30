@@ -288,8 +288,7 @@ export const en = {
 	'settings.passwordChanged': 'Password changed.',
 	'settings.danger': 'Delete account',
 	'settings.dangerText':
-		'Deleting your account removes your personal data and all delegations to and from you. Your proposals and comments remain, attributed to a deleted user. Secret ballots were never linked to you, and results of closed votes stay unchanged.',
-	'settings.deleteConfirm': 'Type your username to confirm',
+		'Deleting your account erases your personal data and removes all delegations to and from you. Your proposals remain, attributed to a deleted user; so do your comments, unless you choose to erase them below. Secret ballots were never linked to you, and results of closed votes stay unchanged.',
 	'settings.delete': 'Delete my account',
 
 	'auth.login.title': 'Welcome back',
@@ -473,7 +472,6 @@ export const en = {
 	'settings.emailHint': 'Never shown publicly.',
 	'settings.bioHint': 'Tell others what you stand for – this helps people decide whether to trust you with their vote.',
 	'settings.noCountry': 'Prefer not to say',
-	'settings.deleteMismatch': 'The username doesn’t match.',
 	'settings.deleted': 'Your account has been deleted. Thank you for taking part.',
 	'about.toc': 'On this page',
 	'about.secrecy.lead':
@@ -677,7 +675,32 @@ export const en = {
 	'admin.discord.off': 'Off',
 	'admin.discord.posts': '{count, plural, one {# post} other {# posts}}',
 	'admin.discord.linked': '{count, plural, one {# linked account} other {# linked accounts}}',
-	'admin.discord.failing': '{count, plural, one {# failing} other {# failing}}'
+	'admin.discord.failing': '{count, plural, one {# failing} other {# failing}}',
+	'mail.deleteSubject': 'Confirm the deletion of your account – World Parliament Experiment',
+	'mail.deleteBody':
+		'Hello {name},\n\nsomeone (hopefully you) asked to delete your account. To confirm, open this link and choose whether your comments should be removed as well:\n\n{link}\n\nThe link is valid for 2 hours. If you didn’t ask for this, you can ignore this email; your account stays as it is.',
+	'mail.deletedSubject': 'Your account has been deleted – World Parliament Experiment',
+	'mail.deletedBody':
+		'Hello {name},\n\nyour account at the World Parliament Experiment has been deleted and your personal data erased. This is the last email you receive from us.\n\nIf you didn’t delete your account yourself, please contact team@world-parliament.org.\n\nThank you for taking part.',
+	'settings.data': 'Your data',
+	'settings.dataText': 'Download everything stored about you as a file (JSON). How we handle your data:',
+	'settings.export': 'Download my data',
+	'settings.deletePassword': 'Enter your password to confirm',
+	'settings.removeComments': 'Also erase the text of all my comments',
+	'settings.deleteByMail':
+		'Your account has no password, so we confirm the deletion by e-mail. You’ll receive a link that is valid for 2 hours.',
+	'settings.deleteSendMail': 'Send confirmation link',
+	'settings.deleteMailSent':
+		'We’ve sent a confirmation link to {email}. Your account is deleted only after you open it and confirm.',
+	'admin.anonymize': 'Delete (anonymise)',
+	'admin.anonymizeText':
+		'Erases all personal data of {name}, like “Delete account” in the settings. Proposals stay as “Deleted user”. This cannot be undone.',
+	'admin.anonymizeComments': 'Also erase the text of their comments',
+	'admin.anonymizeConfirm': 'I have checked that this person asked for it',
+	'admin.anonymized': 'The account was anonymised.',
+	'privacy.title': 'Privacy policy',
+	'privacy.draft': 'Draft: this privacy policy is still being reviewed and is not final yet.',
+	'privacy.englishOnly': 'This page is currently only available in English.'
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -71,6 +71,15 @@ The phone check applies to every account, including those created with Discord. 
 - Admins can mark a phone as verified by hand under _Admin › Users_.
 - `npm run wpe -- test-sms +4915…` checks the Twilio setup.
 
+## Privacy and account deletion
+
+- **Download my data** (_Settings › Your data_) returns everything stored about the person as JSON (GDPR Art. 15/20). Delegations received are only counted, as the delegators' identities are their data.
+- **Delete account** anonymises instead of deleting the row, so proposals, comments and vote records stay consistent: all personal data, delegations (both directions), follows, subscriptions, sessions, tokens and the Discord link are removed, and contributions show "Deleted user". Optionally the text of all comments is erased too. A confirmation goes to the old address.
+- Accounts with a password confirm with it; accounts without one (Discord sign-ups) get a single-use link by e-mail (`/delete-account/<token>`, 2 hours).
+- Requests by e-mail: _Admin › Users › Delete (anonymise)_ does the same (admins only for accounts below their own rank; recorded in the audit log).
+- Deleting a single comment erases its text; a moderator's "delete" only hides it.
+- `/privacy` is a **draft** (not in the sitemap, `noindex`): fill in the placeholders in `src/routes/privacy/+page.svelte` and have it reviewed before publishing.
+
 ## How voting works
 
 1. **Proposal.** Anyone can propose an initiative in a topic. Global topics are discussed in English; national, regional and local topics use that place's language. A proposal collects support for up to 180 days. It advances as soon as more than the quorum (2 % of eligible voters, `VOTING_QUORUM`) supports it.

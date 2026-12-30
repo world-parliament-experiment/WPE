@@ -295,8 +295,7 @@ export const es: Record<MessageKey, string> = {
 	'settings.passwordChanged': 'Contraseña cambiada.',
 	'settings.danger': 'Eliminar cuenta',
 	'settings.dangerText':
-		'Al eliminar tu cuenta se borran tus datos personales y todas las delegaciones hacia ti y desde ti. Tus propuestas y comentarios se conservan, atribuidos a un usuario eliminado. Los votos secretos nunca estuvieron vinculados a ti, y los resultados de las votaciones cerradas no cambian.',
-	'settings.deleteConfirm': 'Escribe tu nombre de usuario para confirmar',
+		'Al eliminar tu cuenta se borran tus datos personales y todas las delegaciones hacia ti y desde ti. Tus propuestas se conservan, atribuidas a un usuario eliminado; también tus comentarios, salvo que elijas borrarlos abajo. Los votos secretos nunca estuvieron vinculados a ti y los resultados de las votaciones cerradas no cambian.',
 	'settings.delete': 'Eliminar mi cuenta',
 
 	'auth.login.title': 'Te damos la bienvenida de nuevo',
@@ -480,7 +479,6 @@ export const es: Record<MessageKey, string> = {
 	'settings.emailHint': 'Nunca se muestra públicamente.',
 	'settings.bioHint': 'Cuenta a los demás lo que defiendes: así podrán decidir si te confían su voto.',
 	'settings.noCountry': 'Prefiero no decirlo',
-	'settings.deleteMismatch': 'El nombre de usuario no coincide.',
 	'settings.deleted': 'Tu cuenta ha sido eliminada. Gracias por participar.',
 	'about.toc': 'En esta página',
 	'about.secrecy.lead':
@@ -690,5 +688,30 @@ export const es: Record<MessageKey, string> = {
 	'admin.discord.off': 'Desactivado',
 	'admin.discord.posts': '{count, plural, one {# publicación} other {# publicaciones}}',
 	'admin.discord.linked': '{count, plural, one {# cuenta conectada} other {# cuentas conectadas}}',
-	'admin.discord.failing': '{count, plural, one {# con error} other {# con error}}'
+	'admin.discord.failing': '{count, plural, one {# con error} other {# con error}}',
+	'mail.deleteSubject': 'Confirma la eliminación de tu cuenta – World Parliament Experiment',
+	'mail.deleteBody':
+		'Hola {name}:\n\nalguien (esperamos que tú) ha pedido eliminar tu cuenta. Para confirmarlo, abre este enlace y elige si también deben borrarse tus comentarios:\n\n{link}\n\nEl enlace es válido durante 2 horas. Si no lo has pedido tú, ignora este correo; tu cuenta no cambiará.',
+	'mail.deletedSubject': 'Tu cuenta ha sido eliminada – World Parliament Experiment',
+	'mail.deletedBody':
+		'Hola {name}:\n\ntu cuenta en el World Parliament Experiment ha sido eliminada y tus datos personales borrados. Este es el último correo que recibirás de nosotros.\n\nSi no has eliminado tu cuenta tú mismo, escribe a team@world-parliament.org.\n\nGracias por participar.',
+	'settings.data': 'Tus datos',
+	'settings.dataText': 'Descarga en un archivo (JSON) todo lo que se guarda sobre ti. Cómo tratamos tus datos:',
+	'settings.export': 'Descargar mis datos',
+	'settings.deletePassword': 'Introduce tu contraseña para confirmar',
+	'settings.removeComments': 'Borrar también el texto de todos mis comentarios',
+	'settings.deleteByMail':
+		'Tu cuenta no tiene contraseña, así que confirmamos la eliminación por correo. Recibirás un enlace válido durante 2 horas.',
+	'settings.deleteSendMail': 'Enviar enlace de confirmación',
+	'settings.deleteMailSent':
+		'Hemos enviado un enlace de confirmación a {email}. Tu cuenta solo se eliminará cuando lo abras y confirmes.',
+	'admin.anonymize': 'Eliminar (anonimizar)',
+	'admin.anonymizeText':
+		'Borra todos los datos personales de {name}, como «Eliminar cuenta» en la configuración. Las propuestas se conservan como «Usuario eliminado». No se puede deshacer.',
+	'admin.anonymizeComments': 'Borrar también el texto de sus comentarios',
+	'admin.anonymizeConfirm': 'He comprobado que esta persona lo ha solicitado',
+	'admin.anonymized': 'La cuenta ha sido anonimizada.',
+	'privacy.title': 'Política de privacidad',
+	'privacy.draft': 'Borrador: esta política de privacidad aún se está revisando y no es definitiva.',
+	'privacy.englishOnly': 'Esta página solo está disponible en inglés por ahora.'
 };

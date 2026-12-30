@@ -34,6 +34,7 @@
 		<span>© 1999–{year} World Parliament Experiment e. V. · {t('footer.license')}</span>
 		<nav class="legal-links" aria-label={t('footer.legal')}>
 			<a href="/legal">{t('legal.title')}</a>
+			<a href="/privacy">{t('privacy.title')}</a>
 			<a href="/disclaimer">{t('terms.short')}</a>
 			<a href="/about#rules">{t('about.rules.title')}</a>
 		</nav>
