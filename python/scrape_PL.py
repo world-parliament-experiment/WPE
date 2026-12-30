@@ -19,20 +19,26 @@ output = {}
 today = datetime.datetime.now()
 three_months_ago = today - datetime.timedelta(days=90)
 
-# Sejm API term 10 (started Nov 2023, active in 2026)
-url = "https://api.sejm.gov.pl/sejm/term10/bills"
-# We fetch the most recent batch (approx 1000 bills exist)
-params = {
-    "limit": 100,
-    "offset": 900
-}
-
 header = {
     "accept": "application/json",
     "User-Agent": "Mozilla/5.0"
 }
 
-response = requests.get(url, params=params, headers=header, timeout=15, verify=False)
+# Current Sejm term (10 since Nov 2023); the next election starts a new term.
+term = 10
+try:
+    terms = requests.get("https://api.sejm.gov.pl/sejm/term", headers=header, timeout=15, verify=False).json()
+    term = next((t['num'] for t in terms if t.get('current')), term)
+except Exception:
+    pass
+
+# The API ignores sorting and lists bills oldest first, so fetch them all and filter by date.
+url = f"https://api.sejm.gov.pl/sejm/term{term}/bills"
+params = {
+    "limit": 5000  # API maximum; a whole term has about 1,500 bills
+}
+
+response = requests.get(url, params=params, headers=header, timeout=60, verify=False)
 if response.status_code == 200:
     data = response.json()
     # The list is usually chronological by receipt, but we check just in case
@@ -59,10 +65,10 @@ if response.status_code == 200:
                 # Using the bill number or print number
                 print_num = item.get('print', '')
                 if print_num:
-                    link = f"https://www.sejm.gov.pl/Sejm10.nsf/PrzebiegProc.xsp?nr={print_num}"
+                    link = f"https://www.sejm.gov.pl/Sejm{term}.nsf/PrzebiegProc.xsp?nr={print_num}"
                 else:
                     # Fallback to search if print not available yet
-                    link = f"https://api.sejm.gov.pl/sejm/term10/bills/{item.get('number')}"
+                    link = f"https://api.sejm.gov.pl/sejm/term{term}/bills/{item.get('number')}"
 
                 desc = ""
                 if summary:

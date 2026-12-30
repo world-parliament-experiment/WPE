@@ -21,24 +21,28 @@ ctx.verify_mode = ssl.CERT_NONE
 today = datetime.datetime.now()
 output = []
 
-count = 0
-while count < 2:
-    year = today.year + count
+# Previous and current year, so early in January the last resolutions are still covered.
+for year in (today.year - 1, today.year):
     req = urllib.request.Request(
-        url='https://www.un.org/securitycouncil/content/resolutions-adopted-security-council-'+str(year), 
-        headers={'User-Agent': 'Mozilla/5.0'}
+        url='https://main.un.org/securitycouncil/en/content/resolutions-adopted-security-council-'+str(year),
+        headers={
+            'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.9',
+        }
     )
     try:
-        html = urllib.request.urlopen(req).read()
+        html = urllib.request.urlopen(req, context=ctx).read()
     except urllib.error.HTTPError as e:
-        if e.getcode() == 404: # check the return code
-            count = count + 1
+        if e.getcode() == 404: # page for this year does not exist (yet)
             continue
         raise # if other than 404, raise the error
 
     soup = BeautifulSoup(html, 'html.parser')
 
-    section = soup.find("div", {'class': 'field-items'})
+    section = soup.find("table")
+    if section is None:
+        continue
     trs = section.findAll('tr')
 
     for tr in trs:
@@ -52,8 +56,8 @@ while count < 2:
                 else:
                     contents.append(td.getText().split("\n")[0])
         contents.reverse()
-        
-        if contents:
+
+        if len(contents) == 4:
             title = contents[0].replace(u'\xa0', u' ')
             title = title.replace("'", " ")
             title = contents[3] + " - " + title
@@ -62,8 +66,6 @@ while count < 2:
 
             output.append(title)
             output.append(desc)
-
-    count = count + 1
 
 #print(refs)
 #list_of_contents.reverse()

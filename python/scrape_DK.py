@@ -1,88 +1,63 @@
 #!/usr/bin/env python
-# To run this, you can install BeautifulSoup
-# https://pypi.python.org/pypi/beautifulsoup4
+# Danish Folketing: bills (lovforslag) of the current session, from the official
+# open data API (https://oda.ft.dk). The www.ft.dk pages themselves are behind a
+# Cloudflare challenge and cannot be scraped any more.
 
-# Or download the file
-# http://www.py4e.com/code3/bs4.zip
-# and unzip it in the same directory as this file
-
-import urllib.request
-import urllib.parse
-import urllib.error
-from bs4 import BeautifulSoup
-import ssl
-import sys
-#import numpy as np
-
-# Ignore SSL certificate errors
-ctx = ssl.create_default_context()
-ctx.check_hostname = False
-ctx.verify_mode = ssl.CERT_NONE
-
-output = []
-
-# URl needs to be dynamic
 import datetime
-today = datetime.datetime.now()
-if  today.month <= 8:       #voting period is Sep - May 
-    year = today.year - 1
-else:
-    year = today.year
-stop = False
-start = 50
-errorcount = 0
-while not stop:
-    #url = 'https://www.ft.dk/samling/20201/beslutningsforslag/b'+str(start)+'/index.htm'
-    url = 'https://www.ft.dk/samling/'+str(year)+'1/lovforslag/l'+str(start)+'/index.htm'
-    try:
-        html = urllib.request.urlopen(url, context=ctx).read()
-    except urllib.error.HTTPError as e:
-            errorcount += 1
-            start += 1
-            if errorcount == 5:
-                stop = True
-            continue
+import json
+import sys
+import requests
 
-    soup = BeautifulSoup(html, 'html.parser')
+API = "https://oda.ft.dk/api"
+HEADERS = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+BILL = 3  # Sagstype "Lovforslag"
 
-    section = soup.find("div", {'class': 'tingdok'})
-    if not section:
-        errorcount += 1
-        start += 1
-        if errorcount == 5:
-            stop = True
+
+def get(path, params):
+    params = {**params, "$format": "json"}
+    response = requests.get(f"{API}/{path}", params=params, headers=HEADERS, timeout=60)
+    response.raise_for_status()
+    return response.json()
+
+
+def current_session():
+    """The session (samling) running today, e.g. {'id': 168, 'kode': '20261', ...}.
+    After a general election a session is split into a 1st and 2nd samling (20251, 20252)."""
+    now = datetime.datetime.now().isoformat()
+    periods = get("Periode", {"$filter": "type eq 'samling'", "$orderby": "id desc", "$top": 5})["value"]
+    for p in periods:
+        if p["startdato"] <= now <= (p["slutdato"] or "9999"):
+            return p
+    return periods[0]
+
+
+try:
+    session = current_session()
+    bills = []
+    skip = 0
+    while True:
+        page = get("Sag", {
+            "$filter": f"typeid eq {BILL} and periodeid eq {session['id']}",
+            "$orderby": "id",
+            "$top": 100,
+            "$skip": skip,
+        })["value"]
+        bills += page
+        if len(page) < 100:
+            break
+        skip += 100
+except requests.RequestException as e:
+    sys.stderr.write(f"Error: {e}\n")
+    sys.exit(1)
+
+output = {}
+for bill in bills:
+    number = (bill.get("nummer") or "").strip()
+    short = (bill.get("titelkort") or bill.get("titel") or "").strip()
+    if not number or not short:
         continue
-    
-    title = ""
-    desc = ""
+    slug = number.lower().replace(" ", "")
+    link = f"https://www.ft.dk/samling/{session['kode']}/lovforslag/{slug}/index.htm"
+    output[f"{number}: {short}"] = f"{(bill.get('titel') or short).strip()}\n{link}"
 
-    title = soup.find("h1", {'class': 'tingdok-heading'}).getText().strip()
-    desc = 'https://www.ft.dk/samling/'+str(year)+'1/lovforslag/l'+str(start)+'/index.htm'
-
-    output.append(title)
-    output.append(desc) 
-    #print(start)   
-
-    start = start + 1
-
-print(output)
-
-#print(topicno)
-#print(status)
-#print(url)
-#print(uzeit) 
-#list_of_contents.remove("\n")
-#list_of_contents.remove(" ")
-
-
-#print(list_of_contents)
-
-#print(topiclist)
-
-#f = open('BT_Tagesordnung.txt', 'w', encoding='utf-8', errors='replace')
-#f.write("\n".join(str(item) for item in output))
-#f.close
-
-#f = open('BT_Tagesordnung.txt', 'a')
-#f.write("\n".join(str(item) for item in url))
-#f.close
+print(json.dumps(output, ensure_ascii=False))

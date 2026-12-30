@@ -24,44 +24,49 @@ header = {
     "User-Agent": "Mozilla/5.0"
 }
 
+import sys
+
 try:
     response = requests.get(url, headers=header, timeout=15, verify=False)
-    if response.status_code == 200:
-        # Use BeautifulSoup to parse the XML
-        soup = BeautifulSoup(response.content, features="xml")
-        items = soup.find_all("item")
-        
-        for item in items:
-            pub_date_str = item.find("pubDate").text if item.find("pubDate") else ""
-            if not pub_date_str:
-                continue
-                
-            try:
-                # Format: Tue, 03 Mar 2026 00:00:00 +0000
-                # We only need the date part
-                date_clean = " ".join(pub_date_str.split()[1:4])
-                item_date = datetime.datetime.strptime(date_clean, "%d %b %Y")
-                
-                if item_date >= three_months_ago:
-                    title_raw = item.find("title").text if item.find("title") else ""
-                    if not title_raw:
-                        continue
-                    
-                    # France format is often: "N° 2548 - Proposition de loi de M. ..."
-                    # We can use the whole title as it is quite descriptive
-                    title = title_raw.strip()
-                    
-                    # Truncate if too long
-                    if len(title) > 250:
-                        title = title[:247] + "..."
-                    
-                    link = item.find("link").text if item.find("link") else ""
-                    desc = f"{title}\nSource: {link}"
-                    
-                    output[title] = desc
-            except Exception:
-                continue
-except Exception:
-    pass
+except requests.RequestException as e:
+    sys.stderr.write(f"Error: {url}: {e}\n")
+    sys.exit(1)
+
+soup = BeautifulSoup(response.content, features="xml")
+if response.status_code != 200 or soup.find("channel") is None:
+    # e.g. the site's "Site en cours de maintenance" page instead of the RSS feed
+    sys.stderr.write(f"Error: no RSS feed at {url} (HTTP {response.status_code})\n")
+    sys.exit(1)
+
+for item in soup.find_all("item"):
+    pub_date_str = item.find("pubDate").text if item.find("pubDate") else ""
+    if not pub_date_str:
+        continue
+
+    try:
+        # Format: Tue, 03 Mar 2026 00:00:00 +0000
+        # We only need the date part
+        date_clean = " ".join(pub_date_str.split()[1:4])
+        item_date = datetime.datetime.strptime(date_clean, "%d %b %Y")
+    except ValueError:
+        continue
+
+    if item_date >= three_months_ago:
+        title_raw = item.find("title").text if item.find("title") else ""
+        if not title_raw:
+            continue
+
+        # France format is often: "N° 2548 - Proposition de loi de M. ..."
+        # We can use the whole title as it is quite descriptive
+        title = title_raw.strip()
+
+        # Truncate if too long
+        if len(title) > 250:
+            title = title[:247] + "..."
+
+        link = item.find("link").text if item.find("link") else ""
+        desc = f"{title}\nSource: {link}"
+
+        output[title] = desc
 
 print(json.dumps(output))

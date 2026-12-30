@@ -25,24 +25,32 @@ ctx.verify_mode = ssl.CERT_NONE
 
 output = []
 
-# URl needs to be dynamic
 import datetime
 today = datetime.datetime.now()
-year = today.year
-errorcount = 0
-# Read the XML file
-url = 'https://data.riksdagen.se/dokumentlista/?avd=dokument&doktyp=bet&utskforslag=1&sort=debattdag&sortorder=asc&utformat=rss'
-xml = requests.get(url, verify=False)
-soup = BeautifulSoup(xml.content, features='xml')
-items = soup.find_all("item")
-for item in items:
-    title = item.find("title").getText()
-    link = item.find("link").getText()
-    desc = item.find("description").getText().strip()
-    date = desc[-10:]
-    desc = link + "\n" + date
+# Committee reports (betänkanden) from the last DAYS days, newest first. The former filter
+# "utskforslag=1&sort=debattdag" returns nothing any more.
+DAYS = 90
+cutoff = (today - datetime.timedelta(days=DAYS)).strftime('%Y-%m-%d')
+url = 'https://data.riksdagen.se/dokumentlista/?doktyp=bet&sort=datum&sortorder=desc&utformat=json&sz=200'
+try:
+    response = requests.get(url, timeout=60)
+    response.raise_for_status()
+    documents = response.json()['dokumentlista'].get('dokument') or []
+except (requests.RequestException, ValueError, KeyError) as e:
+    sys.stderr.write(f"Error: {url}: {e}\n")
+    sys.exit(1)
+
+for doc in documents:
+    date = doc.get('datum') or ''
+    if date < cutoff:
+        break
+    title = (doc.get('titel') or '').strip()
+    if not title:
+        continue
+    link = 'https:' + doc['dokument_url_html'] if doc.get('dokument_url_html') else ''
+    desc = f"{doc.get('rm', '')}:{doc.get('beteckning', '')}\n{link}\n{date}"
     output.append(title)
-    output.append(desc) 
+    output.append(desc)
 
 print(output)
 

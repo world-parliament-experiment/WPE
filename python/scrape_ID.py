@@ -69,6 +69,12 @@ while not stop and len(output) < 20: # Limit to 20 per run
     
     start += 1
 
+if not output:
+    # dpr.go.id was rebuilt in 2026: /uu/detail/id/<n> is now "Page Not Found", and the new
+    # site's GraphQL API only accepts requests signed by its own web app.
+    sys.stderr.write("Error: no laws found on https://www.dpr.go.id/uu/detail/id/... (the old pages no longer exist)\n")
+    sys.exit(1)
+
 print(json.dumps(output))
 
 #print(topicno)

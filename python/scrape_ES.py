@@ -1,5 +1,7 @@
 #!/usr/bin/env python
 import json
+import re
+import sys
 import requests
 import datetime
 import ssl
@@ -17,8 +19,9 @@ output = {}
 today = datetime.datetime.now()
 three_months_ago = today - datetime.timedelta(days=90)
 
+# congreso.es (Akamai) blocks scripts that pretend to be a browser, but lets an honest bot User-Agent through.
 header = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    "User-Agent": "WPE-scraper/1.0 (+https://world-parliament.org)"
 }
 
 # Sources and their corresponding CINI filters for Spanish Congress
@@ -45,12 +48,31 @@ sources = [
     }
 ]
 
+def current_legislature():
+    """The legislature pre-selected on the Congreso site, e.g. 16 (from Dec 2026; 15 before)."""
+    response = requests.get("https://www.congreso.es/es/proyectos-de-ley", headers=header, timeout=30, verify=False)
+    response.raise_for_status()
+    match = re.search(r'<option[^>]*selected[^>]*value="(\d+)"', response.text)
+    if not match:
+        raise ValueError("current legislature not found on the page")
+    return int(match.group(1))
+
+try:
+    current = current_legislature()
+except (requests.RequestException, ValueError) as e:
+    sys.stderr.write(f"Error: {e}\n")
+    sys.exit(1)
+
+# The previous legislature too: a new one starts without initiatives, and the 90-day window drops old items anyway.
+legislatures = [str(current), str(current - 1)]
+errors = []
+
 ajax_base = "?p_p_id=iniciativas&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_resource_id=filtrarListado&p_p_cacheability=cacheLevelPage"
 
-for src in sources:
+for src, legislature in [(src, leg) for leg in legislatures for src in sources]:
     ajax_url = src["url"] + ajax_base
     payload = {
-        "_iniciativas_legislatura": "15",
+        "_iniciativas_legislatura": legislature,
         "_iniciativas_estadoTramitacion": "",
         "_iniciativas_faseTramitacion": "",
         "_iniciativas_cini": src["cini"],
@@ -59,8 +81,10 @@ for src in sources:
     }
     
     try:
-        response = requests.post(ajax_url, data=payload, headers=header, timeout=15, verify=False)
-        if response.status_code == 200:
+        response = requests.post(ajax_url, data=payload, headers=header, timeout=30, verify=False)
+        if response.status_code != 200:
+            errors.append(f"{src['cini']} (legislature {legislature}): HTTP {response.status_code}")
+        else:
             data = response.json()
             initiatives = data.get('lista_iniciativas', {})
             for key in initiatives:
@@ -103,7 +127,12 @@ for src in sources:
                         output[title] = desc
                 except Exception:
                     continue
-    except Exception:
-        pass
+    except (requests.RequestException, ValueError) as e:
+        errors.append(f"{src['cini']} (legislature {legislature}): {e}")
+
+for error in errors:
+    sys.stderr.write(f"Error: {error}\n")
+if errors and not output:
+    sys.exit(1)
 
 print(json.dumps(output, ensure_ascii=False))

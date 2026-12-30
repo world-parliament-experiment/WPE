@@ -26,19 +26,22 @@ import datetime
 today = datetime.datetime.now()
 year = today.year
 errorcount = 0
-baseurl = 'https://www.japarliament.gov.jm'
-url = 'https://www.japarliament.gov.jm/index.php/publications/bills/public-bills'
-html = urllib.request.urlopen(url, context=ctx).read()
+baseurl = 'https://www.japarliament.gov.jm/'
+# "Publications > Bills > Public Bills"; the old /publications/bills/public-bills path now shows the home page.
+url = baseurl + 'index.php?option=com_content&view=article&id=337&Itemid=46'
+req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'})
+html = urllib.request.urlopen(req, context=ctx).read()
 soup = BeautifulSoup(html, 'html.parser')
 section = soup.find("div", {'itemprop': 'articleBody'})
 topics = section.findAll("li")
 for item in topics:
-    title = ""
-    desc = ""
+    link = item.find('a')
+    if link is None or not link.get('href'):
+        continue
     title = item.getText().strip()
     title = title.replace("\n", " ")
     desc = item.getText().strip()
-    href = baseurl + item.find('a').get('href')
+    href = urllib.parse.urljoin(baseurl, link.get('href').strip())
     href = href.replace(" ", "%20")
     desc = desc + "\n" + href
 

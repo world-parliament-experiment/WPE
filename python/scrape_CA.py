@@ -34,15 +34,19 @@ url = 'https://www.parl.ca/legisinfo/en/bills/xml'
 xml = requests.get(url, verify=False)
 soup = BeautifulSoup(xml.content, features='xml')
 bills = soup.find_all("Bill")
+def text(bill, tag):
+    el = bill.find(tag)
+    return el.getText().strip() if el is not None else ''
+
 for bill in bills:
-    title = bill.find("ShortTitleEn").getText()
-    desc = bill.find("LongTitleEn").getText()
-    session = bill.find("ParlSessionCode").getText()
-    code = bill.find("BillNumberFormatted").getText()
+    title = text(bill, "ShortTitleEn")
+    desc = text(bill, "LongTitleEn")
+    session = text(bill, "ParliamentNumber") + "-" + text(bill, "SessionNumber")
+    code = text(bill, "NumberCode").lower()
 
     link = "https://www.parl.ca/legisinfo/en/bill/"+session+"/"+code
-    
-    if title == '\n':
+
+    if not title:
         title = desc
     desc = desc + "\n" + link 
     output[title] = desc
