@@ -677,5 +677,17 @@ export const zh: Record<MessageKey, string> = {
 	'admin.anonymized': '该账户已匿名化。',
 	'privacy.title': '隐私政策',
 	'privacy.draft': '草稿：本隐私政策仍在审核中，尚未定稿。',
-	'privacy.englishOnly': '本页面目前仅提供英文版本。'
+	'privacy.englishOnly': '本页面目前仅提供英文版本。',
+	'propose.ai.title': 'AI 起草助手',
+	'propose.ai.lead':
+		'输入标题（也可以在正文框中写下要点），选择一种政治视角，让 AI 写出初稿。发布前你可以修改所有内容。',
+	'propose.ai.persona': '视角',
+	'propose.ai.generate': '生成草稿',
+	'propose.ai.working': '正在撰写草稿…',
+	'propose.ai.done': '草稿已填入摘要和正文。请仔细阅读并修改：它将以你的名义发布。',
+	'propose.ai.failed': 'AI 助手暂时无法生成草稿，请稍后再试。',
+	'propose.ai.limit': '你在短时间内生成了太多草稿，请稍候再生成。',
+	'propose.ai.needTopic': '请先输入标题，AI 会据此起草提案。',
+	'propose.ai.unavailable': 'AI 起草助手不可用。',
+	'propose.ai.privacy': '为生成草稿，你的标题和正文会发送给 Google（Gemini API）。'
 };

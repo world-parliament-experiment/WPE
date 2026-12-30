@@ -2,16 +2,38 @@
 	import { untrack } from 'svelte';
 	import Callout from '#lib/components/Callout.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { busySubmit, enhanced } from '#lib/forms.js';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhanced } from '#lib/forms.js';
 	import { flag, useI18n, type MessageKey } from '#lib/i18n/index.js';
 
 	let { data, form } = $props();
 	const i18n = useI18n();
 	const t = $derived(i18n().t);
 	let busy = $state(false);
+	let drafting = $state(false);
 
 	let title = $state(untrack(() => form?.values?.title ?? ''));
 	let summary = $state(untrack(() => form?.values?.summary ?? ''));
+	let body = $state(untrack(() => form?.values?.body ?? ''));
+
+	// A finished AI draft fills summary and text (the form is not reset after drafting).
+	$effect(() => {
+		if (form && 'drafted' in form && form.drafted) {
+			untrack(() => {
+				summary = form.values.summary;
+				body = form.values.body;
+			});
+		}
+	});
+
+	const submit: SubmitFunction = ({ action }) => {
+		busy = true;
+		drafting = action.search.includes('draft');
+		return async ({ result, update }) => {
+			await update({ reset: result.type === 'success' && !drafting });
+			busy = drafting = false;
+		};
+	};
 
 	const err = (field: string) => {
 		const key = (form?.errors as Record<string, string> | undefined)?.[field];
@@ -49,7 +71,7 @@
 	</header>
 
 	<div class="layout-aside">
-		<form method="POST" class="card" novalidate {@attach enhanced(busySubmit((b) => (busy = b)))}>
+		<form method="POST" action="?/publish" class="card" novalidate {@attach enhanced(submit)}>
 			{#if !verified}
 				<div class="gap">
 					<Callout type="warn">{t('propose.unverified')} <a href="/dashboard">{t('nav.dashboard')}</a></Callout>
@@ -104,6 +126,32 @@
 				</span>
 			</div>
 
+			{#if data.ai}
+				<!-- AI drafting assistant (as in the legacy app): title = topic, text field = optional notes. -->
+				<section class="ai-assistant field" aria-labelledby="ai-h">
+					<h2 class="h5 row" id="ai-h"><Icon name="sparkles" size={18} /> {t('propose.ai.title')}</h2>
+					<p class="small muted">{t('propose.ai.lead')}</p>
+					<div class="ai-row">
+						<label class="sr-only" for="persona">{t('propose.ai.persona')}</label>
+						<select id="persona" name="persona">
+							{#each data.ai.personas as p (p.key)}
+								<option value={p.key} selected={p.key === (form?.persona ?? 'neutral')}>
+									{p.name} – {p.description}
+								</option>
+							{/each}
+						</select>
+						<button class="btn" formaction="?/draft" formnovalidate disabled={busy || !verified}>
+							<Icon name="sparkles" size={16} />
+							{drafting ? t('propose.ai.working') : t('propose.ai.generate')}
+						</button>
+					</div>
+					{#if form && 'drafted' in form && form.drafted}
+						<div class="gap-top"><Callout type="success">{t('propose.ai.done')}</Callout></div>
+					{/if}
+					<p class="xsmall muted">{t('propose.ai.privacy')}</p>
+				</section>
+			{/if}
+
 			<div class="field">
 				<label for="summary">
 					{t('propose.summaryLabel')} <span class="muted small">({t('common.optional')})</span>
@@ -125,9 +173,14 @@
 
 			<div class="field">
 				<label for="body">{t('propose.bodyLabel')}</label>
-				<textarea id="body" name="body" rows="12" required aria-invalid={!!err('body')} aria-describedby="body-hint"
-					>{form?.values?.body ?? ''}</textarea
-				>
+				<textarea
+					id="body"
+					name="body"
+					rows="12"
+					required
+					bind:value={body}
+					aria-invalid={!!err('body')}
+					aria-describedby="body-hint"></textarea>
 				{#if err('body')}<span class="error-text">{err('body')}</span>{/if}
 				<span class="hint" id="body-hint">{t('propose.bodyHint')}</span>
 			</div>
@@ -168,6 +221,29 @@
 </div>
 
 <style>
+	.ai-assistant {
+		padding: 1rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		background: var(--surface-2);
+	}
+	.ai-assistant h2 {
+		gap: 0.4rem;
+		margin: 0 0 0.25rem;
+	}
+	.ai-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-block: 0.6rem;
+	}
+	.ai-row select {
+		flex: 1 1 16rem;
+		min-width: 0;
+	}
+	.gap-top {
+		margin-top: 0.6rem;
+	}
 	.steps {
 		padding-inline-start: 1.2rem;
 		display: grid;

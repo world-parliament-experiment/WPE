@@ -713,5 +713,19 @@ export const de: Record<MessageKey, string> = {
 	'admin.anonymized': 'Das Konto wurde anonymisiert.',
 	'privacy.title': 'Datenschutzerklärung',
 	'privacy.draft': 'Entwurf: Diese Datenschutzerklärung wird noch geprüft und ist noch nicht endgültig.',
-	'privacy.englishOnly': 'Diese Seite ist derzeit nur auf Englisch verfügbar.'
+	'privacy.englishOnly': 'Diese Seite ist derzeit nur auf Englisch verfügbar.',
+	'propose.ai.title': 'KI-Entwurfsassistent',
+	'propose.ai.lead':
+		'Gib einen Titel ein (und optional Stichpunkte im Textfeld), wähle eine politische Perspektive und lass die KI einen ersten Entwurf schreiben. Vor dem Veröffentlichen kannst du alles bearbeiten.',
+	'propose.ai.persona': 'Perspektive',
+	'propose.ai.generate': 'Entwurf erstellen',
+	'propose.ai.working': 'Entwurf wird geschrieben…',
+	'propose.ai.done':
+		'Der Entwurf steht in Zusammenfassung und Text. Bitte lies ihn sorgfältig und passe ihn an: Du veröffentlichst ihn unter deinem Namen.',
+	'propose.ai.failed': 'Der KI-Assistent konnte gerade keinen Entwurf erstellen. Bitte versuche es gleich noch einmal.',
+	'propose.ai.limit':
+		'Du hast in kurzer Zeit viele Entwürfe erstellt. Bitte warte eine Weile, bevor du einen weiteren erzeugst.',
+	'propose.ai.needTopic': 'Gib zuerst einen Titel ein – die KI entwirft den Vorschlag dazu.',
+	'propose.ai.unavailable': 'Der KI-Entwurfsassistent ist nicht verfügbar.',
+	'propose.ai.privacy': 'Für den Entwurf werden dein Titel und Text an Google (Gemini-API) gesendet.'
 };

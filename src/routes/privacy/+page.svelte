@@ -101,8 +101,8 @@
 			Data Privacy Framework / standard contractual clauses; Twilio's retention of message logs.]
 		</li>
 		<li>
-			<strong>Content moderation:</strong> [only if AI moderation is enabled: Google (Gemini API) checks new proposals and
-			comments for abuse before they are published.]
+			<strong>AI drafting assistant:</strong> Google (Gemini API), USA – only if you use “Generate draft” when writing a proposal:
+			the title and text you entered are sent to Google to create the draft. [Transfer basis; Google's retention of API requests.]
 		</li>
 		<li>
 			<strong>Discord:</strong> Discord Inc., USA – only if you use the Discord features (section 4).

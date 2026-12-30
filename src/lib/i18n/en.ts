@@ -700,7 +700,21 @@ export const en = {
 	'admin.anonymized': 'The account was anonymised.',
 	'privacy.title': 'Privacy policy',
 	'privacy.draft': 'Draft: this privacy policy is still being reviewed and is not final yet.',
-	'privacy.englishOnly': 'This page is currently only available in English.'
+	'privacy.englishOnly': 'This page is currently only available in English.',
+	'propose.ai.title': 'AI drafting assistant',
+	'propose.ai.lead':
+		'Enter a title (and optionally bullet points in the text field), choose a political perspective and let the AI write a first draft. You can edit everything before publishing.',
+	'propose.ai.persona': 'Perspective',
+	'propose.ai.generate': 'Generate draft',
+	'propose.ai.working': 'Writing draft…',
+	'propose.ai.done':
+		'The draft is in the summary and text fields. Please read it carefully and adapt it: you publish it under your name.',
+	'propose.ai.failed': 'The AI assistant could not create a draft right now. Please try again in a moment.',
+	'propose.ai.limit':
+		'You have created many drafts in a short time. Please wait a while before generating another one.',
+	'propose.ai.needTopic': 'Enter a title first – the AI drafts the proposal about it.',
+	'propose.ai.unavailable': 'The AI drafting assistant is not available.',
+	'propose.ai.privacy': 'To create the draft, your title and text are sent to Google (Gemini API).'
 } as const;
 
 export type MessageKey = keyof typeof en;

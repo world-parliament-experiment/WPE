@@ -713,5 +713,19 @@ export const es: Record<MessageKey, string> = {
 	'admin.anonymized': 'La cuenta ha sido anonimizada.',
 	'privacy.title': 'Política de privacidad',
 	'privacy.draft': 'Borrador: esta política de privacidad aún se está revisando y no es definitiva.',
-	'privacy.englishOnly': 'Esta página solo está disponible en inglés por ahora.'
+	'privacy.englishOnly': 'Esta página solo está disponible en inglés por ahora.',
+	'propose.ai.title': 'Asistente de redacción con IA',
+	'propose.ai.lead':
+		'Escribe un título (y, si quieres, puntos clave en el campo de texto), elige una perspectiva política y deja que la IA redacte un primer borrador. Podrás editarlo todo antes de publicar.',
+	'propose.ai.persona': 'Perspectiva',
+	'propose.ai.generate': 'Generar borrador',
+	'propose.ai.working': 'Redactando borrador…',
+	'propose.ai.done':
+		'El borrador está en el resumen y en el texto. Léelo con atención y adáptalo: lo publicas con tu nombre.',
+	'propose.ai.failed':
+		'El asistente de IA no ha podido crear un borrador ahora mismo. Inténtalo de nuevo en un momento.',
+	'propose.ai.limit': 'Has creado muchos borradores en poco tiempo. Espera un rato antes de generar otro.',
+	'propose.ai.needTopic': 'Escribe primero un título: la IA redacta la propuesta a partir de él.',
+	'propose.ai.unavailable': 'El asistente de redacción con IA no está disponible.',
+	'propose.ai.privacy': 'Para crear el borrador, tu título y tu texto se envían a Google (API de Gemini).'
 };

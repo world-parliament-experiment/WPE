@@ -93,7 +93,10 @@ export const config = {
 
 	ai: {
 		provider: env.AI_PROVIDER || 'none',
-		geminiApiKey: env.GEMINI_API_KEY || ''
+		/** Same key as the legacy app (GEMINI_API_KEY); used by the proposal drafting assistant. */
+		geminiApiKey: env.GEMINI_API_KEY || '',
+		/** The legacy app used gemini-2.5-flash. */
+		geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash'
 	},
 
 	social: {

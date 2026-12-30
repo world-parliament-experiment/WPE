@@ -731,5 +731,20 @@ export const fr: Record<MessageKey, string> = {
 	'privacy.title': 'Politique de confidentialité',
 	'privacy.draft':
 		'Projet : cette politique de confidentialité est encore en cours de relecture et n’est pas définitive.',
-	'privacy.englishOnly': 'Cette page n’est actuellement disponible qu’en anglais.'
+	'privacy.englishOnly': 'Cette page n’est actuellement disponible qu’en anglais.',
+	'propose.ai.title': 'Assistant de rédaction IA',
+	'propose.ai.lead':
+		'Saisissez un titre (et, si vous le souhaitez, des points clés dans le champ de texte), choisissez une perspective politique et laissez l’IA rédiger un premier jet. Vous pourrez tout modifier avant de publier.',
+	'propose.ai.persona': 'Perspective',
+	'propose.ai.generate': 'Générer un brouillon',
+	'propose.ai.working': 'Rédaction en cours…',
+	'propose.ai.done':
+		'Le brouillon figure dans le résumé et le texte. Relisez-le attentivement et adaptez-le : vous le publiez sous votre nom.',
+	'propose.ai.failed':
+		'L’assistant IA n’a pas pu créer de brouillon pour le moment. Veuillez réessayer dans un instant.',
+	'propose.ai.limit':
+		'Vous avez créé beaucoup de brouillons en peu de temps. Patientez un peu avant d’en générer un autre.',
+	'propose.ai.needTopic': 'Saisissez d’abord un titre : l’IA rédige la proposition à partir de celui-ci.',
+	'propose.ai.unavailable': 'L’assistant de rédaction IA n’est pas disponible.',
+	'propose.ai.privacy': 'Pour créer le brouillon, votre titre et votre texte sont envoyés à Google (API Gemini).'
 };

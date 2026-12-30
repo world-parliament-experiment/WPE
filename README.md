@@ -71,6 +71,14 @@ The phone check applies to every account, including those created with Discord. 
 - Admins can mark a phone as verified by hand under _Admin › Users_.
 - `npm run wpe -- test-sms +4915…` checks the Twilio setup.
 
+## AI drafting assistant
+
+As in the legacy app, _New proposal_ offers an AI drafting assistant: the author types a title (and optionally notes in the text field), picks one of the seven political personas of the legacy app (`src/lib/server/integrations/personas.ts`, taken over from `config/ai_personas.json`) and gets a structured draft of summary and text from Google Gemini. Nothing is published until the author submits the form.
+
+- Switch it on with `AI_PROVIDER=gemini` and the legacy app's `GEMINI_API_KEY`; `GEMINI_MODEL` defaults to `gemini-2.5-flash` like before.
+- Proposals are plain text, so the model is asked for numbered sections without Markdown, and leftover Markdown is removed.
+- Only verified members can use it, at most 10 drafts per hour and 30 per day each. Failures are logged as `[ai] drafting failed: …`.
+
 ## Privacy and account deletion
 
 - **Download my data** (_Settings › Your data_) returns everything stored about the person as JSON (GDPR Art. 15/20). Delegations received are only counted, as the delegators' identities are their data.
