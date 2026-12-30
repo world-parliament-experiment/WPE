@@ -413,6 +413,8 @@ export const de: Record<MessageKey, string> = {
 	'admin.categoryInUse': 'Dieses Thema enthält noch Initiativen und kann nicht gelöscht werden.',
 
 	'footer.tagline': 'Ein Experiment globaler Demokratie seit 1999.',
+	'footer.original': 'Das ursprüngliche Projekt ist weiterhin unter demo.tgde.org erreichbar',
+	'footer.paper': 'Arbeitspapier „United Humans“ (PDF)',
 	'footer.platform': 'Plattform',
 	'footer.about': 'Über uns',
 	'footer.source': 'Quellcode',

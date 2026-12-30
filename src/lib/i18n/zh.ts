@@ -402,6 +402,8 @@ export const zh: Record<MessageKey, string> = {
 	'admin.categoryInUse': '此议题下仍有倡议，无法删除。',
 
 	'footer.tagline': '自 1999 年起的一项全球民主实验。',
+	'footer.original': '原项目仍可通过 demo.tgde.org 访问',
+	'footer.paper': '工作文件《United Humans》（PDF）',
 	'footer.platform': '平台',
 	'footer.about': '关于',
 	'footer.source': '源代码',

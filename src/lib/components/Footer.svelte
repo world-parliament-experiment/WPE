@@ -12,6 +12,12 @@
 		<div class="about">
 			<img src="/logo.png" alt={t('meta.title')} width="190" height="85" loading="lazy" />
 			<p class="small muted">{t('footer.tagline')}</p>
+			<p class="small external">
+				<a href="https://demo.tgde.org" rel="noopener" target="_blank">{t('footer.original')}</a>
+				<a href="https://www.democracywithoutborders.org/files/DWBDPRT2018.pdf" rel="noopener" target="_blank">
+					{t('footer.paper')}
+				</a>
+			</p>
 		</div>
 		<nav aria-label={t('footer.platform')}>
 			<h2>{t('footer.platform')}</h2>
@@ -58,6 +64,11 @@
 		height: 3.4rem;
 		width: auto;
 		margin-bottom: 0.75rem;
+	}
+	.external {
+		display: grid;
+		gap: 0.3rem;
+		justify-items: start;
 	}
 	nav {
 		display: grid;
