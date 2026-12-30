@@ -296,14 +296,14 @@ describe('Discord posts per proposal', () => {
 			skipModeration: true
 		}));
 		stubDiscord();
-		expect(await syncDiscordThreads()).toEqual({ created: 1, updated: 0, failed: 0 });
+		expect(await syncDiscordThreads()).toEqual({ created: 1, updated: 0, failed: 0, paused: false });
 		const post = calls.find((c) => c.path.endsWith('/threads'))!;
 		expect(post.path).toBe('/channels/chan-7/threads');
-		expect(post.body).toMatchObject({ name: 'A global carbon price' });
+		expect(post.body).toMatchObject({ name: 'A global carbon price', auto_archive_duration: 1440 });
 		expect(await discordThreadUrl(id)).toBe('https://discord.com/channels/guild/thread-1');
 
 		stubDiscord();
-		expect(await syncDiscordThreads()).toEqual({ created: 0, updated: 0, failed: 0 });
+		expect(await syncDiscordThreads()).toEqual({ created: 0, updated: 0, failed: 0, paused: false });
 	});
 
 	it('does the same for national topics', async () => {
@@ -364,15 +364,54 @@ describe('Discord posts per proposal', () => {
 			body: 'Body',
 			skipModeration: true
 		});
-		stubDiscord({ 'POST /threads': () => json({ message: 'rate limited', retry_after: 3 }, 429) });
+		stubDiscord({ 'POST /threads': () => json({ message: 'Internal Server Error' }, 500) });
 		expect((await syncDiscordThreads()).failed).toBe(1);
 		const [row] = await db.select().from(discordThreads).where(eq(discordThreads.initiativeId, other));
 		expect(row.threadId).toBeNull();
-		expect(row.error).toMatch(/429 rate limited/);
+		expect(row.error).toMatch(/500 Internal Server Error/);
 
 		stubDiscord();
 		expect((await syncDiscordThreads()).created).toBe(0); // backing off
 		expect((await syncDiscordThreads(new Date(Date.now() + 10 * MINUTE))).created).toBe(1);
+	});
+
+	it('works through a backlog, pausing when Discord asks to slow down', async () => {
+		const old = new Date(Date.now() - 30 * 24 * 60 * MINUTE);
+		const ids: number[] = [];
+		for (let i = 0; i < 12; i++) {
+			const { id: n } = await createInitiative({
+				authorId,
+				categoryId,
+				title: `Old proposal ${i}`,
+				summary: '',
+				body: 'Body',
+				skipModeration: true
+			});
+			await db.update(initiatives).set({ createdAt: old }).where(eq(initiatives.id, n));
+			ids.push(n);
+		}
+		let posted = 0;
+		stubDiscord({
+			'POST /threads': () =>
+				++posted > 4
+					? json({ message: 'You are being rate limited.', retry_after: 2.5 }, 429)
+					: json({ id: `thread-backlog-${posted}` }, 201)
+		});
+		expect(await syncDiscordThreads()).toEqual({ created: 4, updated: 0, failed: 0, paused: true });
+		expect(calls.filter((c) => c.path.endsWith('/threads'))).toHaveLength(5); // stopped at the first 429
+		const first = calls.find((c) => c.path.endsWith('/threads'))!;
+		expect(first.body).toMatchObject({ auto_archive_duration: 60 }); // old proposals archive after an hour
+		const errors = await db.select({ error: discordThreads.error }).from(discordThreads);
+		expect(errors.every((r) => !r.error?.includes('rate limited'))).toBe(true);
+
+		stubDiscord({
+			'POST /threads': () => json({ code: 160006, message: 'Maximum number of active threads reached' }, 400)
+		});
+		expect((await syncDiscordThreads(new Date(Date.now() + 2 * MINUTE))).paused).toBe(true);
+
+		stubDiscord();
+		const later = await syncDiscordThreads(new Date(Date.now() + 4 * MINUTE));
+		expect(later).toEqual({ created: 8, updated: 0, failed: 0, paused: false });
 	});
 });
 

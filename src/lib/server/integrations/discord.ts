@@ -16,7 +16,7 @@ const API = 'https://discord.com/api/v10';
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 /** Spread a backlog (first start, scraper runs) over several minutes instead of hitting rate limits. */
-const THREADS_PER_RUN = 3;
+const THREADS_PER_RUN = 10;
 const MEMBERS_PER_RUN = 10;
 /** Roles are re-applied daily, which also covers people who left and rejoined the server. */
 const RESYNC_AFTER = DAY;
@@ -24,6 +24,12 @@ const RESYNC_AFTER = DAY;
 // Discord JSON error codes we handle explicitly.
 const UNKNOWN_CHANNEL = 10003;
 const UNKNOWN_MEMBER = 10007;
+const MAX_ACTIVE_THREADS = 160006;
+const RATE_LIMITED = 429;
+
+/** Discord asks to slow down: pause this kind of work for a while instead of counting it as a failure. */
+const isBusy = (err: unknown) =>
+	err instanceof DiscordError && (err.status === RATE_LIMITED || err.code === MAX_ACTIVE_THREADS);
 
 export const discordLoginEnabled = () => !!(config.discord.clientId && config.discord.clientSecret);
 const botEnabled = () => !!(config.discord.botToken && config.discord.guildId);
@@ -370,6 +376,7 @@ export async function syncDiscordChannels(now = new Date()) {
 				report.updated++;
 			}
 		} catch (err) {
+			if (isBusy(err)) break; // the remaining channels follow on the next run
 			if (err instanceof DiscordError && err.code === UNKNOWN_CHANNEL && t.channelId) {
 				// Deleted on Discord: every topic has a channel, so it is created again on the next run.
 				await saveChannel(t.id, { channelId: null, synced: null, error: null });
@@ -425,6 +432,7 @@ type ThreadWork = {
 	slug: string;
 	title: string;
 	summary: string;
+	createdAt: Date;
 	stage: string;
 	hidden: boolean;
 	category: string;
@@ -434,12 +442,20 @@ type ThreadWork = {
 	attempts: number | null;
 };
 
-async function createThread(w: ThreadWork) {
+/**
+ * A server may have at most 1,000 active threads. Posts for proposals from before the bot reached them
+ * (the backlog after switching Discord on) archive after an hour without activity; they stay listed in
+ * the channel and reopen when someone replies. New proposals stay active for a day.
+ */
+const archiveAfter = (createdAt: Date, now: Date) => (now.getTime() - createdAt.getTime() > DAY ? 60 : 1440);
+
+async function createThread(w: ThreadWork, now: Date) {
 	const url = initiativeUrl(w.slug);
 	const thread = await request<{ id: string }>(`/channels/${w.channelId}/threads`, {
 		method: 'POST',
 		json: {
 			name: w.title.length > 100 ? `${w.title.slice(0, 99)}…` : w.title,
+			auto_archive_duration: archiveAfter(w.createdAt, now),
 			message: {
 				content:
 					w.stage === 'ballot'
@@ -482,7 +498,7 @@ async function updateThread(w: ThreadWork, wanted: string) {
 
 /** Open a post for each open proposal in its topic's channel and follow stage changes and moderation. */
 export async function syncDiscordThreads(now = new Date()) {
-	const report = { created: 0, updated: 0, failed: 0 };
+	const report = { created: 0, updated: 0, failed: 0, paused: false };
 	if (!discordThreadsEnabled()) return report;
 	const wanted = sql<string>`case when ${initiatives.hidden} then ${LOCKED} else ${initiatives.stage}::text end`;
 	const work: ThreadWork[] = await db
@@ -492,6 +508,7 @@ export async function syncDiscordThreads(now = new Date()) {
 			slug: initiatives.slug,
 			title: initiatives.title,
 			summary: initiatives.summary,
+			createdAt: initiatives.createdAt,
 			stage: initiatives.stage,
 			hidden: initiatives.hidden,
 			category: categories.name,
@@ -530,7 +547,7 @@ export async function syncDiscordThreads(now = new Date()) {
 		const target = w.hidden ? LOCKED : w.stage;
 		try {
 			if (!w.threadId) {
-				const threadId = await createThread(w);
+				const threadId = await createThread(w, now);
 				await saveThread(w.id, { threadId, announced: target, attempts: 0, nextAttemptAt: null, error: null });
 				report.created++;
 			} else {
@@ -539,6 +556,12 @@ export async function syncDiscordThreads(now = new Date()) {
 				report.updated++;
 			}
 		} catch (err) {
+			if (isBusy(err)) {
+				// Try this one again in a minute and leave the rest of the batch for later runs.
+				await saveThread(w.id, { nextAttemptAt: new Date(now.getTime() + MINUTE), error: null });
+				report.paused = true;
+				break;
+			}
 			if (err instanceof DiscordError && err.code === UNKNOWN_CHANNEL) {
 				if (w.threadId) {
 					await saveThread(w.id, { announced: DELETED, error: 'The post was deleted on Discord.' });
@@ -572,7 +595,7 @@ export async function maintainDiscord(now = new Date()) {
 	if (channels.created || channels.adopted || channels.updated || channels.failed)
 		console.info('[discord] channels', channels);
 	const threads = await syncDiscordThreads(now);
-	if (threads.created || threads.updated || threads.failed) console.info('[discord] posts', threads);
+	if (threads.created || threads.updated || threads.failed || threads.paused) console.info('[discord] posts', threads);
 	const roles = await syncDiscordRoles(now);
 	if (roles.failed) console.info('[discord] roles', roles);
 }

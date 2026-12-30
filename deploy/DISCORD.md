@@ -65,7 +65,8 @@ _Admin › Social media_ shows what is switched on, how many accounts are linked
 
 ## How it behaves
 
-- **Backlog:** after the first start, channels (5 per minute) and posts for existing open proposals (3 per minute) are created gradually to stay within Discord's rate limits. Decided proposals don't get a post.
+- **Backlog:** after the first start, channels (5 per minute) and then posts for all open proposals (10 per minute, newest first) are created gradually; with about 3,900 open proposals that takes roughly 6½ hours. Decided proposals don't get a post. If Discord asks to slow down, the bot pauses and continues a minute later.
+- **Active threads:** Discord allows 1,000 active threads per server. Posts for proposals older than a day archive after an hour without activity, new ones after a day. Archived posts stay listed and searchable in the channel and reopen as soon as someone replies.
 - **Topic changes:** a new topic gets its channel within a minute. A changed description becomes the channel's guidelines; a changed scope moves the channel to that scope's category. Deleting a topic in WPE leaves its Discord channel alone; delete it on Discord if you want.
 - **Deleted channels:** every topic must have a channel, so a topic channel deleted on Discord is created again (empty) on the next run. Its old posts are gone.
 - **Retries:** failed requests are retried with growing pauses (2 min … 24 h). The error is shown in the admin area and the server log (`[discord]`).
